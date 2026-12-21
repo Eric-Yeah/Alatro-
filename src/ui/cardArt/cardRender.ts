@@ -1,13 +1,12 @@
 import type { Rank, Suit } from '../../core/types';
 import { CARD_BASE, CARD_PALETTES, type CardPaletteId, type SuitColors } from '../../data/cardArt/cardPalettes';
-import { ACE, BACK, CARD_PX_H, CARD_PX_W, CARD_SHAPE, INDEX_FONT, INDEX_POS, PIP_COL, PIP_LAYOUT, PIP_ROW, SUIT_PIP, SUIT_SMALL } from '../../data/cardArt/cardGlyphs';
-import type { Court } from '../../data/cardArt/courtSprites';
+import { ACE, BACK, CARD_PX_H, CARD_PX_W, CARD_SHAPE, COURT_RES, INDEX_FONT, INDEX_POS, PIP_COL, PIP_LAYOUT, PIP_ROW, SUIT_PIP, SUIT_SMALL } from '../../data/cardArt/cardGlyphs';
 import { mirrorEven } from './gridOps';
 import { PixelBuffer, mirrorRows, mixColor, type ColorMap } from './pixelBuffer';
-import { drawPortrait } from './portrait';
+import { drawPortrait, type Court } from './portrait';
 
 // Zeichnet Kartenvorderseiten und Rückseiten als Pixel Puffer (ohne DOM, testbar).
-// Auflösung 82 mal 114 Pixel. Stil: schlichte weiße Karte, flache einfarbige Symbole, kleiner Index,
+// Auflösung 82 mal 114 Pixel, Bildkarten doppelt so fein. Stil: schlichte weiße Karte, flache einfarbige Symbole, kleiner Index,
 // Bildkarten mit gespiegelter Doppelfigur im dünnen Rahmen (portrait.ts).
 
 export interface CardRenderOpts {
@@ -166,13 +165,15 @@ export function renderCard(suit: Suit, rank: Rank, paletteId: CardPaletteId, opt
     return buf;
   }
   const court = COURT_BY_RANK[rank];
-  if (court) drawPortrait(buf, court, suit, s);
-  else if (rank === 14) drawAce(buf, suit, s);
-  else drawPips(buf, rank, suit, s);
+  if (rank === 14) drawAce(buf, suit, s);
+  else if (!court) drawPips(buf, rank, suit, s);
   const idx = drawIndex(rank, suit, s);
   buf.blitBuffer(idx, 0, 0);
   buf.blitBuffer(idx.rotated180(), 0, 0);
-  return buf;
+  if (!court) return buf;
+  const fine = buf.scaled(COURT_RES);
+  drawPortrait(fine, court, suit, s);
+  return fine;
 }
 
 /** Kartenrücken: Deckfarbe, feines Rautengitter, doppelter Rand, Medaillon mit Stern und Ecksternen */

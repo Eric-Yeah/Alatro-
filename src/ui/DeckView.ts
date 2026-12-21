@@ -68,7 +68,7 @@ function cardTile(card: Card): { view: Container; shadow: NineSliceSprite } {
   const face = card.enhancement ? ENHANCEMENT_COLORS[card.enhancement] : undefined;
   const art = new Sprite(cardTexture(card.suit, card.rank, effectiveCardPalette(), { face, rankless }));
   art.anchor.set(0.5);
-  art.scale.set(DECK_VIEW.pxScale);
+  art.setSize(TILE_W, TILE_H);
   c.addChild(art);
   const enh = cardMods(card).find((m) => m.kind === 'enhancement');
   if (enh) {

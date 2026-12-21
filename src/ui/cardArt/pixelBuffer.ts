@@ -82,6 +82,16 @@ export class PixelBuffer {
     return out;
   }
 
+  /** Vergrößerte Kopie mit harten Pixeln */
+  scaled(n: number): PixelBuffer {
+    const out = new PixelBuffer(this.w * n, this.h * n);
+    for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
+      const c = this.get(x, y);
+      if (c !== null) out.fillRect(x * n, y * n, n, n, c);
+    }
+    return out;
+  }
+
   /** Alle Pixel einer Farbe ersetzen. */
   replace(from: number, to: number) {
     for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) if (this.get(x, y) === from) this.set(x, y, to);

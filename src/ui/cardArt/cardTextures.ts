@@ -1,6 +1,7 @@
 import { BufferImageSource, Texture } from 'pixi.js';
 import type { Rank, Suit } from '../../core/types';
 import type { CardPaletteId } from '../../data/cardArt/cardPalettes';
+import { CARD_PX_W } from '../../data/cardArt/cardGlyphs';
 import { renderBackById } from './cardBackArt';
 import { renderCard, renderCardBack, type CardRenderOpts } from './cardRender';
 import type { PixelBuffer } from './pixelBuffer';
@@ -16,7 +17,8 @@ function toTexture(buf: PixelBuffer): Texture {
     width: buf.w,
     height: buf.h,
     format: 'rgba8unorm',
-    scaleMode: 'nearest',
+    // feiner gezeichnete Bildkarten werden meist verkleinert, dort würde nearest Linien verschlucken
+    scaleMode: buf.w > CARD_PX_W ? 'linear' : 'nearest',
     autoGenerateMipmaps: false,
   });
   return new Texture({ source });

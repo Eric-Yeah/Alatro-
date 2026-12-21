@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ACE, CARD_PX_H, CARD_PX_W, COURT_WINDOW, INDEX_FONT, PIP_COL, PIP_LAYOUT, PIP_SIZE, SUIT_PIP, SUIT_SMALL } from './data/cardArt/cardGlyphs';
+import { ACE, CARD_PX_H, CARD_PX_W, COURT_RES, COURT_WINDOW, INDEX_FONT, PIP_COL, PIP_LAYOUT, PIP_SIZE, SUIT_PIP, SUIT_SMALL } from './data/cardArt/cardGlyphs';
 import { CARD_BASE, CARD_PALETTES, CARD_PALETTE_IDS } from './data/cardArt/cardPalettes';
-import { FIGURES, HEADS, MOTIFS, type CourtId } from './data/cardArt/courtSprites';
+import { COURT_ART, COURT_ART_H, COURT_ART_W } from './data/cardArt/courtArt';
 import { RANKS, SUITS } from './data/cards';
 import { DEFAULT_SETTINGS } from './data/juice';
 import { parseSettings } from './settings';
@@ -10,7 +10,6 @@ import { scale2x } from './ui/cardArt/gridOps';
 import { PixelBuffer } from './ui/cardArt/pixelBuffer';
 
 const same = (a: PixelBuffer, b: PixelBuffer) => a.data.every((v, i) => v === b.data[i]);
-const ids = Object.keys(FIGURES) as CourtId[];
 
 describe('Pixel Art Karten', () => {
   it('rendert alle 52 Karten in allen Paletten in der festen Größe', () => {
@@ -18,11 +17,12 @@ describe('Pixel Art Karten', () => {
       for (const suit of SUITS) {
         for (const rank of RANKS) {
           const b = renderCard(suit, rank, id);
-          expect(b.w).toBe(CARD_PX_W);
-          expect(b.h).toBe(CARD_PX_H);
+          const res = rank >= 11 && rank <= 13 ? COURT_RES : 1;
+          expect(b.w).toBe(CARD_PX_W * res);
+          expect(b.h).toBe(CARD_PX_H * res);
           // abgerundete Ecken sind durchsichtig, die Mitte ist fest, alle Pixel sind ganz oder gar nicht deckend
           expect(b.solid(0, 0)).toBe(false);
-          expect(b.solid(CARD_PX_W - 1, CARD_PX_H - 1)).toBe(false);
+          expect(b.solid(b.w - 1, b.h - 1)).toBe(false);
           expect(b.solid(CARD_PX_W >> 1, CARD_PX_H >> 1)).toBe(true);
           let bad = 0;
           for (let i = 3; i < b.data.length; i += 4) if (b.data[i] !== 0 && b.data[i] !== 255) bad++;
@@ -98,12 +98,13 @@ describe('Pixel Art Karten', () => {
     for (let y = 4; y < 28; y++) for (let x = 3; x < 15; x++) expect(on(x, y)).toBe(on(CARD_PX_W - 1 - x, CARD_PX_H - 1 - y));
   });
 
-  it('Zwölf Bildkarten haben je eine eigene Figur mit eigenem Gegenstand, alle Raster sind gültig', () => {
-    expect(ids.length).toBe(12);
-    expect(new Set(ids.map((id) => FIGURES[id].name)).size).toBe(12);
-    expect(new Set(ids.map((id) => FIGURES[id].item)).size).toBe(12);
-    for (const rows of Object.values(HEADS)) rows.forEach((r) => expect(r, r).toMatch(/^[.kwhgasm]{23}$/));
-    for (const rows of Object.values(MOTIFS)) { expect(rows.length).toBe(7); rows.forEach((r) => expect(r.length).toBe(7)); }
+  it('Zwölf verschiedene Bildkarten, alle Daten vollständig und gültig', () => {
+    const art = Object.values(COURT_ART);
+    expect(new Set(art).size).toBe(12);
+    for (const a of art) {
+      expect(a.length).toBe((COURT_ART_W / 2) * (COURT_ART_H / 2));
+      expect(a).toMatch(/^[a-y]+$/);
+    }
   });
 
   it('Scale2x verdoppelt Raster und glättet Schrägen', () => {
@@ -118,28 +119,23 @@ describe('Pixel Art Karten', () => {
   });
 
   it('Bildkarten: Figur im Rahmen, Kartenfarbe erkennbar, der Index bleibt frei', () => {
-    const W = COURT_WINDOW;
+    const W = COURT_WINDOW, R = COURT_RES, area = COURT_ART_W * COURT_ART_H;
+    expect(W.x * 2 + COURT_ART_W).toBe(CARD_PX_W * R);
+    expect(W.y * 2 + COURT_ART_H).toBe(CARD_PX_H * R);
     for (const id of CARD_PALETTE_IDS) for (const suit of SUITS) for (const rank of [11, 12, 13] as const) {
       const b = renderCard(suit, rank, id), s = CARD_PALETTES[id].suits[suit];
       const colors = new Map<number, number>();
-      let empty = 0;
-      for (let y = W.y; y < W.y + W.h; y++) for (let x = W.x; x < W.x + W.w; x++) {
-        const c = b.get(x, y)!;
-        colors.set(c, (colors.get(c) ?? 0) + 1);
-        if (c === CARD_BASE.face) empty++;
-      }
-      for (let y = 4; y < 28; y++) for (let x = 3; x < 13; x++) expect([CARD_BASE.face, s.main], `${suit}${rank} ${id} Ecke ${x},${y}`).toContain(b.get(x, y));
-      expect(colors.size, `${suit}${rank} ${id}`).toBeGreaterThanOrEqual(5); // Tinte, Weiß, Kartenfarbe, Gold, Mund
-      expect(colors.get(s.main) ?? 0, `${suit}${rank} ${id} Kartenfarbe`).toBeGreaterThan(300);
-      expect(empty / (W.w * W.h), `${suit}${rank} Füllung`).toBeLessThan(0.55);
+      for (let y = W.y; y < W.y + COURT_ART_H; y++) for (let x = W.x; x < W.x + COURT_ART_W; x++) colors.set(b.get(x, y)!, (colors.get(b.get(x, y)!) ?? 0) + 1);
+      for (let y = 4 * R; y < 28 * R; y++) for (let x = 3 * R; x < 13 * R; x++) expect([CARD_BASE.face, s.main], `${suit}${rank} ${id} Ecke ${x},${y}`).toContain(b.get(x, y));
+      expect(colors.size, `${suit}${rank} ${id}`).toBe(5); // Weiß, Tinte, Kartenfarbe, Graublau, Gold
+      expect(colors.get(s.main)! / area, `${suit}${rank} ${id} Kartenfarbe`).toBeGreaterThan(0.06);
+      expect(colors.get(CARD_BASE.face)! / area, `${suit}${rank} Füllung`).toBeLessThan(0.6);
     }
   });
 
-  it('Bildkarten: Doppelfigur, um 180 Grad gedreht fast gleich (nur der Lichteinfall des Randes nicht)', () => {
-    const b = renderCard('S', 13, 'standard'), r = b.rotated180();
-    let diff = 0;
-    for (let y = 0; y < CARD_PX_H; y++) for (let x = 0; x < CARD_PX_W; x++) if (b.get(x, y) !== r.get(x, y)) diff++;
-    expect(diff).toBeLessThan(60);
+  it('Bildkarten: Doppelfigur, um 180 Grad gedreht genau gleich', () => {
+    const b = renderCard('S', 13, 'standard');
+    expect(same(b, b.rotated180())).toBe(true);
   });
 
   it('Bildkarten: Enhancement Farbe füllt die Karte', () => {

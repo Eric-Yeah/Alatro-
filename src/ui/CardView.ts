@@ -54,6 +54,7 @@ export class CardView extends Container {
   refreshArt() {
     if (this.destroyed) return;
     this.art.texture = this.currentTexture();
+    this.art.setSize(CARD_W, CARD_H);
   }
 
   override destroy(options?: Parameters<Container['destroy']>[0]) {
@@ -73,7 +74,7 @@ export class CardView extends Container {
     const body = new Graphics().roundRect(-w / 2, -h / 2 + CARD_BODY.dy, w, h, 8).fill(CARD_BODY.color);
     this.art = new Sprite(this.currentTexture());
     this.art.anchor.set(0.5);
-    this.art.scale.set(CARD_PX_SCALE);
+    this.art.setSize(CARD_W, CARD_H);
     this.face.addChild(this.shadow, body, this.art);
     live.add(this);
     ensureListener();
