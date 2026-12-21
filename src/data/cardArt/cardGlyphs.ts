@@ -12,23 +12,23 @@ export const CARD_PX_SCALE = 1.5;
 /** Rundung der Kartenecken und Breite des weißen Randes in Pixeln */
 export const CARD_SHAPE = { radius: 6, border: 2 };
 
-/** Index Schrift 7 mal 9 mit zwei Pixel dicken Strichen. Die 1 der Zehn ist nur 4 Pixel breit, damit "10" in den Rand passt. */
+/** Index Schrift 8 mal 11 mit zwei Pixel dicken Strichen. Die Ziffern der Zehn (1t, 0t) sind schmaler. */
 export const INDEX_FONT: Record<string, readonly string[]> = {
-  '0': ['.#####.', '##...##', '##...##', '##...##', '##...##', '##...##', '##...##', '##...##', '.#####.'],
-  '1': ['...##..', '..###..', '.####..', '...##..', '...##..', '...##..', '...##..', '...##..', '.######'],
-  '1t': ['.##.', '###.', '.##.', '.##.', '.##.', '.##.', '.##.', '.##.', '####'],
-  '2': ['.#####.', '##...##', '##...##', '.....##', '...###.', '..##...', '.##....', '##.....', '#######'],
-  '3': ['.#####.', '##...##', '.....##', '..####.', '.....##', '.....##', '##...##', '##...##', '.#####.'],
-  '4': ['....##.', '...###.', '..####.', '.##.##.', '##..##.', '#######', '....##.', '....##.', '....##.'],
-  '5': ['#######', '##.....', '##.....', '######.', '.....##', '.....##', '.....##', '##...##', '.#####.'],
-  '6': ['.#####.', '##...##', '##.....', '######.', '##...##', '##...##', '##...##', '##...##', '.#####.'],
-  '7': ['#######', '.....##', '....##.', '....##.', '...##..', '...##..', '..##...', '..##...', '..##...'],
-  '8': ['.#####.', '##...##', '##...##', '.#####.', '##...##', '##...##', '##...##', '##...##', '.#####.'],
-  '9': ['.#####.', '##...##', '##...##', '##...##', '.######', '.....##', '.....##', '##...##', '.#####.'],
-  A: ['..###..', '.#####.', '##...##', '##...##', '##...##', '#######', '##...##', '##...##', '##...##'],
-  J: ['.######', '....##.', '....##.', '....##.', '....##.', '....##.', '##..##.', '##..##.', '.####..'],
-  Q: ['.#####.', '##...##', '##...##', '##...##', '##...##', '##.#.##', '##.####', '.#####.', '....###'],
-  K: ['##...##', '##..##.', '##.##..', '####...', '###....', '####...', '##.##..', '##..##.', '##...##'],
+  '0': ['.######.', '##....##', '##....##', '##....##', '##....##', '##....##', '##....##', '##....##', '##....##', '##....##', '.######.'],
+  '0t': ['.####.', '##..##', '##..##', '##..##', '##..##', '##..##', '##..##', '##..##', '##..##', '##..##', '.####.'],
+  '1t': ['.##', '###', '.##', '.##', '.##', '.##', '.##', '.##', '.##', '.##', '###'],
+  '2': ['.######.', '##....##', '##....##', '......##', '.....##.', '....##..', '...##...', '..##....', '.##.....', '##......', '########'],
+  '3': ['.######.', '##....##', '......##', '......##', '......##', '..#####.', '......##', '......##', '......##', '##....##', '.######.'],
+  '4': ['.....##.', '....###.', '...####.', '..##.##.', '.##..##.', '##...##.', '########', '.....##.', '.....##.', '.....##.', '.....##.'],
+  '5': ['########', '##......', '##......', '##......', '#######.', '......##', '......##', '......##', '......##', '##....##', '.######.'],
+  '6': ['.######.', '##....##', '##......', '##......', '#######.', '##....##', '##....##', '##....##', '##....##', '##....##', '.######.'],
+  '7': ['########', '......##', '......##', '.....##.', '.....##.', '....##..', '....##..', '...##...', '...##...', '..##....', '..##....'],
+  '8': ['.######.', '##....##', '##....##', '##....##', '##....##', '.######.', '##....##', '##....##', '##....##', '##....##', '.######.'],
+  A: ['...##...', '..####..', '..####..', '.##..##.', '.##..##.', '##....##', '##....##', '########', '##....##', '##....##', '##....##'],
+  J: ['..######', '....##..', '....##..', '....##..', '....##..', '....##..', '....##..', '##..##..', '##..##..', '##..##..', '.####...'],
+  Q: ['.######.', '##....##', '##....##', '##....##', '##....##', '##....##', '##....##', '##.##.##', '##..####', '.######.', '......##'],
+  K: ['##....##', '##...##.', '##..##..', '##.##...', '####....', '###.....', '####....', '##.##...', '##..##..', '##...##.', '##....##'],
+  '9': ['.######.', '##....##', '##....##', '##....##', '##....##', '##....##', '.#######', '......##', '......##', '##....##', '.######.'],
 };
 
 /** Farbsymbole für Index und Brustzeichen (9 mal 9), halbe Zeilen mit 5 Zeichen (Mitte rechts), werden ungerade gespiegelt */
@@ -60,12 +60,12 @@ export const SUIT_PIP: Record<Suit, readonly string[]> = {
 };
 
 /** Lage des Index oben links: Rang (mittig über dem Farbsymbol, Zehn linksbündig), Farbsymbol 9 mal 9 */
-export const INDEX_POS = { rankX: 4, rankX10: 3, rankY: 4, suitX: 3, suitY: 14, suitSize: 9 };
+export const INDEX_POS = { rankX: 5, rankX10: 4, rankY: 5, suitX: 5, suitY: 18, suitSize: 9 };
 
 /** Pips sind 16 mal 16 Pixel groß. Spalten und Zeilen sind linke und obere Kante in Kartenpixeln. */
 export const PIP_SIZE = 16;
-export const PIP_COL = { L: 15, C: 33, R: 51 };
-export const PIP_ROW = { top: 12, a: 24, b: 30, mid: 49, c: 36, d: 62, e: 68, f: 74, bottom: 86 };
+export const PIP_COL = { L: 18, C: 33, R: 48 };
+export const PIP_ROW = { top: 9, a: 22, b: 29, mid: 49, c: 36, d: 62, e: 69, f: 76, bottom: 89 };
 
 export type PipSpot = readonly [col: 'L' | 'C' | 'R', row: number];
 
@@ -84,23 +84,13 @@ export const PIP_LAYOUT: Partial<Record<Rank, readonly PipSpot[]>> = {
   10: [...both(PIP_ROW.top), ['C', PIP_ROW.a], ...both(PIP_ROW.c), ...both(PIP_ROW.d), ['C', PIP_ROW.f], ...both(PIP_ROW.bottom)],
 };
 
-/** Ass: Größe des Symbols, Glanzpunkt (Bruchteil von Breite und Höhe) und Verzierung rund um das Symbol */
-export const ACE = {
-  w: 35,
-  h: 37,
-  glint: { S: [0.34, 0.3], H: [0.27, 0.22], D: [0.36, 0.3], C: [0.4, 0.2] } as Record<Suit, readonly [number, number]>,
-  /** Radius der Scheibe, des Punktrings und Abstand der vier Funken vom Mittelpunkt */
-  discRadius: 29,
-  ringRadius: 33,
-  sparkleDist: 47,
-};
+/** Ass: Größe des einzelnen Symbols in der Mitte */
+export const ACE = { w: 34, h: 36 };
 
-/** Layout der Bildkarten: Rahmen der Figuren in Kartenpixeln (Rand eingeschlossen) */
-export const COURT_PANEL = { x: 18, y: 6, w: 46, h: 102 };
-/** Obere Hälfte im Rahmen (ohne Rand), die untere ist ihre Drehung um 180 Grad und liegt bei y + h + 2 */
-export const COURT_HALF = { x: 19, y: 7, w: 44, h: 49 };
-/** Lage der Figur in der Hälfte (Figur 40 mal 47 mit Kontur) */
-export const COURT_FIGURE_OFFSET = { x: 2, y: 2 };
+/** Bildkarten: dünner Rahmen, über den die Figuren hinausragen dürfen */
+export const COURT_WINDOW = { x: 17, y: 8, w: 48, h: 98 };
+/** Figur: Mitte und obere Kante des Hutes, Verkleinerung der Hüte, Augenhöhe, Schulterhöhe, Neigung der Teilung, letzte gezeichnete Zeile */
+export const COURT_FIGURE = { x: 41, y: 5, scale: 0.6, eye: 32, shoulder: 42, slope: 0.3, bottom: 76 };
 
 /** Kartenrücken: Rand um das Muster, Abstand der Rauten des Gitters, Größe des Medaillons */
 export const BACK = { inset: 7, lattice: 8, medallion: 20 };

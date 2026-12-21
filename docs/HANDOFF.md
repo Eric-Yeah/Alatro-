@@ -1,6 +1,10 @@
-# Übergabe: Stand nach den Logikfehlern (Version 0.14.1)
+# Übergabe: Stand nach den Logikfehlern (Version 0.14.2)
 
 Stand: 21.12.2026. Arbeitsbranch `claude/pensive-gates-z49czs`, noch nicht auf dem Deploy Branch.
+
+## Version 0.14.2: Neue Spielkarten
+
+* Schlichte weiße Karten mit flachen Symbolen und Doppelfiguren. Merkmale der Figuren `src/data/cardArt/courtSprites.ts`, Maße und Schrift `cardGlyphs.ts`, Zeichnung `src/ui/cardArt/portrait.ts` und `cardRender.ts`. Vorschau: `npx vite-node tools/cardSheet.ts <Ordner>`.
 
 ## Version 0.14.1: Logikfehler behoben
 

@@ -8,6 +8,16 @@ export interface PatchNote {
 
 export const PATCH_NOTES: readonly PatchNote[] = [
   {
+    version: '0.14.2',
+    date: '21.12.2026',
+    title: 'Neue Spielkarten',
+    items: [
+      'Neu: Alle 52 Karten sind neu gezeichnet. Schlichtes Weiß, flache klare Symbole und ein größerer Index.',
+      'Neu: J, Q und K sind klassische Doppelfiguren mit eigenen Charakteren, vom Nachtlehrling bis zum Hirschkönig.',
+      'Änderung: Der Name eines Enhancements steht auf einem gut lesbaren Schild unten auf der Karte.',
+    ],
+  },
+  {
     version: '0.14.1',
     date: '21.12.2026',
     title: 'Logik aufgeräumt',

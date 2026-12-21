@@ -2,7 +2,7 @@
 import { CARD_PALETTES } from '../../data/cardArt/cardPalettes';
 
 const EN: Record<string, { name: string; description: string }> = {
-  standard: { name: 'Standard', description: 'Muted, dark tones' },
+  standard: { name: 'Standard', description: 'Rich, warm colors' },
   kontrast: { name: 'High Contrast', description: 'Strong colors, easy to tell apart' },
   bernstein: { name: 'Amber', description: 'Warm resin, parchment and honey gold' },
   tintenmeer: { name: 'Ink Sea', description: 'Deep blue, sea green and coral red' },

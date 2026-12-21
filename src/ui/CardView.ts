@@ -9,7 +9,7 @@ import { activeBack, effectiveCardPalette } from './cosmeticFx';
 import { attachFloat } from './cardMotion';
 import { dropShadow, setShadowLift } from './depth';
 import { editionOverlay } from './editionFx';
-import { C, EDITION_COLORS, ENHANCEMENT_COLORS, FONT_BODY, SEAL_COLORS } from './theme';
+import { C, EDITION_COLORS, ENHANCEMENT_COLORS, FONT, FONT_BODY, SEAL_COLORS } from './theme';
 
 /** Kartengröße in Bildschirm Einheiten: Pixel Textur (37 mal 51) dreifach vergrößert */
 export const CARD_W = CARD_PX_W * CARD_PX_SCALE;
@@ -65,7 +65,6 @@ export class CardView extends Container {
   constructor(public readonly card: Card, float: boolean | 'shop' = true) {
     super();
     const w = CARD_W, h = CARD_H;
-    const rankless = isRankless(card);
     const faceColor = card.enhancement ? ENHANCEMENT_COLORS[card.enhancement] : undefined;
     this.faceColor = faceColor;
 
@@ -83,14 +82,15 @@ export class CardView extends Container {
     if (card.enhancement && ENHANCEMENTS[card.enhancement]) {
       const tag = new Text({
         text: ENHANCEMENTS[card.enhancement].name,
-        style: { fontFamily: FONT_BODY, fontSize: 13, fontWeight: '800', fill: rankless ? 0xe8e0f8 : C.cardEdge },
+        style: { fontFamily: FONT, fontSize: 16, fill: 0xffffff },
       });
       tag.anchor.set(0.5);
-      // links von der Eckmarke unten rechts halten und lange Namen (Quecksilber) schrumpfen
-      tag.x = -8;
-      tag.y = h / 2 - 30;
-      if (tag.width > 72) tag.scale.set(72 / tag.width);
-      this.face.addChild(tag);
+      // Schild in der Farbe des Enhancements, links von der Eckmarke unten rechts, lange Namen (Quecksilber) schrumpfen
+      tag.x = -10;
+      tag.y = h / 2 - 16;
+      if (tag.width > 78) tag.scale.set(78 / tag.width);
+      const plate = new Graphics().roundRect(-w / 2 + 7, h / 2 - 27, 88, 21, 4).fill(0x1c1730).stroke({ width: 2, color: faceColor ?? 0xffffff });
+      this.face.addChild(plate, tag);
     }
     // Seal als Siegelkreis rechts
     if (card.seal && SEALS[card.seal]) {

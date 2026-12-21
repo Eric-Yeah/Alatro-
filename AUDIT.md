@@ -568,3 +568,4 @@ Stellen aus dem Briefing, die als [UNSICHER] markiert sind. Umgesetzt wird jewei
 | O142 | Mehrere Doppelsterne | Jeder wartende Doppelstern gibt das nächste Tag einmal zusätzlich |
 | O143 | Hehler | Kaufen und sofort verkaufen bringt weiter $4 bis $6 Gewinn (O62). Balance Frage, bewusst nicht geändert |
 | O144 | Maskenball und Der Nebel | Der Nebel schwächt nur echte J, Q, K, auch wenn durch Maskenball jede Karte als Face Card gilt. Bewusst zugunsten des Spielers |
+| O145 | Neue Spielkarten (0.14.2) | Stil auf Wunsch des Eigentümers nach einem Foto klassischer Pixel Karten: weiß, flach, Doppelfiguren. Figuren, Symbole und Schrift sind selbst gezeichnet (`src/ui/cardArt/portrait.ts`), nichts wurde abgepaust. Lesbarkeit des Index auf dem iPad noch zu prüfen |

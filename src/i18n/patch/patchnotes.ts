@@ -8,6 +8,14 @@ const ed = nameOf.edition;
 const track = nameOf.track;
 
 const EN: Record<string, { title: string; items: Item[] }> = {
+  '0.14.2': {
+    title: 'New Playing Cards',
+    items: [
+      'New: All 52 cards are redrawn. Plain white, flat clear symbols and a larger index.',
+      'New: J, Q and K are classic double figures with their own characters, from the night apprentice to the stag king.',
+      'Change: The name of an Enhancement sits on an easy to read plate at the bottom of the card.',
+    ],
+  },
   '0.14.1': {
     title: 'Logic Cleanup',
     items: [
