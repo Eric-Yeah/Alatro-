@@ -32,6 +32,22 @@ export function scorePop(parent: Container, x: number, y: number, text: string, 
     .then(() => { if (!box.destroyed) box.destroy({ children: true }); });
 }
 
+/** Große Endzahl: Kontur und Füllung liegen getrennt, damit die Kontur nicht in die Ziffern läuft */
+export class TotalNumber extends Container {
+  private readonly line = label('', 64, C.panelLine, { stroke: { color: C.panelLine, width: 18, join: 'round' } });
+  private readonly face = label('', 64, C.text, { dropShadow: false });
+
+  constructor() {
+    super();
+    this.addChild(this.line, this.face);
+  }
+
+  show(text: string, size: number, color: number) {
+    for (const t of [this.line, this.face]) { t.text = text; t.style.fontSize = size; }
+    this.face.style.fill = color;
+  }
+}
+
 /** Pixel Flammen über einer Kachel. Ursprung ist die Mitte der Oberkante. */
 export class BoxFlames extends Graphics {
   private want = 0;

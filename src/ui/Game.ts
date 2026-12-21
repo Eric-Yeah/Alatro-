@@ -72,7 +72,7 @@ import { consumableDescription, levelUpPreview } from '../core/runInfo';
 import { buildShop, buildShopSign } from './ShopView';
 import { C, CONSUMABLE_COLORS, FONT_BODY, RARITY_COLORS, RARITY_NAMES, VIEW_BLEED, VIEW_H, VIEW_W, fmt, fmtMult, numLocale, shade } from './theme';
 import { drawEmblem } from './emblem';
-import { BoxFlames, scorePop } from './scoreFx';
+import { BoxFlames, scorePop, TotalNumber } from './scoreFx';
 import { flameLevel, stepGap, totalSize, scoreTier, xMultShake } from './juiceMath';
 import { spektakel } from './spektakel';
 import { collectCards, dealCards, DeckFx } from './dealAnim';
@@ -222,7 +222,7 @@ export class Game {
   private traySlotsKey = '';
   /** Farbe, mit der die Blind Platte zuletzt gezeichnet wurde (gleiche Farbe, kein Neuzeichnen) */
   private blindBgColor = -1;
-  private totalText!: Text;
+  private totalText = new TotalNumber();
   /** Einführungshinweis in der Tischmitte, nur bis zur ersten gespielten Hand */
   private hintText!: Text;
 
@@ -480,7 +480,6 @@ export class Game {
     this.handControls.addChild(this.playBtn, this.discardBtn, this.sortBtn, sortLbl);
     tb.addChild(this.handControls);
 
-    this.totalText = label('', 64, C.text, { stroke: { color: 0x10171b, width: 18, join: 'round' } });
     this.totalText.position.set(MX, TOTAL_Y);
     this.totalText.alpha = 0;
     this.fxLayer.addChild(this.totalText);
@@ -1204,9 +1203,7 @@ export class Game {
     await Promise.all([tween(this.chipsBox, { x: HAND_BOX.chips + SCORE_FLOW.clashDx }, SCORE_FLOW.clashMs / 2), tween(this.multBox, { x: HAND_BOX.mult - SCORE_FLOW.clashDx }, SCORE_FLOW.clashMs / 2)]);
     void tween(this.chipsBox, { x: HAND_BOX.chips }, 320, easeOutBack);
     void tween(this.multBox, { x: HAND_BOX.mult }, 320, easeOutBack);
-    this.totalText.text = fmt(result.total);
-    this.totalText.style.fontSize = totalSize(result.total, r.target);
-    this.totalText.style.fill = r.score >= r.target ? 0xffd84a : C.text;
+    this.totalText.show(fmt(result.total), totalSize(result.total, r.target), r.score >= r.target ? 0xffd84a : C.text);
     this.totalText.position.set(MX, TOTAL_Y);
     this.totalText.alpha = 1;
     this.totalText.scale.set(0.3);
