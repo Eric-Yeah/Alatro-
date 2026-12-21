@@ -21,6 +21,9 @@ export const ENDLESS = {
   significantDigits: 2,
 };
 
+/** Größter Wert für Ziele und Punkte. Größere Zahlen wären nicht mehr darstellbar oder speicherbar */
+export const MAX_SCORE = 1e300;
+
 export const FINAL_ANTE = 8;
 /** Showdown Boss alle ... Antes */
 export const SHOWDOWN_EVERY = 8;

@@ -1,9 +1,11 @@
 import { EDITIONS, ENHANCEMENTS, SEALS } from '../data/modifiers';
 import { t } from '../i18n';
-import { chipValue, isFace, isRankless } from './cards';
+import { chipValue, isFaceCard, isRankless } from './cards';
 import { detectHand } from './handEval';
+import { MIN_HAND_LEVEL } from '../data/hands';
+import { MAX_SCORE } from '../data/blinds';
 import { handBase, type HandLevels } from './hands';
-import { copyTarget, getJoker, jokerRules, type JokerContext, type JokerDef, type JokerInstance, type JokerPhase } from './jokers';
+import { getJoker, jokerActor, jokerRules, type JokerContext, type JokerDef, type JokerInstance, type JokerPhase } from './jokers';
 import type { BlindKind, Card, DetectRules, Effect, HandType } from './types';
 
 /** Boss Modifikatoren, die den Handwert verändern (Briefing 3.1 Schritt 0). */
@@ -14,6 +16,8 @@ export interface BossScoreMods {
   halveBase?: boolean;
   /** die Hand scort nichts (Offener Punkt O6) */
   nullify?: boolean;
+  /** Geld, das diese Hand kostet */
+  moneyPerHand?: number;
 }
 
 export type ScoreEventSource =
@@ -87,9 +91,17 @@ export const RETRIGGER_MESSAGE = () => t('Nochmal!');
 export const DEBUFF_MESSAGE = () => t('Geschwächt');
 export const BALANCE_MESSAGE = () => t('Ausgleich');
 
-export function previewHand(played: Card[], handLevels: HandLevels, rules: DetectRules = {}) {
-  const { type, scoring } = detectHand(played, rules);
-  return { type, scoring, ...handBase(type, handLevels[type]) };
+/** Basiswerte einer Hand mit den Boss Modifikatoren. Gemeinsame Grundlage von Vorschau und Wertung. */
+export function bossBase(type: HandType, handLevels: HandLevels, boss: BossScoreMods = {}) {
+  const level = Math.max(MIN_HAND_LEVEL, handLevels[type] - (boss.levelDown ? 1 : 0));
+  const base = handBase(type, level);
+  if (boss.halveBase) return { level, chips: Math.ceil(base.chips / 2), mult: Math.ceil(base.mult / 2) };
+  return { level, ...base };
+}
+
+/** Hält Zahlen endlich, damit sehr späte Runden speicherbar bleiben (JSON kennt kein Infinity) */
+export function finite(n: number): number {
+  return Number.isNaN(n) ? 0 : Math.min(n, MAX_SCORE);
 }
 
 /**
@@ -124,43 +136,57 @@ export function scoreHand(input: ScoreInput): ScoreResult {
     ante: input.ante,
     blind: input.blind,
     chance,
-    isFace: (card) => !!rules.allFace || isFace(card.rank),
+    isFace: (card) => isFaceCard(card, rules),
   };
-  // Kopierende Jokers rufen die Phasen ihres Ziels auf, außer Before und After (kein doppeltes Wachsen)
   const callJoker = (j: { inst: JokerInstance; def: JokerDef }, phase: JokerPhase, extra: Partial<JokerContext> = {}) => {
-    let target: { inst: JokerInstance; def: JokerDef } | null = j;
-    if (j.def.copies) target = phase === 'before' || phase === 'after' || phase === 'other' ? null : copyTarget(jokers, jokers.indexOf(j));
-    return target?.def.calculate?.({ ...baseCtx, ...extra, phase }, target.inst, target.def.config);
+    const actor = jokerActor(jokers, jokers.indexOf(j));
+    const e = actor?.def.calculate?.({ ...baseCtx, ...extra, phase }, actor.inst, actor.def.config);
+    // Brennt das Original ab, bleibt die Kopie bestehen
+    return e && actor?.copied && e.destroySelf ? { ...e, destroySelf: undefined } : e;
   };
 
-  const apply = (phase: ScorePhase, source: ScoreEventSource, e: Effect | void) => {
-    if (!e) return;
+  /** Wendet einen Effekt an. true, wenn er etwas bewirkt hat */
+  const apply = (phase: ScorePhase, source: ScoreEventSource, e: Effect | void): boolean => {
+    if (!e) return false;
     const has = e.chips || e.mult || (e.xMult && e.xMult !== 1) || e.money || e.message;
-    if (!has) return;
+    if (!has) return false;
     if (e.chips) chips += e.chips;
     if (e.mult) mult += e.mult;
     if (e.xMult) mult *= e.xMult;
     if (e.money) money += e.money;
     events.push({ phase, source, ...e, chipsTotal: chips, multTotal: mult });
+    return true;
   };
 
   // 1) Before: nur Zustand
   for (const j of jokers) callJoker(j, 'before');
 
   // 2) Basis mit Boss Modifikatoren
-  const level = input.handLevels[type] - (input.boss?.levelDown ? 1 : 0);
-  const base = handBase(type, level);
-  chips = base.chips;
-  mult = base.mult;
-  if (input.boss?.halveBase) {
-    chips = Math.ceil(chips / 2);
-    mult = Math.ceil(mult / 2);
-  }
+  ({ chips, mult } = bossBase(type, input.handLevels, input.boss));
   events.push({ phase: 'base', source: { kind: 'base' }, chips, mult, chipsTotal: chips, multTotal: mult });
+
+  const fee = input.boss?.moneyPerHand ?? 0;
+  if (fee) apply('debuff', { kind: 'rule' }, { money: -fee, message: `-$${fee}` });
+
+  // After: Jokers. Ohne Wertung (nullify) ist worked leer: gespielt wurde die Hand, gewertet keine Karte
+  const cardEdits: ScoreResult['cardEdits'] = [];
+  const destroyJokers: number[] = [];
+  const afterPhase = (worked: Card[]) => {
+    const editable = worked.filter((c) => !c.debuffed);
+    for (const j of jokers) {
+      const e = callJoker(j, 'after', { scoring: worked });
+      if (!e) continue;
+      if (e.cardChips) for (const c of editable) cardEdits.push({ cardId: c.id, extraChips: e.cardChips });
+      const first = editable.find((c) => !c.enhancement && !cardEdits.some((x) => x.cardId === c.id && x.enhancement));
+      if (e.enhanceFirst && first) cardEdits.push({ cardId: first.id, enhancement: e.enhanceFirst });
+      if (e.destroySelf) destroyJokers.push(j.inst.uid);
+    }
+  };
 
   if (input.boss?.nullify) {
     events.push({ phase: 'debuff', source: { kind: 'rule' }, message: DEBUFF_MESSAGE(), chipsTotal: 0, multTotal: 0 });
-    return { handType: type, scoring, contained, chips: 0, mult: 0, total: 0, money: 0, events, destroyed: [], cardEdits: [], destroyJokers: [] };
+    afterPhase([]);
+    return { handType: type, scoring, contained, chips: 0, mult: 0, total: 0, money, events, destroyed: [], cardEdits, destroyJokers };
   }
 
   const repetitions = (card: Card, area: 'played' | 'held', index?: number) => {
@@ -209,9 +235,10 @@ export function scoreHand(input: ScoreInput): ScoreResult {
     const src = { kind: 'joker', jokerUid: j.inst.uid } as const;
     const ed = j.inst.edition ? EDITIONS[j.inst.edition]?.effect : undefined;
     if (ed && (ed.chips || ed.mult)) apply('joker', src, { chips: ed.chips, mult: ed.mult });
-    apply('joker', src, callJoker(j, 'main'));
+    const worked = apply('joker', src, callJoker(j, 'main'));
     if (ed?.xMult) apply('joker', src, { xMult: ed.xMult });
-    // Jokers, die auf diesen Joker reagieren
+    // Jokers, die auf diesen Joker reagieren, nur wenn sein eigener Effekt gewirkt hat (Editions zählen nicht)
+    if (!worked) continue;
     for (const k of jokers) {
       if (k !== j) apply('joker', { kind: 'joker', jokerUid: k.inst.uid }, callJoker(k, 'other', { otherJoker: j.def }));
     }
@@ -233,20 +260,12 @@ export function scoreHand(input: ScoreInput): ScoreResult {
   }
 
   // 8) Ergebnis abrunden (Offener Punkt O2)
-  const total = Math.floor(chips * mult);
+  chips = finite(chips);
+  mult = finite(mult);
+  const total = finite(Math.floor(chips * mult));
 
   // 9) After: Jokers, zerbrechliche Karten
-  const cardEdits: ScoreResult['cardEdits'] = [];
-  const destroyJokers: number[] = [];
-  const editable = scoring.filter((c) => !c.debuffed);
-  for (const j of jokers) {
-    const e = callJoker(j, 'after');
-    if (!e) continue;
-    if (e.cardChips) for (const c of editable) cardEdits.push({ cardId: c.id, extraChips: e.cardChips });
-    const first = editable.find((c) => !c.enhancement && !cardEdits.some((x) => x.cardId === c.id && x.enhancement));
-    if (e.enhanceFirst && first) cardEdits.push({ cardId: first.id, enhancement: e.enhanceFirst });
-    if (e.destroySelf) destroyJokers.push(j.inst.uid);
-  }
+  afterPhase(scoring);
   const destroyed = scoring.filter((card) => {
     const bc = card.enhancement ? ENHANCEMENTS[card.enhancement]?.breakChance : undefined;
     return !!bc && !card.debuffed && chance(bc.num, bc.den, 'card_break');

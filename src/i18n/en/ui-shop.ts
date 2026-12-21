@@ -33,6 +33,7 @@ const dict: Record<string, string> = {
   'Regel': 'Rule',
   'Kopiert einen anderen Joker': 'Copies another Joker',
   'Dauerhaft, solange du ihn hast': 'Always active while you own it',
+  'Wenn ein anderer Joker wirkt': 'When another Joker triggers',
   'Einmalig beim drohenden Verlust': 'Once, when you are about to lose',
   'Pro Karte in der Hand': 'Per card held in hand',
   'Pro gewerteter Karte': 'Per scored card',

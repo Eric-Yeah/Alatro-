@@ -162,3 +162,6 @@ export const DEFAULT_SETTINGS = {
   lang: 'de' as 'de' | 'en',
 };
 export const VOLUME_STEP = 0.1;
+
+/** Dauer, in der ein Joker abbrennt, der sich selbst zerstört (ms) */
+export const JOKER_BURN_MS = 420;

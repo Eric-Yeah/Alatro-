@@ -30,6 +30,7 @@ export function saveRun(run: RunState | null) {
  * Migration älterer Spielstände.
  * Version 1: ein globaler Zufallszustand (rngState), keine Regeln, keine Hand Statistik.
  * Version 3: Spielstand vor den Consumables (M4).
+ * Version 5: Spielstand vor der Warteschlange für gratis Packs (Version 6).
  * Version 4: Spielstand vor Schwierigkeitsstufen, Tageslauf und Run Zählern (Version 5).
  */
 export function migrateRun(raw: any): RunState | null {
@@ -83,6 +84,11 @@ export function migrateRun(raw: any): RunState | null {
     raw.twistId = null;
     raw.stats = newRunStats();
     raw.version = 5;
+  }
+  if (raw.version === 5) {
+    // Version 5: nur ein gratis Pack zur Zeit, keine Warteschlange
+    raw.packQueue = [];
+    raw.version = 6;
   }
   if (raw.version !== SAVE_VERSION) return null;
   return raw as RunState;

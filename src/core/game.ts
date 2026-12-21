@@ -18,7 +18,7 @@ import { DECKS, type DeckDef } from '../data/decks';
 import { EDITIONS } from '../data/modifiers';
 import type { RunMods } from '../data/modsSpec';
 import { FIRST_SHOP_PACK, PACKS, type PackDef } from '../data/packs';
-import { BASE_PRICES } from '../data/shop';
+import { BASE_PRICES, SHOP, type ShopType } from '../data/shop';
 import { DEFAULT_STAKE_ID, STAKES, stakeChain, type StakeDef } from '../data/stakes';
 import { clampScale, scaleMods } from '../data/difficulty';
 import { TWIST_BY_ID } from '../data/daily';
@@ -49,6 +49,31 @@ export const DECK_BY_ID: Record<string, DeckDef> = Object.fromEntries(DECKS.map(
 export const STAKE_BY_ID: Record<string, StakeDef> = Object.fromEntries(STAKES.map((s) => [s.id, s]));
 
 // ─────────────────────────────────────────────── Regeländerungen
+
+/**
+ * Regeln, die ein Voucher setzt: es gilt immer der bessere Wert aus Bestand und Voucher. Ein Voucher macht
+ * damit nie schlechter, was ein Tageslauf oder ein anderer Voucher schon besser eingestellt hat.
+ */
+function keepBetter(run: RunState, m: RunMods): RunMods {
+  const r = run.rules;
+  const out: RunMods = { ...m };
+  if (m.discount !== undefined) out.discount = Math.min(m.discount, r.discount);
+  if (m.interestCap !== undefined) out.interestCap = Math.max(m.interestCap, r.interestCap);
+  if (m.editionRate !== undefined) out.editionRate = Math.max(m.editionRate, r.editionRate);
+  if (m.sternbildXMult !== undefined) out.sternbildXMult = Math.max(m.sternbildXMult, r.sternbildXMult);
+  if (m.typeWeights) {
+    out.typeWeights = Object.fromEntries(Object.entries(m.typeWeights).map(([k, w]) => [k, Math.max(w, r.typeWeights[k as ShopType])]));
+  }
+  return out;
+}
+
+/** Würde dieser Voucher im Run noch etwas ändern? Wirkungslose Vouchers werden nicht angeboten. */
+export function voucherHelps(run: RunState, v: VoucherDef): boolean {
+  const probe = structuredClone({ ...run, deck: [], round: null, shop: null, pack: null });
+  const before = JSON.stringify(probe);
+  applyMods(probe, keepBetter(probe, v.mods));
+  return JSON.stringify(probe) !== before;
+}
 
 /** Wendet deklarative Regeländerungen eines Vouchers, Decks oder Stakes an. */
 export function applyMods(run: RunState, m: RunMods) {
@@ -152,7 +177,9 @@ function chooseTag(run: RunState, kind: 'small' | 'big'): string {
 }
 
 function chooseVoucher(run: RunState): string | null {
-  const pool = VOUCHERS.filter((v) => !run.vouchers.includes(v.id) && (!v.requires || run.vouchers.includes(v.requires)));
+  // Ein wirkungsloser Voucher gilt als erledigt: er fällt weg, sein Upgrade bleibt erreichbar
+  const done = (id: string) => run.vouchers.includes(id) || !voucherHelps(run, VOUCHER_BY_ID[id]);
+  const pool = VOUCHERS.filter((v) => !done(v.id) && (!v.requires || done(v.requires)));
   return pool.length ? rngOf(run).pick(`voucher_a${run.ante}`, pool).id : null;
 }
 
@@ -205,6 +232,8 @@ export interface SkipResult {
   tagId: string;
   /** Tag wurde doppelt vergeben */
   doubled: boolean;
+  /** wie oft das Tag vergeben wurde */
+  count: number;
 }
 
 /** Überspringt Small oder Big Blind und vergibt dessen Tag (Briefing 1.1). */
@@ -215,10 +244,10 @@ export function skipBlind(run: RunState): SkipResult {
   const tagId = run.anteTags[kind];
   run.skips++;
   run.blindIndex++;
-  const doubled = takePending(run, 'duplicateNext').length > 0;
-  grantTag(run, tagId);
-  if (doubled) grantTag(run, tagId);
-  return { tagId, doubled };
+  // Jeder wartende Doppelstern gibt das Tag einmal zusätzlich
+  const extra = takePending(run, 'duplicateNext').length;
+  for (let i = 0; i <= extra; i++) grantTag(run, tagId);
+  return { tagId, doubled: extra > 0, count: 1 + extra };
 }
 
 export function grantTag(run: RunState, tagId: string) {
@@ -231,7 +260,11 @@ export function grantTag(run: RunState, tagId: string) {
   }
   if (e.kind === 'money') run.money += e.amount;
   if (e.kind === 'moneyPerSkip') run.money += e.amount * run.skips;
-  if (e.kind === 'openPack') openPack(run, e.pack, 'blindSelect');
+  if (e.kind === 'openPack') {
+    // Ein Pack nach dem anderen: läuft schon eines, wartet das nächste
+    if (run.phase === 'pack') run.packQueue.push(e.pack);
+    else openPack(run, e.pack, 'blindSelect');
+  }
 }
 
 // ─────────────────────────────────────────────── Runde
@@ -307,7 +340,10 @@ function rollShopCard(run: RunState, rng: RngStreams, exclude: Set<string>): Sho
   }
   if (type !== 'joker') {
     const def = rollConsumable(run, rng, type as ConsumableType, `shop_${type}_a${run.ante}`, exclude);
-    if (def) return { kind: 'consumable', defId: def.id, price: priceWithDiscount(run, def.cost) };
+    if (def) {
+      exclude.add(def.id);
+      return { kind: 'consumable', defId: def.id, price: priceWithDiscount(run, def.cost) };
+    }
     // leerer Pool: es fällt auf einen Joker zurück (Briefing 7.1)
   }
   const def = rollJoker(run, rng, `shop_joker_a${run.ante}`, exclude);
@@ -336,13 +372,32 @@ export function openShop(run: RunState) {
   }
 
   const packWeights = Object.fromEntries(PACKS.map((p) => [p.id, p.weight])) as Record<string, number>;
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < SHOP.packSlots; i++) {
     const packId = run.shopsVisited === 0 && i === 0 ? FIRST_SHOP_PACK : rng.weighted(`shop_pack_a${run.ante}`, packWeights);
     run.shop.packs.push({ packId, price: priceWithDiscount(run, PACK_BY_ID[packId].cost) });
   }
   if (run.anteVoucher) run.shop.voucher = { voucherId: run.anteVoucher, price: VOUCHER_BY_ID[run.anteVoucher].cost };
   run.shopsVisited++;
   run.phase = 'shop';
+}
+
+/** Rechnet alle Preise des offenen Shops neu, z. B. nachdem ein Rabatt dazukam oder wegfiel. Gratis bleibt gratis. */
+function repriceShop(run: RunState) {
+  for (const item of run.shop?.cards ?? []) {
+    if (!item || (item.kind === 'joker' && item.free)) continue;
+    if (item.kind === 'card') item.price = priceWithDiscount(run, BASE_PRICES.playingCard);
+    else if (item.kind === 'consumable') item.price = priceWithDiscount(run, consumableDef(item.defId)!.cost);
+    else item.price = priceWithDiscount(run, getJoker(item.defId)?.cost ?? 0, item.edition ? EDITIONS[item.edition].surcharge : 0);
+  }
+  for (const p of run.shop?.packs ?? []) if (p) p.price = priceWithDiscount(run, PACK_BY_ID[p.packId].cost);
+}
+
+/** Übernimmt neue Shop Regeln sofort: Preise und dazugekommene Karten Slots (slotsBefore: Zahl vor der Änderung) */
+function refreshOpenShop(run: RunState, slotsBefore: number) {
+  if (!run.shop) return;
+  repriceShop(run);
+  const exclude = new Set(run.shop.cards.flatMap((c) => (c && c.kind !== 'card' ? [c.defId] : [])));
+  for (let i = slotsBefore; i < shopSlotCount(run); i++) run.shop.cards.push(rollShopCard(run, rngOf(run), exclude));
 }
 
 export function rerollCost(run: RunState): number {
@@ -381,6 +436,7 @@ export function canBuyCard(run: RunState, index: number): boolean {
 export function buyCard(run: RunState, index: number): boolean {
   if (!canBuyCard(run, index)) return false;
   const item = run.shop!.cards[index]!;
+  const slots = shopSlotCount(run);
   run.money -= item.price;
   if (item.kind === 'joker') {
     addJoker(run, item.defId, { edition: item.edition, buyPrice: item.free ? 0 : item.price });
@@ -389,6 +445,7 @@ export function buyCard(run: RunState, index: number): boolean {
   else if (item.kind === 'consumable') addConsumable(run, item.defId, item.price);
   else run.deck.push(item.card);
   run.shop!.cards[index] = null;
+  if (item.kind === 'joker') refreshOpenShop(run, slots);
   return true;
 }
 
@@ -414,10 +471,12 @@ export function buyVoucher(run: RunState): boolean {
   const v = run.shop?.voucher;
   if (!v || run.money < v.price) return false;
   run.money -= v.price;
+  const slots = shopSlotCount(run);
   run.vouchers.push(v.voucherId);
-  applyMods(run, VOUCHER_BY_ID[v.voucherId].mods);
+  applyMods(run, keepBetter(run, VOUCHER_BY_ID[v.voucherId].mods));
   run.shop!.voucher = null;
   run.anteVoucher = null;
+  refreshOpenShop(run, slots);
   return true;
 }
 
@@ -436,6 +495,7 @@ export function sellJoker(run: RunState, uid: number): boolean {
   const inst = run.jokers[idx];
   run.money += jokerSellValue(inst) + runJokerHook(run, 'sell', {}, true, [inst]).money;
   run.jokers.splice(idx, 1);
+  repriceShop(run);
   return true;
 }
 
@@ -526,6 +586,8 @@ export function closePack(run: RunState) {
   const back = run.pack?.returnPhase ?? 'shop';
   run.pack = null;
   run.phase = back;
+  const next = run.packQueue.shift();
+  if (next) openPack(run, next, back);
 }
 
 

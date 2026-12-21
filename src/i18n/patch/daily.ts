@@ -7,7 +7,7 @@ export const EN: Record<string, { name: string; description: string }> = {
   sparflamme: { name: 'Low Flame', description: '+2 Hands, -2 Discards per round' },
   luftig: { name: 'Airy Pockets', description: '+2 Consumable Slots, -1 Joker Slot' },
   raritaeten: { name: 'Rarity Market', description: 'Editions appear three times as often' },
-  schnaeppchen: { name: 'Bargain Hunt', description: 'Everything costs half, but one Shop slot less' },
+  schnaeppchen: { name: 'Bargain Hunt', description: 'Cards and Packs cost half, but one Shop slot less' },
   wunderladen: { name: 'Wonder Shop', description: 'Playing cards in the Shop come with modifiers, Reroll starts at $3' },
 };
 

@@ -30,7 +30,7 @@ export const TUTORIAL: readonly TutorialPage[] = [
       '* Tippe bis zu 5 Karten an, um sie auszuwählen. Tippe eine Karte erneut an, um sie abzuwählen.',
       '* Play Hand spielt die gewählten Karten aus und rechnet die Punkte.',
       '* Discard wirft die gewählten Karten ab, du ziehst Ersatz nach. Das kostet einen Discard, aber keine Hand.',
-      '* Mit den Sortier Knöpfen ordnest du die Hand nach Rang oder Suit.',
+      '* Mit dem Sortier Knopf ordnest du die Hand nach Rang oder Suit.',
       'Die Runde ist gewonnen, sobald dein Round Score das Ziel erreicht. Übrige Hands bringen später Geld.',
       'Oben links siehst du immer, welche Pokerhand deine Auswahl ergibt, mit ihren Chips und ihrem Mult.',
     ],

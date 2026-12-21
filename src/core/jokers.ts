@@ -6,7 +6,7 @@ export type { Effect, Rarity } from './types';
  * Phasen, in denen die Engine Jokers aufruft (Briefing 3.1, 8.2).
  * before: vor dem Scoring, nur Zustand. scored: pro gewerteter Karte. held: pro Karte in der Hand.
  * retrigger: zusätzliche Auswertungen für ctx.card. main: Joker Phase. after: nach dem Scoring.
- * other: ein anderer Joker hat in der Joker Phase gewirkt (ctx.otherJoker). Außerhalb des Scorings:
+ * other: der eigene Effekt eines anderen Jokers hat in der Joker Phase gewirkt (ctx.otherJoker). Außerhalb des Scorings:
  * discard (nach dem Abwerfen), blindSelected (nach der Blind Wahl), roundEnd (beim Einkassieren,
  * ohne Zufall), sell (beim Verkauf des Jokers selbst).
  */
@@ -82,6 +82,8 @@ export interface JokerDef {
   description: string;
   /** darf von kopierenden Jokers kopiert werden */
   copyCompat: boolean;
+  /** Auslöser für den Tooltip, wenn er sich nicht aus der Beschreibung ergibt */
+  trigger?: 'hand' | 'otherJoker';
   /** Regeln der Hand Erkennung, solange der Joker im Besitz ist */
   rules?: DetectRules;
   /** Startwerte der veränderlichen Werte (vars), z. B. { x: start } */
@@ -115,10 +117,15 @@ export function allJokers(): JokerDef[] {
   return Object.values(registry);
 }
 
+/** Rundet Rechenreste weg (1.3 statt 1.2999999999999998) */
+export function roundVar(n: number): number {
+  return Math.round(n * 1000) / 1000;
+}
+
 /** Beschreibung mit eingesetzten Werten, z. B. "+{mult} Mult" wird "+4 Mult". */
 export function jokerDescription(def: JokerDef, inst?: JokerInstance): string {
   const values: Record<string, number> = { ...def.config, ...(def.init?.(def.config) ?? {}), ...(inst?.vars ?? {}) };
-  return def.description.replace(/\{(\w+)\}/g, (_, k) => (k in values ? String(values[k]) : `{${k}}`));
+  return def.description.replace(/\{(\w+)\}/g, (_, k) => (k in values ? String(roundVar(values[k])) : `{${k}}`));
 }
 
 /** Vereinigte Erkennungsregeln aller Jokers. */
@@ -135,6 +142,25 @@ export function copyTarget<T extends { def: JokerDef }>(list: T[], index: number
   const target = me.def.copies === 'right' ? list[index + 1] : list[0];
   if (!target || target === me || target.def.copies || !target.def.copyCompat) return null;
   return target;
+}
+
+/** Wer einen Aufruf ausführt: der Joker selbst oder das Ziel eines kopierenden Jokers */
+export interface JokerActor {
+  inst: JokerInstance;
+  def: JokerDef;
+  /** Kopie: läuft auf einem Abbild der Werte, damit das Original nicht doppelt wächst */
+  copied: boolean;
+}
+
+/**
+ * Einzige Kopierregel der Engine, für Scoring und alle Hooks (Offener Punkt O45): die Kopie wirkt in jeder
+ * Phase wie ihr Ziel, verändert aber nie dessen Werte.
+ */
+export function jokerActor(list: { inst: JokerInstance; def: JokerDef }[], index: number): JokerActor | null {
+  const me = list[index];
+  if (!me.def.copies) return { ...me, copied: false };
+  const target = copyTarget(list, index);
+  return target ? { def: target.def, inst: { ...target.inst, vars: { ...target.inst.vars } }, copied: true } : null;
 }
 
 /** Summe aller dauerhaften Wirkungen der Jokers */

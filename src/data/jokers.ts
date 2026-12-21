@@ -1,6 +1,6 @@
 import { hasSuit } from '../core/cards';
 import type { JokerDef } from '../core/jokers';
-import { heldCard, isEven, isOdd, main, retriggerCard, scoredCard } from './jokerHelpers';
+import { grow, heldCard, isEven, isOdd, main, retriggerCard, scoredCard } from './jokerHelpers';
 import { JOKER_DEFS_MORE } from './jokersMore';
 
 /**
@@ -103,7 +103,7 @@ const JOKER_DEFS_BASE: JokerDef[] = [
   {
     id: 'kleinvieh', name: 'Kleinvieh', rarity: 'common', cost: 4, copyCompat: true,
     config: { mult: 3, maxRank: 5 }, description: 'Jede gewertete Karte mit Rang 2 bis {maxRank} gibt +{mult} Mult',
-    calculate: (ctx, _s, cfg) => (ctx.phase === 'scored' && ctx.card && ctx.card.rank <= cfg.maxRank ? { mult: cfg.mult } : undefined),
+    calculate: (ctx, _s, cfg) => ((scoredCard(ctx)?.rank ?? Infinity) <= cfg.maxRank ? { mult: cfg.mult } : undefined),
   },
   {
     id: 'herzblut', name: 'Herzblut', rarity: 'common', cost: 4, copyCompat: true,
@@ -288,7 +288,7 @@ const JOKER_DEFS_BASE: JokerDef[] = [
     config: { gain: 0.15 }, description: 'Erhält X{gain} Mult, wenn die Hand ein Pair enthält (aktuell X{x} Mult)',
     init: () => ({ x: 1 }),
     calculate: (ctx, self, cfg) => {
-      if (ctx.phase === 'after' && ctx.contained.has('pair')) self.vars.x = (self.vars.x ?? 1) + cfg.gain;
+      if (ctx.phase === 'after' && ctx.contained.has('pair')) grow(self.vars, 'x', cfg.gain, 1);
       if (ctx.phase === 'main' && (self.vars.x ?? 1) > 1) return { xMult: self.vars.x };
     },
   },
@@ -465,7 +465,7 @@ const JOKER_DEFS_BASE: JokerDef[] = [
     calculate: (ctx, _s, cfg) => (ctx.phase === 'after' ? { cardChips: cfg.gain } : undefined),
   },
   {
-    id: 'gefolgschaft', name: 'Gefolgschaft', rarity: 'uncommon', cost: 6, copyCompat: true,
+    id: 'gefolgschaft', name: 'Gefolgschaft', rarity: 'uncommon', cost: 6, copyCompat: true, trigger: 'otherJoker',
     config: { mult: 3 }, description: 'Jeder andere Common Joker, der in der Joker Phase wirkt, gibt +{mult} Mult',
     calculate: (ctx, _s, cfg) => (ctx.phase === 'other' && ctx.otherJoker?.rarity === 'common' ? { mult: cfg.mult } : undefined),
   },

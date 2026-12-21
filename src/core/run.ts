@@ -1,4 +1,4 @@
-import { createStandardDeck, isFace, isAnySuit, isRankless } from './cards';
+import { createStandardDeck, isFace, isFaceCard, isAnySuit, isRankless } from './cards';
 import { BOSSES, type BossDef } from '../data/bosses';
 import { detectHand } from './handEval';
 import { BLIND_KINDS, blindReward, blindTarget, type BlindKind, type Scaling } from './blinds';
@@ -7,14 +7,15 @@ import { INTEREST, PAYOUT, REROLL, START } from '../data/economy';
 import { SHOP, SHOP_TYPE_WEIGHTS, type ShopType } from '../data/shop';
 import { CONSUMABLE_BY_ID } from '../data/consumables';
 import { initialHandLevels, type HandLevels } from './hands';
-import { allJokers, copyTarget, getJoker, jokerRules, sumPassives, type JokerContext, type JokerDef, type JokerInstance, type JokerPhase } from './jokers';
+import { allJokers, getJoker, jokerActor, jokerRules, sumPassives, type JokerContext, type JokerDef, type JokerInstance, type JokerPhase } from './jokers';
 import { RngStreams, type RngStreamsState } from './rng';
-import { scoreHand, type ScoreResult } from './scoring';
+import { TAG_EFFECTS } from '../data/tags';
+import { bossBase, finite, scoreHand, type BossScoreMods, type ScoreResult } from './scoring';
 import { rollRarity, sellValue as sellFromPrice } from './shop';
 import { EDITIONS } from '../data/modifiers';
 import type { Card, HandType, Suit } from './types';
 
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 /** Zähler eines einzelnen Runs (für Erfolge und die Rückschau). Wird mit dem Spielstand gespeichert. */
 export interface RunStats {
@@ -207,6 +208,8 @@ export interface RunState {
   anteVoucher: string | null;
   shop: ShopState | null;
   pack: PackState | null;
+  /** weitere gratis Packs (Pack IDs), die nach dem offenen Pack aufgehen */
+  packQueue: string[];
   shopsVisited: number;
   nextCardId: number;
 }
@@ -268,6 +271,7 @@ export function newRun(seed: string): RunState {
     anteVoucher: null,
     shop: null,
     pack: null,
+    packQueue: [],
     shopsVisited: 0,
     nextCardId: 53,
   };
@@ -315,7 +319,7 @@ export function runJokerHook(run: RunState, phase: JokerPhase, extra: Partial<Jo
     handsLeft: r?.handsLeft ?? 0,
     discardsLeft: r?.discardsLeft ?? 0,
     chance: (num, den, key) => rngs.chance(num, den, `${key}_a${run.ante}`, effectiveProbMult(run)),
-    isFace: (card) => !!rules.allFace || isFace(card.rank),
+    isFace: (card) => isFaceCard(card, rules),
     ante: run.ante,
     blind: r?.blind,
     ...extra,
@@ -323,12 +327,12 @@ export function runJokerHook(run: RunState, phase: JokerPhase, extra: Partial<Jo
   const out: HookResult = { money: 0, consumables: [] };
   const destroy: number[] = [];
   list.forEach((j, i) => {
-    const t = j.def.copies ? (phase === 'sell' ? null : copyTarget(list, i)) : j;
+    const t = jokerActor(list, i);
     const e = t?.def.calculate?.({ ...ctx, phase }, t.inst, t.def.config);
     if (!e) return;
     out.money += e.money ?? 0;
     out.consumables.push(...(e.consumables ?? []));
-    if (e.destroySelf) destroy.push(j.inst.uid);
+    if (e.destroySelf && !t?.copied) destroy.push(j.inst.uid);
   });
   if (commit && destroy.length && !only) run.jokers = run.jokers.filter((j) => !destroy.includes(j.uid));
   return out;
@@ -342,8 +346,15 @@ export function currentBlind(run: RunState): BlindKind {
   return BLIND_KINDS[run.blindIndex];
 }
 
-export function currentTarget(run: RunState, kind: BlindKind = currentBlind(run)): number {
-  const boss = kind === 'boss' && run.anteBoss ? BOSS_BY_ID[run.anteBoss] : undefined;
+/** Boss der Ante, solange ihn kein Tag deaktiviert (wartendes Tag oder schon laufende Runde ohne Boss Effekt) */
+export function effectiveBoss(run: RunState): BossDef | undefined {
+  if (!run.anteBoss) return undefined;
+  const off = run.round?.blind === 'boss' ? !run.round.bossId : run.pendingTags.some((id) => TAG_EFFECTS[id]?.kind === 'disableBoss');
+  return off ? undefined : BOSS_BY_ID[run.anteBoss];
+}
+
+/** Ziel eines Blinds. Ein deaktivierter Boss verliert auch sein erhöhtes Ziel, es gilt der Standard Boss Faktor. */
+export function currentTarget(run: RunState, kind: BlindKind = currentBlind(run), boss: BossDef | undefined = kind === 'boss' ? effectiveBoss(run) : undefined): number {
   return blindTarget(run.ante, kind, { scaling: run.rules.scaling, deckFactor: run.rules.blindTargetFactor, bossFactor: boss?.factor });
 }
 
@@ -359,7 +370,7 @@ export function startRound(run: RunState, opts: { extraHands?: number; bossDisab
   const p = jokerPassive(run);
   const round: RoundState = {
     blind,
-    target: currentTarget(run, blind),
+    target: blindTarget(run.ante, blind, { scaling: run.rules.scaling, deckFactor: run.rules.blindTargetFactor, bossFactor: boss?.factor }),
     score: 0,
     handsLeft: Math.max(1, run.hands + p.hands + (e.handsDelta ?? 0) + (opts.extraHands ?? 0)),
     discardsLeft: Math.max(0, e.setDiscards ?? run.discards + p.discards),
@@ -391,6 +402,11 @@ export function isCardDebuffed(run: RunState, card: Card): boolean {
   if (e.debuffFace && isFace(card.rank)) return true;
   if (e.debuffEvenRanks && card.rank <= 10 && card.rank % 2 === 0) return true;
   return false;
+}
+
+/** Ist dieser Joker durch den aktiven Boss geschwächt? */
+export function isJokerDebuffed(run: RunState, uid: number): boolean {
+  return !activeJokers(run).some((j) => j.uid === uid);
 }
 
 /** Jokers, die der aktive Boss nicht schwächt */
@@ -428,6 +444,35 @@ function heldSternbilder(run: RunState): { uid: number; hand: HandType }[] {
   return out;
 }
 
+/** Boss Modifikatoren für eine Hand dieses Typs mit so vielen Karten */
+function bossScoreMods(run: RunState, type: HandType, cards: number): BossScoreMods | undefined {
+  const boss = activeBoss(run)?.effect;
+  if (!boss) return undefined;
+  const repeated = !!boss.uniqueHandTypes && run.round!.playedTypes.includes(type);
+  const tooFew = boss.minCards !== undefined && cards < boss.minCards;
+  return { levelDown: boss.levelDown, halveBase: boss.halveBase, moneyPerHand: boss.moneyPerHand, nullify: repeated || tooFew };
+}
+
+export interface PlayPreview {
+  type: HandType;
+  scoring: Card[];
+  /** Level, mit dem gewertet wird (Boss Effekte eingerechnet) */
+  level: number;
+  chips: number;
+  mult: number;
+  /** ein Boss Effekt sorgt dafür, dass diese Hand 0 zählt */
+  nullified: boolean;
+}
+
+/** Vorschau der Auswahl mit denselben Regeln wie playCards. Verändert nichts. */
+export function previewPlay(run: RunState, cards: Card[]): PlayPreview {
+  const { type, scoring } = detectHand(cards, jokerRules(activeJokers(run)));
+  const mods = bossScoreMods(run, type, cards.length);
+  const base = bossBase(type, run.handLevels, mods);
+  const nullified = !!mods?.nullify;
+  return { type, scoring, level: base.level, chips: nullified ? 0 : base.chips, mult: nullified ? 0 : base.mult, nullified };
+}
+
 export function playCards(run: RunState, ids: number[]): ScoreResult {
   const r = run.round!;
   if (ids.length === 0 || ids.length > START.maxPlay || new Set(ids).size !== ids.length) throw new Error('invalid selection');
@@ -439,9 +484,7 @@ export function playCards(run: RunState, ids: number[]): ScoreResult {
   const jokers = activeJokers(run);
   const rules = jokerRules(jokers);
   const withDebuff = (c: Card): Card => (isCardDebuffed(run, c) ? { ...c, debuffed: true } : c);
-  const boss = activeBoss(run)?.effect;
   const type = detectHand(played, rules).type;
-  const nullify = !!boss && ((boss.uniqueHandTypes && r.playedTypes.includes(type)) || (boss.minCards !== undefined && played.length < boss.minCards));
   const result = scoreHand({
     played: played.map(withDebuff),
     held: r.hand.map(withDebuff),
@@ -453,19 +496,19 @@ export function playCards(run: RunState, ids: number[]): ScoreResult {
     ante: run.ante,
     blind: r.blind,
     rules,
-    boss: boss ? { levelDown: boss.levelDown, halveBase: boss.halveBase, nullify } : undefined,
+    boss: bossScoreMods(run, type, played.length),
     balance: run.rules.balance,
     heldSternbilder: run.rules.sternbildXMult > 1 ? heldSternbilder(run) : [],
     sternbildXMult: run.rules.sternbildXMult,
     chance: (num, den, key) => rng.chance(num, den, `${key}_a${run.ante}`, effectiveProbMult(run)),
   });
   r.playedTypes.push(type);
-  r.score += result.total;
+  r.score = finite(r.score + result.total);
   if (result.total > run.stats.bestHand) {
     run.stats.bestHand = result.total;
     run.stats.bestHandType = result.handType;
   }
-  run.money += result.money - (boss?.moneyPerHand ?? 0);
+  run.money += result.money;
   run.handsPlayed[result.handType] = (run.handsPlayed[result.handType] ?? 0) + 1;
   const destroyedIds = new Set(result.destroyed.map((c) => c.id));
   run.deck = run.deck.filter((c) => !destroyedIds.has(c.id));

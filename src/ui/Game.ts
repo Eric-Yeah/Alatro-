@@ -10,23 +10,23 @@ import { consumableCapacity, consumableSellValue, isRoundOnlyConsumable, type Us
 import { handDisplayName } from '../core/hands';
 import { HAND_DATA } from '../data/hands';
 import type { HandType } from '../core/types';
-import { getJoker, jokerDescription, jokerRules } from '../core/jokers';
+import { getJoker, jokerDescription } from '../core/jokers';
 import { effectTags, triggerLabel } from './jokerInfo';
 import { richText } from './richText';
 import { t } from '../i18n';
 import { hashString, normalizeSeed, randomSeed, SEED_LENGTH } from '../core/rng';
 import { TIPS } from '../data/tips';
 import {
-  BOSS_BY_ID, MAX_SELECT, activeBoss, computeEarnings, currentTarget, isCardDebuffed, jokerCapacity, jokerPassive, jokerSellValue, type RunState,
+  BOSS_BY_ID, MAX_SELECT, activeBoss, computeEarnings, currentTarget, effectiveBoss, isCardDebuffed, isJokerDebuffed, previewPlay, jokerCapacity, jokerPassive, jokerSellValue, type RunState,
 } from '../core/run';
-import { previewHand, type ScoreEvent } from '../core/scoring';
+import { type ScoreEvent } from '../core/scoring';
 import { CONSUMABLE_BY_ID, CONSUMABLE_TYPE_NAMES, type ConsumableType } from '../data/consumables';
 import { DECKS } from '../data/decks';
 import { EDITIONS, ENHANCEMENTS, SEALS } from '../data/modifiers';
 import { APP_VERSION } from '../data/patchnotes';
 import { BEGINNER_STAKE_ID, STAKES } from '../data/stakes';
 import { tapBoost, hintSeen, loadPatchSeen, markHintSeen, savePatchSeen } from '../settings';
-import { SCORE_TIERS, type BgMood } from '../data/juice';
+import { JOKER_BURN_MS, SCORE_TIERS, type BgMood } from '../data/juice';
 import { loadRun, saveRun } from '../save';
 import { collectionProgress, entryName, loadDiscovered, unseenKeys } from '../collection';
 import { nearMiss, newKeys, overkill } from '../report';
@@ -533,8 +533,13 @@ export class Game {
     const nextIsBoss = kind === 'boss' && !!boss;
     n.line.visible = n.bossHead.visible = n.bossName.visible = !nextIsBoss;
     n.bossName.text = boss && !nextIsBoss ? boss.name : '';
-    n.bossDesc.text = boss ? boss.description : '';
+    n.bossDesc.text = boss ? this.bossRule(boss.description) : '';
     n.bossDesc.y = nextIsBoss ? 172 : 222;
+  }
+
+  /** Regel des Bosses der Ante, oder der Hinweis, dass ein Tag sie abschaltet */
+  private bossRule(description: string): string {
+    return this.run && !effectiveBoss(this.run) ? t('Effekt deaktiviert') : description;
   }
 
   /** Hinweis für neue Spieler: sichtbar in der ersten Runde, solange noch keine Karte gewählt ist */
@@ -561,7 +566,7 @@ export class Game {
     // Bei Bossen rückt das Ziel nach oben, damit die Sonderregel (bis zu zwei Zeilen) ins Fach passt
     this.zielLabel.visible = !boss;
     this.targetText.y = boss ? 86 : 105;
-    if (boss) this.bossDesc.text = boss.description + (r?.debuffSuit ? ` (${SUIT_NAMES[r.debuffSuit]})` : '');
+    if (boss) this.bossDesc.text = this.bossRule(boss.description) + (r?.debuffSuit ? ` (${SUIT_NAMES[r.debuffSuit]})` : '');
     const reward = blindReward(run.ante, blind, run.rules.smallBlindReward);
     this.rewardText.text = reward > 0 ? t('Belohnung {money}', { money: '$'.repeat(reward) }) : t('Keine Belohnung');
     this.setScore(r?.score ?? 0);
@@ -583,6 +588,7 @@ export class Game {
     this.handControls.visible = run.phase === 'round' || run.phase === 'roundWon';
     this.deckPile.visible = run.phase !== 'shop' && run.phase !== 'pack';
     for (const v of this.cardViews.values()) v.setDebuffed(isCardDebuffed(run, v.card));
+    for (const v of this.jokerViews.values()) v.setDebuffed(isJokerDebuffed(run, v.joker.uid));
     this.updateButtons();
     if (!this.busy) this.updatePreview();
     this.updateHint();
@@ -639,8 +645,9 @@ export class Game {
       this.setHandDisplay('', null, 0, 0);
       return;
     }
-    const p = previewHand(sel.map((v) => v.card), run.handLevels, jokerRules(run.jokers));
-    this.setHandDisplay(handDisplayName(p.type, p.scoring), run.handLevels[p.type], p.chips, p.mult);
+    const p = previewPlay(run, sel.map((v) => v.card));
+    this.setHandDisplay(handDisplayName(p.type, p.scoring), p.level, p.chips, p.mult);
+    if (p.nullified) this.handLevel.text = t('Zählt nicht');
   }
 
   // ────────────────────────────────────────────────────────────── hand & cards
@@ -788,6 +795,21 @@ export class Game {
     this.refreshInfo();
   }
 
+  /** Jokers, die sich nach der Hand selbst zerstören: aufglühen, schrumpfen, dann rücken die anderen nach */
+  private async burnJokers(uids: number[]) {
+    const gone = uids.map((uid) => this.jokerViews.get(uid)).filter((v): v is JokerView => !!v);
+    if (gone.length) {
+      sfx.message(0);
+      haptics.tap();
+      await Promise.all(gone.map((v) => {
+        v.eventMode = 'none';
+        tween(v, { alpha: 0, rotation: 0.25 }, JOKER_BURN_MS, easeInOutCubic);
+        return tween(v, { 'scale.x': 0.4, 'scale.y': 0.4 }, JOKER_BURN_MS, easeInOutCubic);
+      }));
+    }
+    this.syncJokers();
+  }
+
   private jokerX(i: number, n: number) {
     return JOKER_TRAY_X + JOKER_TRAY_W / 2 + (i - (n - 1) / 2) * jokerSpacing(n);
   }
@@ -827,11 +849,17 @@ export class Game {
       if (moved) {
         const n = run.jokers.length;
         const from = run.jokers.findIndex((j) => j.uid === v.joker.uid);
+        // Kachel ohne Joker im Run (gerade zerstört): Anzeige abgleichen statt einen fremden Joker zu bewegen
+        if (from < 0) {
+          this.syncJokers();
+          return;
+        }
         const first = this.jokerX(0, n);
         const to = Math.max(0, Math.min(n - 1, Math.round((v.x - first) / jokerSpacing(n))));
         const [j] = run.jokers.splice(from, 1);
         run.jokers.splice(to, 0, j);
         this.layoutJokers();
+        this.refreshInfo();
         this.persist();
       } else {
         this.showJokerTooltip(v);
@@ -1091,6 +1119,8 @@ export class Game {
     this.notifyGuide('played');
 
     const prevBest = getProfile().stats.bestHand;
+    // Level vor dem Spielen merken: Boss Effekte können es für diese Hand senken
+    const level = previewPlay(run, sel.map((v) => v.card)).level;
     const result = playHand(run, sel.map((v) => v.card.id));
     const r = run.round;
     this.handsText.text = String(r.handsLeft);
@@ -1121,7 +1151,7 @@ export class Game {
     }
     sfx.select(true);
     const base = result.events[0];
-    this.setHandDisplay(handDisplayName(result.handType, result.scoring), run.handLevels[result.handType], base.chipsTotal, base.multTotal);
+    this.setHandDisplay(handDisplayName(result.handType, result.scoring), level, base.chipsTotal, base.multTotal);
     juice(this.handName);
     await wait(380);
 
@@ -1172,6 +1202,7 @@ export class Game {
     await wait(250);
     tween(this.totalText, { alpha: 0 }, 250);
 
+    if (result.destroyJokers.length) await this.burnJokers(result.destroyJokers);
     await this.flyAway(sel);
     this.setHandDisplay('', null, 0, 0);
     this.persist();
@@ -1248,9 +1279,9 @@ export class Game {
       if (ev.chips) sfx.chips(step);
       if (ev.mult) sfx.mult(step);
       if (ev.chips || ev.mult) haptics.step();
-      if (!ev.chips && !ev.mult && !ev.money && ev.message) sfx.message(step);
+      if (!ev.chips && !ev.mult && !(ev.money && ev.money > 0) && ev.message) sfx.message(step);
     }
-    if (ev.money) { sfx.coins(ev.money); haptics.money(); }
+    if (ev.money && ev.money > 0) { sfx.coins(ev.money); haptics.money(); }
   }
 
   private async countUp(set: (v: number) => void, from: number, to: number, ms: number) {
@@ -2190,7 +2221,7 @@ export class Game {
       chipT.position.set(150, 108);
       col.addChild(name, socket, chipT);
       if (boss) {
-        const d = new Text({ text: boss.description, style: { fontFamily: FONT_BODY, fontSize: 17, fontWeight: '700', fill: C.text, wordWrap: true, wordWrapWidth: 260, align: 'center' } });
+        const d = new Text({ text: this.bossRule(boss.description), style: { fontFamily: FONT_BODY, fontSize: 17, fontWeight: '700', fill: C.text, wordWrap: true, wordWrapWidth: 260, align: 'center' } });
         d.anchor.set(0.5, 0);
         d.position.set(150, 160);
         col.addChild(d);
@@ -2246,7 +2277,7 @@ export class Game {
     this.persist();
     this.refreshInfo();
     juice(this.moneyText);
-    this.toast(t('Tag: {name}', { name: TAG_BY_ID[r.tagId].name }) + (r.doubled ? t(' (doppelt)') : ''));
+    this.toast(t('Tag: {name}', { name: TAG_BY_ID[r.tagId].name }) + (r.count === 2 ? t(' (doppelt)') : r.count > 2 ? ` ×${r.count}` : ''));
     if (run.phase === 'pack') this.showPack();
     else this.showBlindSelect();
   }

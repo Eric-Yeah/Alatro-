@@ -303,7 +303,7 @@ export function applyConsumable(run: RunState, defId: string, targetIds: number[
     case 'randomEdition': {
       const edition = rng.pick(`${key}_edition`, OMEN_EDITIONS);
       mark((c) => { c.edition = edition; });
-      run.handSize = Math.max(MIN_HAND_SIZE, run.handSize + e.handSizeDelta);
+      changeHandSize(run, e.handSizeDelta);
       break;
     }
     case 'randomSeal': {

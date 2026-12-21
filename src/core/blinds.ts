@@ -1,5 +1,5 @@
 import {
-  ANTE_ZERO_BASE, BASE_BY_SCALING, BLIND_FACTOR, BLIND_NAMES, BLIND_REWARD, ENDLESS, FINAL_ANTE, SHOWDOWN_EVERY,
+  ANTE_ZERO_BASE, BASE_BY_SCALING, BLIND_FACTOR, BLIND_NAMES, BLIND_REWARD, ENDLESS, FINAL_ANTE, MAX_SCORE, SHOWDOWN_EVERY,
   type Scaling,
 } from '../data/blinds';
 import type { BlindKind } from './types';
@@ -23,7 +23,7 @@ export function baseTarget(ante: number, scaling: Scaling = 1): number {
   const n = ante - table.length;
   const a8 = table[table.length - 1];
   const raw = a8 * Math.pow(ENDLESS.growth + Math.pow(ENDLESS.nScale * n, 1 + ENDLESS.expScale * n), n);
-  return floorSignificant(raw, ENDLESS.significantDigits);
+  return raw < MAX_SCORE ? floorSignificant(raw, ENDLESS.significantDigits) : MAX_SCORE;
 }
 
 /** Kompatibilität */
@@ -39,7 +39,7 @@ export interface TargetOptions {
 
 export function blindTarget(ante: number, kind: BlindKind, opts: TargetOptions = {}): number {
   const factor = kind === 'boss' && opts.bossFactor !== undefined ? opts.bossFactor : BLIND_FACTOR[kind];
-  return Math.floor(baseTarget(ante, opts.scaling ?? 1) * factor * (opts.deckFactor ?? 1));
+  return Math.min(MAX_SCORE, Math.floor(baseTarget(ante, opts.scaling ?? 1) * factor * (opts.deckFactor ?? 1)));
 }
 
 export function isShowdown(ante: number): boolean {

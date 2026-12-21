@@ -123,7 +123,7 @@ describe('Spielstand Version 5', () => {
     run.version = 4;
     delete run.difficulty; delete run.daily; delete run.twistId; delete run.stats; delete run.runId;
     const m = migrateRun(run)!;
-    expect(m.version).toBe(5);
+    expect(m.version).toBe(6);
     expect(m.difficulty).toBeNull();
     expect(m.daily).toBeNull();
     expect(m.stats).toEqual(newRunStats());

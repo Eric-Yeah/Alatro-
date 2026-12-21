@@ -5,7 +5,7 @@ export const EN: Record<string, { name: string; description: string }> = {
   goldstaub: { name: 'Gold Dust', description: '+$8 immediately' },
   wanderer: { name: 'Wanderer', description: '+$3 per Blind skipped so far' },
   wuerfelglueck: { name: 'Dice Luck', description: 'The first 2 Rerolls in the next Shop are free' },
-  sternenrabatt: { name: 'Star Discount', description: 'Everything costs half in the next Shop' },
+  sternenrabatt: { name: 'Star Discount', description: 'Cards and Packs in the next Shop cost half' },
   komet: { name: 'Comet', description: 'The next Shop contains a free Uncommon Joker' },
   supernova: { name: 'Nova', description: 'The next Shop contains a free Rare Joker' },
   gauklerkiste: { name: "Jester's Chest", description: 'Immediately opens a free Mega Joker Pack' },

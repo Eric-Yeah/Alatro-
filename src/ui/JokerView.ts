@@ -26,6 +26,7 @@ export class JokerView extends Container {
   private readonly floater = new Container();
   private readonly shadow: NineSliceSprite;
   private _lift = 0;
+  private debuffOverlay: Container | null = null;
 
   /** Abhebung 0 bis 1: der Schatten bleibt liegen, wenn die Kachel steigt (gehaltene Kachel beim Ordnen) */
   get lift() { return this._lift; }
@@ -105,5 +106,21 @@ export class JokerView extends Container {
     this.on('pointerout', () => { hover = false; rest(); });
     // Phase aus der Joker UID, Vorschau Karten (UID -1) aus dem Namen der Vorlage
     if (float) attachFloat(this.floater, joker.uid >= 0 ? joker.uid : hashString(joker.defId), float === 'shop' ? 'shop' : 'joker');
+  }
+
+  /** Geschwächt durch einen Boss: abgedunkelt mit Kreuz, wie bei den Spielkarten */
+  setDebuffed(v: boolean) {
+    if (v === !!this.debuffOverlay) return;
+    this.debuffOverlay?.destroy({ children: true });
+    this.debuffOverlay = null;
+    if (!v) return;
+    const o = new Container();
+    o.addChild(new Graphics().roundRect(-JOKER_W / 2, -JOKER_H / 2, JOKER_W, JOKER_H, JOKER_R).fill({ color: C.cardEdge, alpha: 0.6 }));
+    const x = new Text({ text: '✕', style: { fontFamily: FONT_BODY, fontSize: 56, fontWeight: '900', fill: C.mult } });
+    x.anchor.set(0.5);
+    x.alpha = 0.9;
+    o.addChild(x);
+    this.body.addChild(o);
+    this.debuffOverlay = o;
   }
 }

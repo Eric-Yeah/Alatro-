@@ -467,8 +467,8 @@ Stellen aus dem Briefing, die als [UNSICHER] markiert sind. Umgesetzt wird jewei
 | O41 | Editions auf Consumables (3.4) | Nicht in M4. Schatten Slots gelten nur für Jokers |
 | O42 | Seeds nach M4 | Neue Tags und Vouchers verändern die Auswahl aus dem Tag und Voucher Pool, alte Seeds ergeben damit andere Ante Tags und Vouchers als vor M4. Laufende Spielstände behalten ihre Werte |
 | O43 | Ungerade Ränge (Joker Kauz) | 3, 5, 7, 9 und Ace sind ungerade, gerade sind 2, 4, 6, 8, 10. Face Cards sind weder gerade noch ungerade |
-| O44 | Ranglose Karten bei Joker Bedingungen | Karten mit Obsidian (ohne Rang und Suit) lösen keine Rang und Suit Bedingungen aus. Ausnahme ist der ursprüngliche Joker Kleinvieh, dessen Verhalten unverändert blieb |
-| O45 | Kopierende Jokers | Kopien werden nicht verkettet. Ein Kopierer wirkt in allen Phasen des Ziels außer Before, After und Other (kein doppeltes Wachsen). Passive Wirkungen werden nicht kopiert |
+| O44 | Ranglose Karten bei Joker Bedingungen | Karten mit Obsidian (ohne Rang und Suit) lösen keine Rang und Suit Bedingungen aus und sind nie Face Card. Seit 0.14.1 ohne Ausnahme (Kleinvieh, Kartenhändler) |
+| O45 | Kopierende Jokers | Kopien werden nicht verkettet. Ein Kopierer wirkt in allen Phasen des Ziels, aber auf einem Abbild der Werte, darum kein doppeltes Wachsen (`jokerActor` in `core/jokers.ts`, gilt für Scoring und Hooks). Passive Wirkungen werden nicht kopiert, eine Kopie brennt nicht mit dem Original ab |
 | O46 | Rettung (Schutzengel) | Zählt als geschafft: Einkassieren wie bei einem gewonnenen Blind. Schutzengel erscheint erst ab Ante 2 und verbraucht sich. Bei mehreren Rettern verbraucht der erste in der Reihenfolge |
 | O47 | Sticker Kompatibilität (4.2) | Entfällt, solange es keine Sticker gibt. Das Schema hat nur `copyCompat` und `minAnte` |
 | O48 | Hooks außerhalb des Scorings | `roundEnd` darf keinen Zufall nutzen (Anzeige und Auszahlung müssen gleich sein). Wachstum bei `roundEnd` passiert beim Einkassieren, nicht in der Vorschau |
@@ -561,3 +561,10 @@ Stellen aus dem Briefing, die als [UNSICHER] markiert sind. Umgesetzt wird jewei
 | O135 | Tischfläche | Dezenter Filz (Alpha 0,62) mit gestrichelter Spielzone, Sterne und Supernova scheinen durch. Wirkt der Filz auf dem iPad zu schwach, ist `FELT.color` in `data/tableSurface.ts` die Stelle. Die Spielzone ist eine breite Mulde statt fünf Einzelplätze, weil weniger als fünf Karten sonst zwischen den Plätzen lägen |
 | O136 | Ladekarte sperrt Eingaben | Im langsamen Headless Browser (Software WebGL) sperrt die Ladekarte bis zu etwa 16 Sekunden das Tippen. Das ist ein Testproblem, kein Spielfehler, Tipp Skripte müssen länger warten |
 | O137 | Nicht geprüft | Game Over und Run gewonnen nur über den Code geprüft, Grafikstufe Sparsam, Tippgefühl und Bildrate auf dem iPad. Das Wort "Total" in der Auszahlung steht ohne `t()`, es ist in beiden Sprachen gleich |
+| O138 | Schutzzauber und Ziel (0.14.1) | Ein deaktivierter Boss verliert auch seinen eigenen Ziel Faktor, es gilt der Standard Boss Faktor 2 |
+| O139 | Vouchers mit schwächerem Wert | Es gilt immer der bessere Wert aus Bestand und Voucher. Vouchers, die im Run nichts ändern würden (z. B. Sparbuch nach Goldregen), werden nicht angeboten, ihr Upgrade bleibt erreichbar |
+| O140 | Hand, die 0 zählt | Sie gilt als gespielt, aber keine Karte als gewertet. "Pro gespielter Hand" und "wenn die Hand X enthält" wirken (Schneeball, Wachskerze, Glimmer), "pro gewerteter Karte" nicht (Staubwolke) |
+| O141 | Neue Shop Regeln sofort | Ein gekaufter Rabatt oder Karten Slot wirkt im offenen Shop, der Verkauf eines Rabatt Jokers hebt die Preise wieder an |
+| O142 | Mehrere Doppelsterne | Jeder wartende Doppelstern gibt das nächste Tag einmal zusätzlich |
+| O143 | Hehler | Kaufen und sofort verkaufen bringt weiter $4 bis $6 Gewinn (O62). Balance Frage, bewusst nicht geändert |
+| O144 | Maskenball und Der Nebel | Der Nebel schwächt nur echte J, Q, K, auch wenn durch Maskenball jede Karte als Face Card gilt. Bewusst zugunsten des Spielers |

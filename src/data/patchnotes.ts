@@ -8,6 +8,19 @@ export interface PatchNote {
 
 export const PATCH_NOTES: readonly PatchNote[] = [
   {
+    version: '0.14.1',
+    date: '21.12.2026',
+    title: 'Logik aufgeräumt',
+    items: [
+      'Behoben: Ein abgebrannter Joker verschwindet jetzt sofort vom Tisch und bringt die Reihenfolge der anderen nicht mehr durcheinander.',
+      'Behoben: Die Vorschau der Hand rechnet Boss Effekte ein. Zählt eine Hand nicht, steht das vorher da. Ein geschwächter Joker ist abgedunkelt.',
+      'Behoben: Kopierende Jokers verdoppeln das Wachstum ihres Nachbarn nicht mehr, kopieren dafür auch Schleifstein, Kupferschmied und Gefolgschaft.',
+      'Behoben: Doppelstern öffnet bei Packs wirklich beide Packs. Vouchers machen einen besseren Wert nie schlechter und wirken sofort im offenen Shop.',
+      'Behoben: Schutzzauber senkt auch erhöhte Boss Ziele. Kleinvieh, Kartenhändler, Gefolgschaft, Wachskerze und Kometenstaub tun genau das, was ihr Text sagt.',
+      'Änderung: Im selben Shop liegt kein Consumable mehr doppelt, und mehrere Texte zu Rabatten und Häufigkeiten sind jetzt genau.',
+    ],
+  },
+  {
     version: '0.14.0',
     date: '25.11.2026',
     title: 'Tiefen Look',

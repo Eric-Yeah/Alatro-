@@ -19,3 +19,8 @@ export const isEven = (rank: number) => rank <= 10 && rank % 2 === 0;
 export const isOdd = (rank: number) => rank === 14 || (rank <= 9 && rank % 2 === 1);
 
 export const main = (ctx: JokerContext) => ctx.phase === 'main';
+
+/** Wachsender Wert in vars, bei jedem Aufruf der Phase um gain erhöht (Rundung gegen Gleitkomma Reste) */
+export const grow = (vars: Record<string, number>, key: string, gain: number, start: number) => {
+  vars[key] = Math.round(((vars[key] ?? start) + gain) * 1000) / 1000;
+};

@@ -4,6 +4,8 @@ const dict: Record<string, string> = {
   'Ziel': 'Target',
   'Menü': 'Menu',
   'Sortieren': 'Sort',
+  'Zählt nicht': 'Does not score',
+  'Effekt deaktiviert': 'Effect disabled',
   'Tippe bis zu 5 Karten an, um sie auszuwählen.\nDer Kasten links zeigt die Pokerhand dazu. Dann Play Hand.':
     'Tap up to 5 cards to select them.\nThe box on the left shows the poker hand. Then Play Hand.',
   'Als Nächstes': 'Up next',

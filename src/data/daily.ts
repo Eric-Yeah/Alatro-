@@ -20,7 +20,7 @@ export const TWISTS: readonly TwistDef[] = [
   { id: 'sparflamme', name: 'Sparflamme', description: '+2 Hands, -2 Discards pro Runde', mods: { handsDelta: 2, discardsDelta: -2 } },
   { id: 'luftig', name: 'Luftige Taschen', description: '+2 Consumable Slots, -1 Joker Slot', mods: { consumableSlotsDelta: 2, jokerSlotsDelta: -1 } },
   { id: 'raritaeten', name: 'Raritätenmarkt', description: 'Editions erscheinen dreimal so oft', mods: { editionRate: 3 } },
-  { id: 'schnaeppchen', name: 'Schnäppchenjagd', description: 'Alles halb so teuer, aber ein Shop Slot weniger', mods: { discount: 0.5, shopSlotsDelta: -1 } },
+  { id: 'schnaeppchen', name: 'Schnäppchenjagd', description: 'Karten und Packs halb so teuer, aber ein Shop Slot weniger', mods: { discount: 0.5, shopSlotsDelta: -1 } },
   { id: 'wunderladen', name: 'Wunderladen', description: 'Spielkarten im Shop mit Modifikatoren, Reroll startet bei $3', mods: { typeWeights: { karte: 10 }, shopCardMods: true, rerollDelta: -2 } },
 ];
 

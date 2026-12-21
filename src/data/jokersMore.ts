@@ -1,7 +1,7 @@
 import { hasSuit, isAnySuit, isRankless } from '../core/cards';
 import type { JokerDef } from '../core/jokers';
 import type { Card, Suit } from '../core/types';
-import { heldCard, main, retriggerCard, scoredCard } from './jokerHelpers';
+import { grow, heldCard, main, retriggerCard, scoredCard } from './jokerHelpers';
 
 /**
  * Erweiterung des Joker Katalogs um 71 Jokers (Ziel 150), Entwurf und Balance Gedanken in
@@ -21,10 +21,6 @@ const showsAllSuits = (cards: Card[]) => {
   return SUITS.length - natural.size <= wild;
 };
 
-/** Wachsender Wert in vars, bei jedem Aufruf der Phase um gain erhöht (Rundung gegen Gleitkomma Reste) */
-const grow = (vars: Record<string, number>, key: string, gain: number, start: number) => {
-  vars[key] = Math.round(((vars[key] ?? start) + gain) * 1000) / 1000;
-};
 
 export const JOKER_DEFS_MORE: JokerDef[] = [
   // ═══════════════════════════════════════════ Gruppe A: Hand Bedingungen (Common)
@@ -139,7 +135,7 @@ export const JOKER_DEFS_MORE: JokerDef[] = [
 
   // ═══════════════════════════════════════════ Gruppe C: Geld und Zähler (Common)
   {
-    id: 'sparfuchs', name: 'Sparfuchs', rarity: 'common', cost: 4, copyCompat: true,
+    id: 'sparfuchs', name: 'Sparfuchs', rarity: 'common', cost: 4, copyCompat: true, trigger: 'hand',
     config: { mult: 2 }, description: '+{mult} Mult pro übrigem Discard',
     calculate: (ctx, _s, cfg) => (main(ctx) && ctx.discardsLeft > 0 ? { mult: cfg.mult * ctx.discardsLeft } : undefined),
   },
@@ -187,7 +183,7 @@ export const JOKER_DEFS_MORE: JokerDef[] = [
     calculate: (ctx, _s, cfg) => (main(ctx) && ctx.blind === 'boss' ? { mult: cfg.mult } : undefined),
   },
   {
-    id: 'notnagel', name: 'Notnagel', rarity: 'common', cost: 3, copyCompat: true,
+    id: 'notnagel', name: 'Notnagel', rarity: 'common', cost: 3, copyCompat: true, trigger: 'hand',
     config: { mult: 10 }, description: '+{mult} Mult, wenn keine Discards übrig sind',
     calculate: (ctx, _s, cfg) => (main(ctx) && ctx.discardsLeft === 0 ? { mult: cfg.mult } : undefined),
   },
@@ -305,7 +301,7 @@ export const JOKER_DEFS_MORE: JokerDef[] = [
     },
   },
   {
-    id: 'vierlicht', name: 'Vierlicht', rarity: 'uncommon', cost: 6, copyCompat: true,
+    id: 'vierlicht', name: 'Vierlicht', rarity: 'uncommon', cost: 6, copyCompat: true, trigger: 'hand',
     config: { mult: 16 }, description: '+{mult} Mult, wenn die gewerteten Karten alle vier Suits zeigen (Wild Karten füllen eine Lücke)',
     calculate: (ctx, _s, cfg) => (main(ctx) && showsAllSuits(ctx.scoring) ? { mult: cfg.mult } : undefined),
   },
@@ -413,7 +409,7 @@ export const JOKER_DEFS_MORE: JokerDef[] = [
       ctx.phase === 'retrigger' && ctx.area === 'played' && ctx.played.length === cfg.cards ? { retrigger: cfg.retrigger } : undefined,
   },
   {
-    id: 'alles_oder_nichts', name: 'Alles oder Nichts', rarity: 'rare', cost: 9, copyCompat: true,
+    id: 'alles_oder_nichts', name: 'Alles oder Nichts', rarity: 'rare', cost: 9, copyCompat: true, trigger: 'hand',
     config: { xMult: 2.5 }, description: 'X{xMult} Mult, wenn keine Discards übrig sind',
     calculate: (ctx, _s, cfg) => (main(ctx) && ctx.discardsLeft === 0 ? { xMult: cfg.xMult } : undefined),
   },
@@ -423,7 +419,7 @@ export const JOKER_DEFS_MORE: JokerDef[] = [
     calculate: (ctx, _s, cfg) => (main(ctx) && ctx.chance(cfg.num, cfg.den, 'zufallskugel') ? { xMult: cfg.xMult } : undefined),
   },
   {
-    id: 'konstellation', name: 'Konstellation', rarity: 'rare', cost: 9, copyCompat: true,
+    id: 'konstellation', name: 'Konstellation', rarity: 'rare', cost: 9, copyCompat: true, trigger: 'hand',
     config: { per: 0.25 }, description: 'X{per} Mult pro in der Hand enthaltener Handart (High Card zählt nicht)',
     calculate: (ctx, _s, cfg) => {
       if (!main(ctx)) return;

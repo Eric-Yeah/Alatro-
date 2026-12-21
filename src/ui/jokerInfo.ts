@@ -65,6 +65,8 @@ export function effectTags(def: JokerDef): EffectTag[] {
 export function triggerLabel(def: JokerDef): string {
   const d = germanJokerText(def);
   if (def.passive || def.rules || def.copies) return def.copies ? t('Kopiert einen anderen Joker') : t('Dauerhaft, solange du ihn hast');
+  if (def.trigger === 'hand') return t('Bei jeder gespielten Hand');
+  if (def.trigger === 'otherJoker') return t('Wenn ein anderer Joker wirkt');
   if (def.rescue) return t('Einmalig beim drohenden Verlust');
   if (/in der Hand|held in hand|in hand/.test(d)) return t('Pro Karte in der Hand');
   if (/gewertete|gewerteten|Jede Karte|Jedes Ace|Jeder|[Ss]cored|[Ee]ach card/.test(d)) return t('Pro gewerteter Karte');

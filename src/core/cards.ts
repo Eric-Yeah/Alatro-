@@ -21,6 +21,11 @@ export function isRankless(card: Card): boolean {
   return !!card.enhancement && !!ENHANCEMENTS[card.enhancement]?.rankless;
 }
 
+/** Zählt die Karte als Face Card? Ranglose Karten nie, sonst zählt auch die Regel "jede Karte ist Face Card". */
+export function isFaceCard(card: Card, rules: { allFace?: boolean } = {}): boolean {
+  return !isRankless(card) && (!!rules.allFace || isFace(card.rank));
+}
+
 export function isAnySuit(card: Card): boolean {
   return !!card.enhancement && !!ENHANCEMENTS[card.enhancement]?.anySuit;
 }

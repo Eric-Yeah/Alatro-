@@ -8,6 +8,17 @@ const ed = nameOf.edition;
 const track = nameOf.track;
 
 const EN: Record<string, { title: string; items: Item[] }> = {
+  '0.14.1': {
+    title: 'Logic Cleanup',
+    items: [
+      'Fixed: A burned out Joker now leaves the table right away and no longer mixes up the order of the others.',
+      'Fixed: The hand preview includes Boss effects. If a hand does not score, you see it beforehand. A weakened Joker is dimmed.',
+      'Fixed: Copying Jokers no longer double the growth of their neighbor, and they now also copy Jokers that change cards or react to other Jokers.',
+      'Fixed: A doubled Tag really opens both Packs. Vouchers never make a better value worse and take effect in the open Shop right away.',
+      'Fixed: Disabling a Boss also removes its raised target. Several Jokers and one Omen now do exactly what their text says.',
+      'Change: The same Shop no longer holds a Consumable twice, and several texts about discounts and frequencies are now exact.',
+    ],
+  },
   '0.14.0': {
     title: 'Depth Look',
     items: [
