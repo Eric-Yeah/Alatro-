@@ -55,23 +55,23 @@ export const SHADOW_INSET = { joker: 0, consumable: 0, voucher: 1, pack: 6 };
 /** Shop: Regalboden, Plaketten, Detail Karte */
 export const SHOP_DEPTH = {
   /** Fach (vertieft): Grundfarbe und Konturfarbe */
-  shelf: 0x26354c,
+  shelf: 0x1a252b,
   shelfLine: 0x0b1018,
   radius: 14,
   /** Regalboden unten im Fach: Höhe, Farben der Fläche (oben, unten) und der Vorderkante */
   floorH: 40,
-  floorTop: 0x364a68,
-  floorBottom: 0x253650,
-  floorLip: 0x546c92,
+  floorTop: 0x26333a,
+  floorBottom: 0x26333a,
+  floorLip: 0x33444d,
   floorLipH: 5,
   /** leerer Platz (Mulde) */
-  hollow: 0x1a2535,
+  hollow: 0x141c20,
   hollowAlpha: 0.75,
   /** Preisplakette: Höhe, Grundfarbe, Rand je nach Kaufbarkeit, Textfarbe wenn zu teuer */
   tagH: 32,
-  tagColor: 0x222c3e,
+  tagColor: 0x10171b,
   tagLineOn: 0xf5b32b,
-  tagLineOff: 0x3b5068,
+  tagLineOff: 0x3f525d,
   tagTextOff: 0x8a7f99,
   /** weicher Schatten unter der Plakette */
   tagShadow: { blur: 3, dy: 4, dx: 0, alpha: 0.55 },
@@ -82,21 +82,21 @@ export const SHOP_DEPTH = {
   calloutContrast: 0.4,
   calloutRadius: 14,
   /** Rahmenfarbe des Shops */
-  frame: 0xc8412f,
+  frame: 0x8a5cc9,
 };
 
 /** Leuchtschild (Seitenleiste): Maße, Farben, Glühbirnen */
 export const SIGN_DEPTH = {
   w: 330,
-  h: 160,
+  h: 196,
   bulbStep: 22,
   blinkMs: 520,
-  frameColor: 0x8f2a28,
+  frameColor: 0x6a3fb0,
   displayColor: 0x1b2330,
   /** Glühbirne: Radius, an (Mitte, Rand, Kontur), aus (Mitte, Rand, Kontur), Halo */
   bulbR: 5,
   on: { core: 0xfffbe8, edge: 0xffc85a, line: 0xd9902a },
-  off: { core: 0x8a3a35, edge: 0x5a1a18, line: 0x3a0e0c },
+  off: { core: 0x7a5ab0, edge: 0x4a2f80, line: 0x2a1746 },
   haloR: 8,
   haloAlpha: 0.25,
 };

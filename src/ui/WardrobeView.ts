@@ -97,7 +97,7 @@ function miniArt(item: WardrobeItem, w: number, h: number, compact: boolean): Co
       for (let i = 0; i < n; i++) {
         const s = new Sprite(tex[i]);
         s.anchor.set(0.5);
-        s.scale.set(sc);
+        s.setSize(tw * sc, th * sc);
         s.x = (i - (n - 1) / 2) * step;
         root.addChild(s);
       }
@@ -475,11 +475,12 @@ export function buildWardrobe(box: Container, close: () => void, opts?: { tab?: 
       area.addChild(backdrop());
       const tex = palettePreviewTextures(it.palette ?? DEFAULT_CARD_PALETTE);
       const cw = tex[0].width * L.palette.bigScale;
+      const ch = tex[0].height * L.palette.bigScale;
       const step = cw * L.palette.bigStep;
       tex.forEach((tx, i) => {
         const s = new Sprite(tx);
         s.anchor.set(0.5);
-        s.scale.set(L.palette.bigScale);
+        s.setSize(cw, ch);
         s.position.set(mid.x + (i - (tex.length - 1) / 2) * step, mid.y - 8);
         s.rotation = (i - (tex.length - 1) / 2) * L.palette.fan;
         area.addChild(s);
@@ -612,9 +613,9 @@ export function buildWardrobe(box: Container, close: () => void, opts?: { tab?: 
     info.position.set(L.pad, L.foot.y);
     dyn.addChild(info);
     if (pages > 1) {
-      const prev = new Button('‹', 70, 56, 0x3b5068, () => { page = (page + pages - 1) % pages; render(); }, 30);
+      const prev = new Button('‹', 70, 56, C.neutral, () => { page = (page + pages - 1) % pages; render(); }, 30);
       prev.position.set(L.foot.pagerX[0], L.foot.y);
-      const next = new Button('›', 70, 56, 0x3b5068, () => { page = (page + 1) % pages; render(); }, 30);
+      const next = new Button('›', 70, 56, C.neutral, () => { page = (page + 1) % pages; render(); }, 30);
       next.position.set(L.foot.pagerX[2], L.foot.y);
       const pl = label(t('Seite {a} von {b}', { a: page + 1, b: pages }), 16, C.textDim);
       pl.position.set(L.foot.pagerX[1], L.foot.y);

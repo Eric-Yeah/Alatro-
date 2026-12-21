@@ -10,7 +10,7 @@ import { label } from './widgets';
 
 const CTRL = OPTIONS_LAYOUT.control;
 const KNOB = OPTIONS_LAYOUT.knob;
-const OFF_COLOR = 0x3b5068;
+const OFF_COLOR = C.neutral;
 
 /** Weicher Schatten für Griffe und aktive Segmente (kleine Erhebung auf einer vertieften Schiene) */
 function gripShadow(w: number, h: number) {

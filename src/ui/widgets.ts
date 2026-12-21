@@ -11,7 +11,7 @@ import { easeOutBack, tween } from './tween';
 function hardShadow(color: number, size: number): TextStyleOptions['dropShadow'] {
   const lum = (((color >> 16) & 255) * 0.299 + ((color >> 8) & 255) * 0.587 + (color & 255) * 0.114) / 255;
   if (lum < 0.4) return false;
-  return { color: 0x070b11, alpha: 1, blur: 0, angle: Math.PI / 2, distance: Math.max(1, size / 9) };
+  return { color: 0x10171b, alpha: 1, blur: 0, angle: Math.PI / 2, distance: Math.max(1, size / 9) };
 }
 
 export function label(text: string, size: number, color = C.text, extra: Partial<TextStyleOptions> = {}): Text {
@@ -91,17 +91,13 @@ export class Button extends Container {
 
   private draw() {
     const { w, h } = this;
-    const o = STYLE.outline;
     const edge = BEVEL.buttonEdge;
     const color = this.hover && this._enabled ? lighten(this.color, BEVEL.hoverLift) : this.color;
     // Unterrand (Körper des Knopfes) bleibt stehen, nur die Fläche läuft beim Drücken hinein
     this.bg.clear()
-      .roundRect(-o, -o, w + o * 2, h + edge + o * 2, STYLE.radius + o).fill(C.panelLine)
       .roundRect(0, 0, w, h + edge, STYLE.radius).fill(shade(this.color, BEVEL.edgeShade));
     this.faceG.clear();
     drawPlate(this.faceG, 0, 0, w, h, color, { edge: 0, outline: 0, line: C.panelLine });
-    // Kontur der Fläche, damit sie sich beim Drücken vom Unterrand abhebt
-    this.faceG.roundRect(0, 0, w, h, STYLE.radius).stroke({ width: 2, color: shade(this.color, 0.4), alpha: 0.9 });
   }
 }
 
@@ -137,7 +133,7 @@ export function tabBar<T extends string>(
   const gap = 8;
   const w = (width - gap * (tabs.length - 1)) / tabs.length;
   tabs.forEach((t, i) => {
-    const b = new Button(t.name, w, 46, t.id === current ? C.accent : 0x3b5068, () => onSelect(t.id), size);
+    const b = new Button(t.name, w, 46, t.id === current ? C.accent : C.neutral, () => onSelect(t.id), size);
     b.position.set(w / 2 + i * (w + gap), 23);
     bar.addChild(b);
   });
@@ -154,7 +150,7 @@ export function wrapText(text: string, width: number, size = 16, color = C.text,
 /** Full-screen dimmer that blocks input below it. */
 export function overlay(w: number, h: number): Container {
   const c = new Container();
-  const dim = new Graphics().rect(-VIEW_BLEED, -VIEW_BLEED, w + 2 * VIEW_BLEED, h + 2 * VIEW_BLEED).fill({ color: 0x070b11, alpha: 0.72 });
+  const dim = new Graphics().rect(-VIEW_BLEED, -VIEW_BLEED, w + 2 * VIEW_BLEED, h + 2 * VIEW_BLEED).fill({ color: 0x10171b, alpha: 0.5 });
   dim.eventMode = 'static';
   c.addChild(dim);
   c.alpha = 0;

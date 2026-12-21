@@ -1,10 +1,11 @@
+import type { Rank, Suit } from '../core/types';
 import { Container, Graphics, Rectangle } from 'pixi.js';
 import { DECKS } from '../data/decks';
 import { STAKES } from '../data/stakes';
 import { scaleName } from '../data/difficulty';
 import type { RunState } from '../core/run';
 import { BEVEL, SHADOW } from '../data/depth';
-import { cardBack, CARD_H } from './CardView';
+import { CARD_H, CardView } from './CardView';
 import { drawInset } from './depth';
 import { t } from '../i18n';
 import { C, VIEW_BLEED, VIEW_H, VIEW_W, fmt, shade } from './theme';
@@ -14,9 +15,9 @@ import { Button, label } from './widgets';
 
 /** Zahlen und Layout des Home Bildschirms */
 const HOME = {
-  titleY: 168,
-  subtitleY: 290,
-  taglineY: 335,
+  titleY: 150,
+  subtitleY: 304,
+  taglineY: 344,
   buttonX: VIEW_W / 2,
   buttonW: 480,
   buttonH: 80,
@@ -29,14 +30,18 @@ const HOME = {
   smallW: 180,
   smallH: 62,
   smallGap: 196,
-  rankY: 376,
-  titleLineY: 404,
+  rankY: 386,
+  titleLineY: 420,
   stars: 46,
   fanX: 190,
   fanY: 520,
   fanAngles: [-0.34, -0.12, 0.1],
   fanSpread: 78,
-  deckColors: [0x5b3fa8, 0x2a5fa8, 0xa8324a],
+  /** Karten der beiden Fächer (links, rechts) */
+  fanCards: [
+    [{ suit: 'C', rank: 13 }, { suit: 'D', rank: 12 }, { suit: 'S', rank: 11 }],
+    [{ suit: 'D', rank: 13 }, { suit: 'S', rank: 12 }, { suit: 'H', rank: 13 }],
+  ] as readonly (readonly { suit: Suit; rank: Rank }[])[],
   /** Plaketten (vertiefte Felder) für Rang und Zeilen unter den Knöpfen: Höhe, Rand links und rechts, Mindestbreite, Abstand unter dem Knopf */
   plaqueH: 26,
   plaquePad: 16,
@@ -50,7 +55,7 @@ const HOME = {
   fanFloorH: 26,
   fanFloorDy: 22,
   fanFloorAlpha: 0.35,
-  plaqueColor: 0x1a2540,
+  plaqueColor: 0x10171b,
   /** zusätzlicher Abstand nach einer Zeile unter einem Knopf */
   sublineExtra: 24,
   /** Pokalpfad und Wunderkammer */
@@ -163,7 +168,9 @@ function buildFan(cx: number, mirror: boolean): Container {
   base.y = (CARD_H * 1.15) / 2 + HOME.fanFloorDy;
   fan.addChild(base);
   HOME.fanAngles.forEach((angle, i) => {
-    const card = cardBack(HOME.deckColors[i]);
+    const c = HOME.fanCards[mirror ? 1 : 0][i];
+    const card = new CardView({ id: -1 - i, suit: c.suit, rank: c.rank }, false);
+    card.eventMode = 'none';
     const dir = mirror ? -1 : 1;
     card.rotation = angle * dir;
     card.position.set((i - 1) * HOME.fanSpread * dir, Math.abs(i - 1) * 14);

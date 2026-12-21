@@ -146,7 +146,6 @@ export function radialGradient(inner: number | string, outer: number | string, i
   return g;
 }
 
-const WHITE = (a: number) => `rgba(255,255,255,${a})`;
 const BLACK = (a: number) => `rgba(0,0,0,${a})`;
 
 // ───────────────────────────────────────────────────────────── Platten und Knöpfe
@@ -162,53 +161,36 @@ export interface PlateOpts {
   alpha?: number;
   /** Glanzband oben (Anteil der Höhe), 0 = keins */
   sheen?: number;
-  /** feine Hologramm Linie innen */
+  /** feine Hologramm Linie innen (nur wenn der Lichtstreifen an ist) */
   holo?: boolean;
-  /** helle Randlinie außen (Fenster, große Platten) */
   rim?: boolean;
   /** Fläche heller oder dunkler als der Standard (Faktor auf BEVEL.faceTop und faceBottom) */
   contrast?: number;
 }
 
-/** Zeichnet eine erhabene Platte im Comic Stil: dunkle Kontur, kräftiger Unterrand, flache Fläche mit Lichtstreifen oben (Fläche (x, y, w, h), Unterrand liegt darunter). */
+/** Zeichnet eine flache Platte mit kräftiger Unterkante (Fläche (x, y, w, h), die Unterkante liegt darunter). Eine Kontur gibt es nur, wenn `line` gesetzt ist. */
 export function drawPlate(g: Graphics, x: number, y: number, w: number, h: number, color: number, o: PlateOpts = {}): Graphics {
   const r = o.radius ?? STYLE.radius;
-  const ol = o.outline ?? STYLE.outline;
+  const ol = o.outline ?? 3;
   const edge = o.edge ?? BEVEL.panelEdge;
-  const line = o.line ?? C.panelLine;
   const k = o.contrast ?? 1;
   const alpha = o.alpha ?? 1;
   const T = BEVEL.topLight;
-  if (o.rim) {
-    // dünne dunkle Kontur, darin ein heller Ring um die Fläche
-    const rw = BEVEL.rim.width;
-    g.roundRect(x - ol - rw, y - ol - rw, w + 2 * (ol + rw), h + edge + 2 * (ol + rw), r + ol + rw).fill(line);
-    g.roundRect(x - rw, y - rw, w + 2 * rw, h + edge + 2 * rw, r + rw).fill({ color: BEVEL.rim.color, alpha: BEVEL.rim.alpha });
-  } else {
-    g.roundRect(x - ol, y - ol, w + 2 * ol, h + edge + 2 * ol, r + ol).fill(line);
-  }
+  if (o.line !== undefined && o.line !== C.panelLine) g.roundRect(x - ol, y - ol, w + 2 * ol, h + edge + 2 * ol, r + ol).fill(o.line);
   if (edge > 0) g.roundRect(x, y, w, h + edge, r).fill(shade(color, BEVEL.edgeShade));
   g.roundRect(x, y, w, h, r).fill({ fill: vGradient(lighten(color, BEVEL.faceTop * k), shade(color, 1 - (1 - BEVEL.faceBottom) * k)), alpha });
   // Lichtstreifen oben, wie im Comic ein kleiner Glanz
-  if (h > 2 * T.h + 6 && w > 2 * T.inset + 8 && (o.sheen ?? 1) > 0) {
+  if (T.alpha > 0 && h > 2 * T.h + 6 && w > 2 * T.inset + 8 && (o.sheen ?? 1) > 0) {
     g.roundRect(x + T.inset, y + 3, w - 2 * T.inset, T.h, T.h / 2).fill({ color: 0xffffff, alpha: T.alpha });
   }
-  if (o.holo) g.roundRect(x + 5, y + 5, w - 10, h - 10, Math.max(2, r - 4)).stroke({ width: 1, color: C.holo, alpha: 0.22 });
+  if (o.holo && T.alpha > 0) g.roundRect(x + 5, y + 5, w - 10, h - 10, Math.max(2, r - 4)).stroke({ width: 1, color: C.holo, alpha: 0.22 });
   return g;
 }
 
-/** Vertieftes Feld im Comic Stil: flache dunkle Fläche, harter Schattenstreifen oben innen, helle Lippe unten (Wert Felder, Fächer, Plätze) */
+/** Dunkles flaches Feld (Werte, Fächer, Plätze) */
 export function drawInset(g: Graphics, x: number, y: number, w: number, h: number, color: number, o: { radius?: number; line?: number; outline?: number; alpha?: number } = {}): Graphics {
   const r = o.radius ?? STYLE.radius;
-  const ol = o.outline ?? STYLE.outline;
-  const line = o.line ?? C.panelLine;
-  const I = BEVEL.inset;
-  // helle Lippe: die untere Kante fängt Licht
-  g.roundRect(x - ol, y - ol + 2, w + 2 * ol, h + 2 * ol, r + ol).fill(WHITE(I.lipAlpha));
-  g.roundRect(x - ol, y - ol, w + 2 * ol, h + 2 * ol, r + ol).fill(line);
-  g.roundRect(x, y, w, h, r).fill({ fill: vGradient(shade(color, I.top), shade(color, I.bottom)), alpha: o.alpha ?? 1 });
-  const sh = Math.min(h, I.shadowH + r);
-  g.roundRect(x, y, w, sh, r).fill(vGradient(BLACK(I.shadowAlpha), BLACK(I.shadowAlpha * 0.35)));
+  g.roundRect(x, y, w, h, r).fill({ color: shade(color, BEVEL.inset.top), alpha: o.alpha ?? 1 });
   return g;
 }
 

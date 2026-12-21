@@ -155,10 +155,10 @@ export function buildShopSign(): Container {
   sign.addChild(frames[0], frames[1]);
 
   const title = label('SHOP', 66, C.money, { letterSpacing: 6 });
-  title.position.set(w / 2, 70);
+  title.position.set(w / 2, h * 0.44);
   if (title.width > w - 70) title.scale.set((w - 70) / title.width);
   const sub = label(t('Rüste deinen Run auf!'), 20, C.cardFace);
-  sub.position.set(w / 2, 122);
+  sub.position.set(w / 2, h * 0.75);
   if (sub.width > w - 60) sub.scale.set((w - 60) / sub.width);
   sign.addChild(title, sub);
 
@@ -501,14 +501,14 @@ export function buildShop(run: RunState, cb: ShopCallbacks, animate = true): Con
   });
 
   if (animate) {
-    root.alpha = 0;
-    root.y += 40;
-    tween(root, { alpha: 1, y: SHOP_Y }, 260, easeOutBack);
+    root.y += SHOP_H;
+    root.alpha = 1;
+    tween(root, { y: SHOP_Y }, 380, easeOutBack);
     // Artikel fallen nacheinander in ihre Fächer
     slots.forEach((s, i) => {
       s.item.alpha = 0;
       s.item.y = s.homeY - 50;
-      wait(120 + i * 70).then(() => {
+      wait(260 + i * 90).then(() => {
         if (s.item.destroyed) return;
         s.item.alpha = 1;
         tween(s.item, { y: s.homeY }, 260, easeOutBack);

@@ -21,6 +21,29 @@ export const SCORE_TIERS: ScoreTier[] = [
   { minRatio: 1.5, shake: 16, flash: 0.32, boom: 1 },
 ];
 
+/**
+ * Takt der Wertung (ms bei Tempo 1x). Der Abstand zwischen den Schritten schrumpft mit jedem Schritt,
+ * lange Ketten werden also schneller statt länger.
+ */
+export const SCORE_FLOW = {
+  startGap: 330,
+  decay: 0.9,
+  minGap: 62,
+  /** Zusätzlicher Halt nach X Mult */
+  xMultHold: 110,
+  /** Chips und Mult stoßen zusammen: Weg in Einheiten und Dauer */
+  clashDx: 52,
+  clashMs: 130,
+  /** Endzahl: Schriftgröße (klein bis zum vollen Ziel), Haltezeit, Flug in den Round Score */
+  totalMin: 84,
+  totalMax: 168,
+  holdMs: 420,
+  flyMs: 260,
+};
+
+/** Flammen auf Chips und Mult, sobald die Hand für das Ziel reicht. Höhe wächst mit dem Überschuss. */
+export const FLAMES = { cell: 7, minH: 34, maxH: 92, fullRatio: 4, stepMs: 55, chips: [0x1690ff, 0x7cd0ff, 0xffffff], mult: [0xff4a3d, 0xffa53a, 0xffe07a] };
+
 /** Shake Dauer in ms und Abklingen */
 export const SHAKE_MS = 420;
 
@@ -49,11 +72,11 @@ export interface MoodDef {
 }
 
 export const MOODS: Record<BgMood, MoodDef> = {
-  menu: { deep: [0.04, 0.04, 0.17], mid: [0.13, 0.11, 0.42], accent: [0.62, 0.36, 0.22], speed: 1, contrast: 1, vignette: 0.7, pulse: 0 },
-  small: { deep: [0.03, 0.07, 0.22], mid: [0.07, 0.17, 0.44], accent: [0.09, 0.44, 0.58], speed: 0.8, contrast: 1, vignette: 0.7, pulse: 0 },
-  big: { deep: [0.2, 0.09, 0.1], mid: [0.5, 0.24, 0.1], accent: [0.78, 0.4, 0.2], speed: 1.2, contrast: 1.05, vignette: 0.7, pulse: 0 },
-  boss: { deep: [0.17, 0.04, 0.12], mid: [0.44, 0.08, 0.2], accent: [0.62, 0.14, 0.4], speed: 1.6, contrast: 1.1, vignette: 0.8, pulse: 0.03 },
-  shop: { deep: [0.07, 0.06, 0.16], mid: [0.15, 0.14, 0.34], accent: [0.62, 0.42, 0.18], speed: 0.8, contrast: 1, vignette: 0.7, pulse: 0 },
+  menu: { deep: [0.03, 0.05, 0.12], mid: [0.05, 0.13, 0.28], accent: [0.12, 0.42, 0.72], speed: 1, contrast: 1, vignette: 0.7, pulse: 0 },
+  small: { deep: [0.09, 0.3, 0.23], mid: [0.18, 0.45, 0.34], accent: [0.4, 0.66, 0.5], speed: 0.8, contrast: 1, vignette: 0.5, pulse: 0 },
+  big: { deep: [0.24, 0.09, 0.05], mid: [0.6, 0.27, 0.08], accent: [0.94, 0.58, 0.2], speed: 1.2, contrast: 1.02, vignette: 0.6, pulse: 0 },
+  boss: { deep: [0.13, 0.02, 0.1], mid: [0.45, 0.05, 0.17], accent: [0.86, 0.2, 0.27], speed: 1.6, contrast: 1.05, vignette: 0.7, pulse: 0.03 },
+  shop: { deep: [0.09, 0.05, 0.19], mid: [0.24, 0.14, 0.43], accent: [0.56, 0.35, 0.72], speed: 0.8, contrast: 1, vignette: 0.6, pulse: 0 },
 };
 
 /** Wie stark die Bossfarbe die Boss Stimmung färbt (0 bis 1) */
@@ -66,18 +89,18 @@ export const CRT = {
   /** keine Wölbung: sie würde das Bild neu abtasten und weich machen */
   curvature: 0,
   /** Stärke der Scanlines */
-  scanline: 0.035,
+  scanline: 0.05,
   /** Abstand der Scanlines in Bildschirmpixeln (vor Auflösungsfaktor) */
   scanPitch: 3,
   /** feiner Farbversatz an den Rändern (Hologramm Kante) */
   aberration: 0.0009,
-  vignette: 0.25,
+  vignette: 0.3,
   noise: 0,
   /** Hologramm: helles Band, das langsam über das Bild wandert (Stärke, Sekunden pro Durchlauf) */
-  sweep: 0.07,
+  sweep: 0,
   sweepPeriod: 7,
   /** leichter Kühlton (0 = aus) */
-  tint: 0.35,
+  tint: 0,
 };
 
 /** Animationstempo: Faktor, um den alle Tweens und Wartezeiten schneller laufen */

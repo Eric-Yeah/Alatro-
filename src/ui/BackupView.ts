@@ -91,7 +91,7 @@ export function buildBackup(box: Container, onBack: () => void) {
       keep.position.set(W / 2, 400);
       const take = new Button(t('Importierten Run nehmen'), 600, 70, C.mult, () => { pending = null; finish(remote, 'remote'); }, 26);
       take.position.set(W / 2, 490);
-      const cancel = new Button(t('Abbrechen'), 300, 62, 0x3b5068, () => { pending = null; say(''); }, 24);
+      const cancel = new Button(t('Abbrechen'), 300, 62, C.neutral, () => { pending = null; say(''); }, 24);
       cancel.position.set(W / 2, 580);
       dyn.addChild(info, keep, take, cancel);
       return;
@@ -137,7 +137,7 @@ export function buildBackup(box: Container, onBack: () => void) {
     paste.position.set(W / 2 + 170, 398 + 96);
     const msg = wrapText(status || ' ', W - 100, 22, statusColor, 'center');
     msg.position.set(W / 2, 590);
-    const back = new Button(t('Zurück'), 300, 62, 0x3b5068, onBack, 26);
+    const back = new Button(t('Zurück'), 300, 62, C.neutral, onBack, 26);
     back.position.set(W / 2, 650);
     dyn.addChild(intro, file, copy, open, paste, msg, back);
   };

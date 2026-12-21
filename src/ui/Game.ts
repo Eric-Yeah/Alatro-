@@ -26,7 +26,7 @@ import { EDITIONS, ENHANCEMENTS, SEALS } from '../data/modifiers';
 import { APP_VERSION } from '../data/patchnotes';
 import { BEGINNER_STAKE_ID, STAKES } from '../data/stakes';
 import { tapBoost, hintSeen, loadPatchSeen, markHintSeen, savePatchSeen } from '../settings';
-import { JOKER_BURN_MS, SCORE_TIERS, type BgMood } from '../data/juice';
+import { FLAMES, JOKER_BURN_MS, SCORE_FLOW, SCORE_TIERS, type BgMood } from '../data/juice';
 import { loadRun, saveRun } from '../save';
 import { collectionProgress, entryName, loadDiscovered, unseenKeys } from '../collection';
 import { nearMiss, newKeys, overkill } from '../report';
@@ -71,24 +71,32 @@ import { LEVEL_UP_VIEW } from '../data/deckView';
 import { consumableDescription, levelUpPreview } from '../core/runInfo';
 import { buildShop, buildShopSign } from './ShopView';
 import { C, CONSUMABLE_COLORS, FONT_BODY, RARITY_COLORS, RARITY_NAMES, VIEW_BLEED, VIEW_H, VIEW_W, fmt, fmtMult, numLocale, shade } from './theme';
-import { scoreTier, xMultShake } from './juiceMath';
+import { drawEmblem } from './emblem';
+import { BoxFlames, scorePop } from './scoreFx';
+import { flameLevel, stepGap, totalSize, scoreTier, xMultShake } from './juiceMath';
 import { spektakel } from './spektakel';
 import { collectCards, dealCards, DeckFx } from './dealAnim';
 import { StageFx } from './stageFx';
 import { easeInOutCubic, easeOutBack, juice, tween, wait } from './tween';
 import { Button, label, overlay, panel, popup, wrapText } from './widgets';
 import { BEVEL, SHADOW } from '../data/depth';
-import { BLIND_PLATE, BLIND_TILE, CARD_LIFT, CONTROL_BAND, FIELD, HAND_TILE, PAYOUT, SIDEBAR, SLOT, TIP, TRAY, WINDOW } from '../data/tableSurface';
+import { BLIND_PLATE, BLIND_TILE, CARD_LIFT, FIELD, HAND_TILE, PAYOUT, PLAY_ZONE, SCORE_BAR, SIDEBAR, SLOT, TIP, TRAY, WINDOW } from '../data/tableSurface';
 import { drawInset, drawPlate, dropShadow, raised, sunken } from './depth';
 import { buildDeckStack, buildTableSurface, slotOutline, type DeckStack } from './tableSurface';
 
-/** Seitenleiste links: obere Kante der Felder, gleicher Abstand von 20 Punkten dazwischen. `buttons` ist die Mitte von Menü und Run Info. */
-const SIDE = { score: 200, hand: 296, counters: 486, money: 590, info: 694, buttons: 850 };
+/** Punktesäule links: obere Kante der Felder. Unten links die zwei großen Tasten, rechts daneben die Zähler. */
+const SIDE = { score: 236, hand: 334, counters: 530, money: 628, info: 726, tileH: 84, btnX: 72, btnW: 104, btnH: 134, btnGap: 14, tileX: 136, tileW: 102, tileGap: 10 };
+/** Höhe der Endzahl auf dem Tisch */
+const TOTAL_Y = 560;
+/** Mitte der Kacheln Chips und Mult im Hand Feld */
+const HAND_BOX = { chips: 72, mult: 258 };
 const MX = 850; // centre of the play area
-const HAND_Y = 775;
-const PLAY_Y = 450;
-const DECK_X = 1370;
-const DECK_Y = 785;
+/** Mitte der Hand (links vom Kartenstapel) */
+const HAND_X = 828;
+const HAND_Y = 764;
+const PLAY_Y = 440;
+const DECK_X = 1363;
+const DECK_Y = 768;
 const JOKER_Y = 118;
 const JOKER_TRAY_X = 380;
 const JOKER_TRAY_W = 760;
@@ -98,10 +106,13 @@ const jokerSpacing = (n: number) => (n <= 5 ? JOKER_SPACING : Math.min(JOKER_SPA
 const CONS_TRAY_X = 1160;
 const CONS_TRAY_W = 260;
 /** größte Breite des Round Score Werts im Seitenfeld (daneben steht die Beschriftung) */
-const SCORE_MAX_W = 185;
+const SCORE_MAX_W = 178;
 
 
-const BLIND_COLORS: Record<BlindKind, number> = { small: 0x1f8fc4, big: 0xe08a1e, boss: 0xd23a4a };
+const BLIND_COLORS: Record<BlindKind, number> = { small: 0x1f9d6b, big: 0xd07a22, boss: 0xc22b4c };
+
+/** Leitfarbe von Shop und Packs */
+const SHOP_COLOR = 0x8a5cc9;
 
 type SortMode = 'rank' | 'suit';
 const SORT_LABEL: Record<SortMode, string> = { rank: 'Rank', suit: 'Suit' };
@@ -109,6 +120,8 @@ const SORT_LABEL: Record<SortMode, string> = { rank: 'Rank', suit: 'Suit' };
 export interface GameHooks {
   /** Wechselt die Farbstimmung des Hintergrunds, bossColor färbt die Boss Stimmung */
   setMood: (mood: BgMood, bossColor?: number) => void;
+  /** Hitze des Hintergrunds 0 bis 1 (die Hand reicht für das Ziel) */
+  setHeat?: (h: number) => void;
 }
 
 export class Game {
@@ -167,6 +180,12 @@ export class Game {
 
   // Sidebar
   private blindBg = new Graphics();
+  /** Streifen rechts an der Punktesäule in der Farbe des Blinds */
+  private sideStrip = new Graphics();
+  private blindEmblem = new Graphics();
+  private scoreBar = new Graphics();
+  private readonly chipsFlame = new BoxFlames(FLAMES.chips);
+  private readonly multFlame = new BoxFlames(FLAMES.mult);
   private blindPanel = new Container();
   /** Im Shop ersetzen diese Vorschau Felder die Anzeige von Round Score und Hand */
   private scorePanel = new Container();
@@ -277,12 +296,15 @@ export class Game {
     tb.addChild(catcher);
 
     // Tischfläche (Filz) unter Seitenleiste und Karten, über den Hintergrund Partikeln
-    tb.addChild(buildTableSurface({ mx: MX, playY: PLAY_Y, deckX: DECK_X, deckY: DECK_Y }));
+    tb.addChild(buildTableSurface());
 
-    // Seitenleiste: große erhabene Platte, darauf vertiefte Felder
-    const side = raised(SIDEBAR.w, SIDEBAR.h, SIDEBAR.color, { radius: SIDEBAR.radius, shadow: SHADOW.plate, alpha: SIDEBAR.alpha, holo: true });
-    side.position.set(SIDEBAR.x, SIDEBAR.y);
-    tb.addChild(side);
+    // Punktesäule: eine dunkle Fläche über die volle Höhe, rechts ein Streifen in der Blindfarbe
+    const right = SIDEBAR.x + SIDEBAR.w, tall = VIEW_H + 2 * VIEW_BLEED;
+    const side = new Graphics()
+      .rect(right + SIDEBAR.strip, -VIEW_BLEED, 10, tall).fill({ color: 0x000000, alpha: 0.18 })
+      .rect(-VIEW_BLEED, -VIEW_BLEED, VIEW_BLEED + right, tall).fill({ color: SIDEBAR.color, alpha: SIDEBAR.alpha });
+    side.eventMode = 'none';
+    tb.addChild(side, this.sideStrip);
     /** Vertieftes Feld der Seitenleiste, `bounds` gleich Feldgröße (Ziel der Einführung) */
     const field = (w: number, h: number, x: number, y: number) => {
       const f = sunken(w, h, FIELD.color, { radius: FIELD.radius, outline: FIELD.outline });
@@ -297,18 +319,20 @@ export class Game {
     const bpShadow = dropShadow(BLIND_PLATE.w, BLIND_PLATE.h + BLIND_PLATE.edge, SHADOW.panel, { radius: BLIND_PLATE.radius });
     bp.boundsArea = new Rectangle(0, 0, BLIND_PLATE.w, BLIND_PLATE.h + BLIND_PLATE.edge);
     this.blindName = label('', 28);
-    this.blindName.position.set(165, 30);
+    this.blindName.position.set(165, 25);
+    this.blindEmblem.position.set(BLIND_PLATE.emblem.x, BLIND_PLATE.emblem.y);
+    const wellX = BLIND_PLATE.well.x + BLIND_PLATE.well.w / 2;
     const zielLbl = label(t('Ziel'), 18, C.textDim);
-    zielLbl.position.set(165, 72);
+    zielLbl.position.set(wellX, 78);
     this.zielLabel = zielLbl;
     this.targetText = label('', 40, C.mult);
-    this.targetText.position.set(165, 105);
+    this.targetText.position.set(wellX, 118);
     this.rewardText = label('', 20, C.money);
-    this.rewardText.position.set(165, 140);
-    this.bossDesc = new Text({ text: '', style: { fontFamily: FONT_BODY, fontSize: 15, fontWeight: '700', fill: C.text, wordWrap: true, wordWrapWidth: 300, align: 'center' } });
+    this.rewardText.position.set(wellX, 162);
+    this.bossDesc = new Text({ text: '', style: { fontFamily: FONT_BODY, fontSize: 15, fontWeight: '700', fill: C.text, wordWrap: true, wordWrapWidth: BLIND_PLATE.well.w - 12, align: 'center' } });
     this.bossDesc.anchor.set(0.5, 0);
-    this.bossDesc.position.set(165, 110);
-    bp.addChild(bpShadow, this.blindBg, this.blindName, zielLbl, this.targetText, this.rewardText, this.bossDesc);
+    this.bossDesc.position.set(wellX, 114);
+    bp.addChild(bpShadow, this.blindBg, this.blindEmblem, this.blindName, zielLbl, this.targetText, this.rewardText, this.bossDesc);
     tb.addChild(bp);
     // Im Shop ersetzt ein Leuchtschild die Blind Anzeige
     this.shopSign = buildShopSign();
@@ -317,23 +341,25 @@ export class Game {
     tb.addChild(this.shopSign);
 
     // Round score
-    const sp = field(330, 76, 20, SIDE.score);
+    const sp = field(330, 88, 20, SIDE.score);
     const sLbl = label('Round Score', 20, C.textDim);
     sLbl.anchor.set(0, 0.5);
-    sLbl.position.set(20, 38);
+    sLbl.position.set(16, 32);
     this.scoreText = label('0', 40);
     this.scoreText.anchor.set(1, 0.5);
-    this.scoreText.position.set(310, 38);
-    sp.addChild(sLbl, this.scoreText);
+    this.scoreText.position.set(314, 32);
+    sp.addChild(sLbl, this.scoreText, this.scoreBar);
     this.scorePanel = sp;
     tb.addChild(sp);
 
     // Hand panel: name, level, chips × mult als erhabene Kacheln im vertieften Feld
-    const hp = field(330, 170, 20, SIDE.hand);
-    this.handName = label('', 28);
-    this.handName.position.set(165, 34);
+    const hp = new Container();
+    hp.position.set(20, SIDE.hand);
+    hp.boundsArea = new Rectangle(0, 0, 330, 180);
+    this.handName = label('', 34);
+    this.handName.position.set(165, 28);
     this.handLevel = label('', 18, C.textDim);
-    this.handLevel.position.set(165, 66);
+    this.handLevel.position.set(165, 58);
     const box = (c: Container, color: number, x: number) => {
       const T = HAND_TILE;
       const sh = dropShadow(T.w, T.h + T.edge, SHADOW.button, { radius: T.radius, ...T.shadow });
@@ -341,65 +367,67 @@ export class Game {
       sh.y -= T.h / 2;
       const g = drawPlate(new Graphics(), -T.w / 2, -T.h / 2, T.w, T.h, color, { radius: T.radius, edge: T.edge, outline: T.outline });
       c.addChild(sh, g);
-      c.position.set(x, 122 - T.edge / 2);
-      const tx = label('0', 38, C.text);
+      c.position.set(x, 128 - T.edge / 2);
+      const tx = label('0', 48, C.text);
       c.addChild(tx);
       return tx;
     };
-    this.chipsText = box(this.chipsBox, C.chips, 88);
-    this.multText = box(this.multBox, C.mult, 242);
+    this.chipsText = box(this.chipsBox, C.chips, HAND_BOX.chips);
+    this.multText = box(this.multBox, C.mult, HAND_BOX.mult);
     const x = label('×', 34, C.mult);
-    x.position.set(165, 122);
-    hp.addChild(this.handName, this.handLevel, this.chipsBox, this.multBox, x);
+    x.position.set(165, 125);
+    for (const f of [this.chipsFlame, this.multFlame]) f.y = 128 - HAND_TILE.edge / 2 - HAND_TILE.h / 2;
+    this.chipsFlame.x = HAND_BOX.chips;
+    this.multFlame.x = HAND_BOX.mult;
+    hp.addChild(this.chipsFlame, this.multFlame, x, this.chipsBox, this.multBox, this.handName, this.handLevel);
     this.handPanel = hp;
     tb.addChild(hp);
     this.buildNextPanel();
 
     // Hands / discards
     const counter = (title: string, color: number, px: number) => {
-      const p = field(160, 84, px, SIDE.counters);
-      const l = label(title, 18, C.textDim);
-      l.position.set(80, 22);
+      const p = field(SIDE.tileW, SIDE.tileH, px, SIDE.counters);
+      const l = label(title, 17, C.textDim);
+      l.position.set(SIDE.tileW / 2, 20);
       const v = label('0', 38, color);
-      v.position.set(80, 56);
+      v.position.set(SIDE.tileW / 2, 54);
       p.addChild(l, v);
       tb.addChild(p);
       return v;
     };
-    this.handsText = counter('Hands', C.chips, 20);
-    this.discardsText = counter('Discards', C.mult, 190);
+    const tile2 = SIDE.tileX + SIDE.tileW + SIDE.tileGap;
+    this.handsText = counter('Hands', 0x4aa8ff, SIDE.tileX);
+    this.discardsText = counter('Discards', 0xff6b5e, tile2);
 
     // Money
-    const mp = field(330, 84, 20, SIDE.money);
+    const mp = field(SIDE.tileW * 2 + SIDE.tileGap, SIDE.tileH, SIDE.tileX, SIDE.money);
     this.moneyText = label('$0', 48, C.money);
-    this.moneyText.position.set(165, 42);
+    this.moneyText.position.set(SIDE.tileW + SIDE.tileGap / 2, SIDE.tileH / 2);
     mp.addChild(this.moneyText);
     tb.addChild(mp);
 
     // Ante / round
     const info = (title: string, px: number) => {
-      const p = field(160, 84, px, SIDE.info);
-      const l = label(title, 18, C.textDim);
-      l.position.set(80, 22);
+      const p = field(SIDE.tileW, SIDE.tileH, px, SIDE.info);
+      const l = label(title, 17, C.textDim);
+      l.position.set(SIDE.tileW / 2, 20);
       const v = label('', 32, C.money);
-      v.position.set(80, 56);
+      v.position.set(SIDE.tileW / 2, 54);
       p.addChild(l, v);
       tb.addChild(p);
       return v;
     };
-    this.anteText = info('Ante', 20);
-    this.roundText = info('Round', 190);
+    this.anteText = info('Ante', SIDE.tileX);
+    this.roundText = info('Round', tile2);
 
-    // Menü und Run Info liegen in einer Rinne
-    tb.addChild(field(330, FIELD.menuStrip.h, 20, FIELD.menuStrip.y));
-    const menuBtn = new Button(t('Menü'), FIELD.menuStrip.buttonW, 60, 0x3b5068, () => { if (this.guardGuide()) return; if (!this.busy) this.showMainMenu(); }, 24);
-    menuBtn.position.set(20 + 5 + FIELD.menuStrip.buttonW / 2, FIELD.menuStrip.buttonY);
-    const infoBtn = new Button('Run Info', FIELD.menuStrip.buttonW, 60, 0xf2711c, () => { if (this.guardGuide()) return; if (!this.busy && this.run) this.showRunInfo(); }, 24);
-    infoBtn.position.set(350 - 5 - FIELD.menuStrip.buttonW / 2, FIELD.menuStrip.buttonY);
+    // Zwei große Tasten links neben den Zählern
+    const menuBtn = new Button(t('Menü'), SIDE.btnW, SIDE.btnH, C.accent, () => { if (this.guardGuide()) return; if (!this.busy) this.showMainMenu(); }, 26);
+    menuBtn.position.set(SIDE.btnX, SIDE.counters + SIDE.btnH * 1.5 + SIDE.btnGap);
+    const infoBtn = new Button('Run\nInfo', SIDE.btnW, SIDE.btnH, C.mult, () => { if (this.guardGuide()) return; if (!this.busy && this.run) this.showRunInfo(); }, 28);
+    infoBtn.position.set(SIDE.btnX, SIDE.counters + SIDE.btnH / 2);
     tb.addChild(menuBtn, infoBtn);
 
-    // Seed in einer kleinen vertieften Plakette
-    tb.addChild(field(330, FIELD.seed.h, 20, FIELD.seed.y));
+    // Seed klein am unteren Rand
     this.seedText = label('', 18, C.textDim, { fontWeight: '600' });
     this.seedText.position.set(185, FIELD.seed.y + FIELD.seed.h / 2);
     this.tagsText = new Text({ text: '', style: { fontFamily: FONT_BODY, fontSize: 15, fontWeight: '700', fill: C.accent, wordWrap: true, wordWrapWidth: 320, align: 'center' } });
@@ -409,7 +437,7 @@ export class Game {
 
     // Joker Fach und Consumable Fach: vertiefte Fächer mit feinen Platzumrissen
     const tray = (x: number, w: number) => {
-      const f = sunken(w, TRAY.h, TRAY.color, { radius: TRAY.radius, outline: FIELD.outline });
+      const f = sunken(w, TRAY.h, TRAY.color, { radius: TRAY.radius, alpha: TRAY.alpha });
       f.position.set(x, TRAY.y);
       return f;
     };
@@ -429,10 +457,10 @@ export class Game {
     this.deckStack = buildDeckStack();
     this.deckStack.root.position.set(DECK_X, DECK_Y);
     this.deckCount = label('', 20, C.text);
-    this.deckCount.position.set(DECK_X, DECK_Y + CARD_H / 2 + 24);
-    this.deckPile.addChild(this.deckStack.root, this.deckCount, deckCaption(DECK_X, DECK_Y + CARD_H / 2 + 46));
+    this.deckCount.position.set(DECK_X, DECK_Y + CARD_H / 2 + 30);
+    this.deckPile.addChild(this.deckStack.root, this.deckCount, deckCaption(DECK_X, DECK_Y + CARD_H / 2 + 54));
     // Antippen des Stapels öffnet die Deck Ansicht
-    this.deckPile.hitArea = new Rectangle(DECK_X - CARD_W / 2 - 10, DECK_Y - CARD_H / 2 - 10, CARD_W + 20, CARD_H + 70);
+    this.deckPile.hitArea = new Rectangle(DECK_X - CARD_W / 2 - 10, DECK_Y - CARD_H / 2 - 10, CARD_W + 20, CARD_H + 80);
     this.deckPile.eventMode = 'static';
     this.deckPile.cursor = 'pointer';
     this.deckPile.on('pointertap', () => this.openDeck(() => this.clearOverlay()));
@@ -440,20 +468,20 @@ export class Game {
     this.deckFx = new DeckFx(this.deckPile, this.deckCount, DECK_X, DECK_Y);
 
     // Buttons
-    this.playBtn = new Button('Play Hand', 230, 72, C.chips, () => this.play(), 28);
-    this.playBtn.position.set(MX - 260, 935);
-    this.discardBtn = new Button('Discard', 230, 72, C.mult, () => this.discard(), 28);
-    this.discardBtn.position.set(MX + 260, 935);
+    this.playBtn = new Button('Play Hand', 250, 74, C.chips, () => this.play(), 28);
+    this.playBtn.position.set(HAND_X - 230, 935);
+    this.discardBtn = new Button('Discard', 250, 74, C.mult, () => this.discard(), 28);
+    this.discardBtn.position.set(HAND_X + 230, 935);
     // Ein Knopf wechselt zwischen Rank und Suit, die Beschriftung zeigt die aktive Sortierung
-    this.sortBtn = new Button(SORT_LABEL[this.sortMode], 170, 56, 0xf2711c, () => this.cycleSort(), 24);
-    this.sortBtn.position.set(MX, 935);
+    this.sortBtn = new Button(SORT_LABEL[this.sortMode], 180, 74, C.accent, () => this.cycleSort(), 24);
+    this.sortBtn.position.set(HAND_X, 935);
     const sortLbl = label(t('Sortieren'), 18, C.textDim);
-    sortLbl.position.set(MX, CONTROL_BAND.y + 14);
+    sortLbl.visible = false;
     this.handControls.addChild(this.playBtn, this.discardBtn, this.sortBtn, sortLbl);
     tb.addChild(this.handControls);
 
-    this.totalText = label('', 64, C.text, { stroke: { color: 0x070b11, width: 8 } });
-    this.totalText.position.set(MX, 600);
+    this.totalText = label('', 64, C.text, { stroke: { color: 0x10171b, width: 18, join: 'round' } });
+    this.totalText.position.set(MX, TOTAL_Y);
     this.totalText.alpha = 0;
     this.fxLayer.addChild(this.totalText);
 
@@ -556,7 +584,9 @@ export class Game {
     const blind = BLIND_KINDS[Math.min(run.blindIndex, 2)];
     const r = run.round;
     const boss = blind === 'boss' ? (r ? activeBoss(run) : run.anteBoss ? BOSS_BY_ID[run.anteBoss] : undefined) : undefined;
-    this.drawBlindPlate(boss ? boss.color : BLIND_COLORS[blind]);
+    const shopping = run.phase === 'shop' || run.phase === 'pack';
+    this.drawBlindPlate(shopping ? SHOP_COLOR : boss ? boss.color : BLIND_COLORS[blind]);
+    drawEmblem(this.blindEmblem, blind, BLIND_PLATE.emblem.size);
     this.blindName.text = boss ? boss.name : BLIND_NAMES[blind];
     this.blindName.scale.set(1);
     if (this.blindName.width > 310) this.blindName.scale.set(310 / this.blindName.width);
@@ -565,7 +595,7 @@ export class Game {
     this.bossDesc.visible = !!boss;
     // Bei Bossen rückt das Ziel nach oben, damit die Sonderregel (bis zu zwei Zeilen) ins Fach passt
     this.zielLabel.visible = !boss;
-    this.targetText.y = boss ? 86 : 105;
+    this.targetText.y = boss ? 88 : 118;
     if (boss) this.bossDesc.text = this.bossRule(boss.description) + (r?.debuffSuit ? ` (${SUIT_NAMES[r.debuffSuit]})` : '');
     const reward = blindReward(run.ante, blind, run.rules.smallBlindReward);
     this.rewardText.text = reward > 0 ? t('Belohnung {money}', { money: '$'.repeat(reward) }) : t('Keine Belohnung');
@@ -576,8 +606,8 @@ export class Game {
     this.anteText.text = `${run.ante}/${FINAL_ANTE}`;
     this.roundText.text = String((run.ante - 1) * 3 + run.blindIndex + 1);
     this.seedText.text = 'Seed ' + run.seed;
-    this.jokerCount.text = `Joker ${run.jokers.length}/${jokerCapacity(run)}`;
-    this.consLabel.text = `Consumables ${run.consumables.length}/${consumableCapacity(run)}`;
+    this.jokerCount.text = `${run.jokers.length}/${jokerCapacity(run)}`;
+    this.consLabel.text = `${run.consumables.length}/${consumableCapacity(run)}`;
     this.tagsText.text = run.pendingTags.length ? 'Tags: ' + run.pendingTags.map((id) => TAG_BY_ID[id]?.name ?? id).join(', ') : '';
     this.setPile(r ? r.drawPile.length : run.deck.length, run.deck.length);
     this.drawTraySlots(jokerCapacity(run), consumableCapacity(run));
@@ -602,8 +632,10 @@ export class Game {
     this.blindBgColor = color;
     const P = BLIND_PLATE;
     const g = this.blindBg.clear();
-    drawPlate(g, 0, 0, P.w, P.h, color, { radius: P.radius, edge: P.edge, outline: P.outline });
-    drawInset(g, P.well.x, P.well.y, P.well.w, P.well.h, shade(color, P.well.shade), { radius: P.well.radius, outline: P.well.outline });
+    drawPlate(g, 0, 0, P.w, P.h, shade(color, P.bodyShade), { radius: P.radius, edge: P.edge });
+    g.roundRect(0, 0, P.w, P.headH, P.radius).fill(color);
+    g.roundRect(P.well.x, P.well.y, P.well.w, P.well.h, P.radius).fill(C.panelLine);
+    this.sideStrip.clear().rect(SIDEBAR.x + SIDEBAR.w, -VIEW_BLEED, SIDEBAR.strip, VIEW_H + 2 * VIEW_BLEED).fill(color);
   }
 
   /** Farbstimmung: Small ruhig, Big kräftig, Boss dramatisch, Shop und Packs gedämpft. */
@@ -717,14 +749,14 @@ export class Game {
   private layoutHand(ms = 260, skip?: Set<CardView>) {
     const hand = this.run?.round?.hand ?? [];
     const n = hand.length;
-    const spacing = Math.min(108, 780 / Math.max(n - 1, 1));
+    const spacing = Math.min(116, 730 / Math.max(n - 1, 1));
     hand.forEach((c, i) => {
       const v = this.cardViews.get(c.id);
       if (!v) return;
       const off = i - (n - 1) / 2;
-      v.homeX = MX + off * spacing;
-      v.homeY = HAND_Y + off * off * 2.2;
-      v.homeRot = off * 0.03;
+      v.homeX = HAND_X + off * spacing;
+      v.homeY = HAND_Y + off * off * 2;
+      v.homeRot = off * 0.022;
       v.zIndex = i;
       if (skip?.has(v)) return;
       tween(v, { x: v.homeX, y: v.homeY - (v.selected ? 40 : 0), rotation: v.homeRot }, ms, easeInOutCubic);
@@ -1132,7 +1164,7 @@ export class Game {
     sel.forEach((v, i) => {
       v.selected = false;
       this.playLayer.addChild(v);
-      const x = MX + (i - (sel.length - 1) / 2) * 130;
+      const x = MX + (i - (sel.length - 1) / 2) * PLAY_ZONE.spacing;
       wait(i * 50).then(() => {
         if (v.destroyed) return;
         tween(v, { x, y: PLAY_Y, rotation: 0 }, 300, easeInOutCubic);
@@ -1158,14 +1190,24 @@ export class Game {
     let step = 0;
     for (const ev of result.events.slice(1)) {
       await this.animateEvent(ev, step);
-      await wait(Math.max(90, 280 - step * 14));
+      // Reicht die Hand schon, brennen Chips und Mult, bevor das Ergebnis feststeht
+      this.setFlames(flameLevel(r.score - result.total + ev.chipsTotal * ev.multTotal, r.target));
+      await wait(stepGap(step) + (ev.xMult ? SCORE_FLOW.xMultHold : 0));
       step++;
     }
 
     // Total
     await wait(150);
     const tier = scoreTier(result.total, r.target);
+    // Chips und Mult stoßen zusammen
+    await Promise.all([tween(this.chipsBox, { x: HAND_BOX.chips - 10 }, SCORE_FLOW.clashMs), tween(this.multBox, { x: HAND_BOX.mult + 10 }, SCORE_FLOW.clashMs)]);
+    await Promise.all([tween(this.chipsBox, { x: HAND_BOX.chips + SCORE_FLOW.clashDx }, SCORE_FLOW.clashMs / 2), tween(this.multBox, { x: HAND_BOX.mult - SCORE_FLOW.clashDx }, SCORE_FLOW.clashMs / 2)]);
+    void tween(this.chipsBox, { x: HAND_BOX.chips }, 320, easeOutBack);
+    void tween(this.multBox, { x: HAND_BOX.mult }, 320, easeOutBack);
     this.totalText.text = fmt(result.total);
+    this.totalText.style.fontSize = totalSize(result.total, r.target);
+    this.totalText.style.fill = r.score >= r.target ? 0xffd84a : C.text;
+    this.totalText.position.set(MX, TOTAL_Y);
     this.totalText.alpha = 1;
     this.totalText.scale.set(0.3);
     sfx.total(tier.boom);
@@ -1177,6 +1219,11 @@ export class Game {
       this.fx.punch(spk.punch);
     }
     await tween(this.totalText, { 'scale.x': 1, 'scale.y': 1 }, 260, easeOutBack);
+    await wait(SCORE_FLOW.holdMs);
+    // Die Endzahl fliegt in den Round Score
+    const goalPos = this.fxLayer.toLocal(this.scoreText.getGlobalPosition());
+    await tween(this.totalText, { x: goalPos.x - 60, y: goalPos.y, 'scale.x': 0.25, 'scale.y': 0.25 }, SCORE_FLOW.flyMs, easeInOutCubic);
+    this.totalText.alpha = 0;
     const before = r.score - result.total;
     let goalHit = before >= r.target;
     await this.countUp((v) => {
@@ -1200,7 +1247,7 @@ export class Game {
       juice(this.moneyText);
     }
     await wait(250);
-    tween(this.totalText, { alpha: 0 }, 250);
+    this.setFlames(0);
 
     if (result.destroyJokers.length) await this.burnJokers(result.destroyJokers);
     await this.flyAway(sel);
@@ -1224,6 +1271,13 @@ export class Game {
     }
     this.persist();
     this.refreshInfo();
+  }
+
+  /** Flammen auf Chips und Mult und Hitze des Hintergrunds (0 = aus) */
+  private setFlames(level: number) {
+    this.chipsFlame.setLevel(level);
+    this.multFlame.setLevel(level);
+    this.hooks.setHeat?.(level);
   }
 
   /** Mitte eines Objekts in Koordinaten der Effekt Ebene der Grafikstufe Supernova */
@@ -1250,10 +1304,10 @@ export class Game {
       const below = ev.source.kind === 'joker' || ev.source.kind === 'consumable';
       const above = below ? 100 : CARD_H / 2 + 40;
       const y = below ? p.y + above : p.y - above;
-      if (ev.chips) popup(this.fxLayer, p.x, y, `+${fmt(ev.chips)}`, C.chips);
-      if (ev.mult) popup(this.fxLayer, p.x, y, `+${fmtMult(ev.mult)} Mult`, C.mult, 28);
-      if (ev.xMult) popup(this.fxLayer, p.x, y, `×${fmtMult(ev.xMult)} Mult`, C.mult, 30);
-      if (ev.money) popup(this.fxLayer, p.x, y, `+$${ev.money}`, C.money);
+      if (ev.chips) scorePop(this.fxLayer, p.x, y, `+${fmt(ev.chips)}`, C.chips, true);
+      if (ev.mult) scorePop(this.fxLayer, p.x, y, `+${fmtMult(ev.mult)} Mult`, C.mult);
+      if (ev.xMult) scorePop(this.fxLayer, p.x, y, `×${fmtMult(ev.xMult)} Mult`, C.mult);
+      if (ev.money) scorePop(this.fxLayer, p.x, y, `+$${ev.money}`, C.money);
       if (ev.message) popup(this.fxLayer, p.x, y, ev.message, ev.phase === 'debuff' ? 0xf2711c : C.accent, 26);
     } else if (ev.message) {
       // Regel Events (Balance, Boss) erscheinen über der Chips mal Mult Anzeige
@@ -1263,8 +1317,15 @@ export class Game {
     this.chipsText.text = fmt(ev.chipsTotal);
     this.multText.text = fmtMult(ev.multTotal);
     this.fitBoxText();
-    if (ev.chips) juice(this.chipsBox, 0.6);
-    if (ev.mult || ev.xMult) juice(this.multBox, ev.xMult ? 1.2 : 0.6);
+    // Kachel und Zahl zucken getrennt, die Zahl kippt dabei stärker
+    if (ev.chips) { juice(this.chipsBox, 0.6); this.kick(this.chipsText); }
+    if (ev.mult || ev.xMult) { juice(this.multBox, ev.xMult ? 1.2 : 0.6); this.kick(this.multText); }
+  }
+
+  /** Zahl kippt kurz und richtet sich wieder auf */
+  private kick(tx: Text) {
+    tx.rotation = (Math.random() < 0.5 ? -1 : 1) * (0.12 + Math.random() * 0.1);
+    void tween(tx, { rotation: 0 }, 300, easeOutBack);
   }
 
   /** Klang pro Score Schritt, die Tonhöhe steigt mit der Schrittzahl. X Mult erschüttert den Bildschirm. */
@@ -1298,6 +1359,11 @@ export class Game {
     st.style.fontSize = 40;
     st.text = fmt(v);
     if (st.width > SCORE_MAX_W) st.style.fontSize = Math.max(18, Math.floor(40 * SCORE_MAX_W / st.width));
+    // Leiste zum Ziel, golden sobald es erreicht ist
+    const target = this.run?.round?.target ?? 0, B = SCORE_BAR;
+    const frac = target > 0 ? Math.min(1, v / target) : 0;
+    this.scoreBar.clear().roundRect(B.x, B.y, B.w, B.h, B.h / 2).fill(0x0b1013);
+    if (frac > 0) this.scoreBar.roundRect(B.x, B.y, Math.max(B.h, B.w * frac), B.h, B.h / 2).fill(frac >= 1 ? C.money : C.mult);
   }
 
   private async discard() {
@@ -1374,18 +1440,20 @@ export class Game {
     return this.homeLayer.children.length > 0;
   }
 
-  private modal(w: number, h: number, color = C.panel): { o: Container; box: Container } {
+  /** Fenster, das von unten hochfährt. `onTable`: über dem Tisch, die Punktesäule bleibt frei */
+  private modal(w: number, h: number, color = C.panel, onTable = false): { o: Container; box: Container } {
     this.clearOverlay();
     this.closeTooltip();
     const o = overlay(VIEW_W, VIEW_H);
     const box = new Container();
     box.addChild(raised(w, h, color, { radius: WINDOW.radius, alpha: WINDOW.alpha, rim: true, shadow: SHADOW.plate }));
     box.pivot.set(w / 2, h / 2);
-    box.position.set(VIEW_W / 2, VIEW_H / 2);
+    box.position.set(onTable ? (SIDEBAR.x + SIDEBAR.w + SIDEBAR.strip + VIEW_W) / 2 : VIEW_W / 2, VIEW_H / 2);
     // Hohe Fenster (lange Rückschau) werden so verkleinert, dass sie auf den Bildschirm passen
     const fit = Math.min(1, (VIEW_H - 30) / h);
-    box.scale.set(0.85 * fit);
-    tween(box, { 'scale.x': fit, 'scale.y': fit }, 260, easeOutBack);
+    box.scale.set(fit);
+    box.y = VIEW_H + (h * fit) / 2;
+    tween(box, { y: VIEW_H / 2 }, 320, easeOutBack);
     o.addChild(box);
     this.overlayLayer.addChild(o);
     return { o, box };
@@ -1781,7 +1849,7 @@ export class Game {
     this.well(box, 40, 118, 640, text.height + 24);
     const go = new Button(t('Einführung starten'), 400, 76, C.chips, () => this.startGuide(), 30);
     go.position.set(360, 370);
-    const later = new Button(t('Später, ich kenne mich aus'), 400, 56, 0x3b5068, () => {
+    const later = new Button(t('Später, ich kenne mich aus'), 400, 56, C.neutral, () => {
       const p = getProfile();
       p.tutorialOffered = true;
       saveProfile();
@@ -1806,7 +1874,7 @@ export class Game {
     this.well(box, 30, 118, 640, text.height + 24);
     const go = new Button(t('Echten Run starten'), 400, 76, C.chips, () => this.exitGuide(true, 'setup'), 30);
     go.position.set(350, 400);
-    const menu = new Button(t('Hauptmenü'), 260, 56, 0x3b5068, () => this.exitGuide(true), 24);
+    const menu = new Button(t('Hauptmenü'), 260, 56, C.neutral, () => this.exitGuide(true), 24);
     menu.position.set(350, 490);
     box.addChild(head, text, go, menu);
   }
@@ -1840,7 +1908,7 @@ export class Game {
       return tx;
     };
     const arrow = (txt: string, x: number, y: number, fn: () => void) => {
-      const b = new Button(txt, 70, 70, 0x3b5068, fn, 34);
+      const b = new Button(txt, 70, 70, C.neutral, fn, 34);
       b.position.set(x, y);
       content.addChild(b);
     };
@@ -1858,7 +1926,7 @@ export class Game {
       for (const c of [...content.children]) c.destroy({ children: true });
       // Modus
       const tab = (text: string, x: number, active: boolean, fn: () => void) => {
-        const b = new Button(text, 330, 52, active ? C.accent : 0x3b5068, fn, 22);
+        const b = new Button(text, 330, 52, active ? C.accent : C.neutral, fn, 22);
         b.position.set(x, 112);
         content.addChild(b);
       };
@@ -1951,7 +2019,7 @@ export class Game {
       }
       const seedLbl = label('Seed', 20, C.textDim);
       seedLbl.position.set(W / 2, 756);
-      const seedBtn = new Button(this.setupSeed || t('Zufällig'), 300, 52, 0x3b5068, () => {
+      const seedBtn = new Button(this.setupSeed || t('Zufällig'), 300, 52, C.neutral, () => {
         saveSetupPref({ deckId: deck.id, stakeId: STAKES[stakeIdx].id, mode, level });
         this.showSeedEntry();
       }, 24);
@@ -2157,7 +2225,7 @@ export class Game {
       // Kein O auf der Tastatur: es gilt ohnehin als 0 und sähe in der Systemschrift gleich aus (O40)
       const chars = 'ABCDEFGHIJKLMNPQRSTUVWXYZ0123456789';
       [...chars].forEach((ch, i) => {
-        const b = new Button(ch, 66, 66, 0x3b5068, () => { seed = normalizeSeed(seed + ch); render(); }, 30);
+        const b = new Button(ch, 66, 66, C.neutral, () => { seed = normalizeSeed(seed + ch); render(); }, 30);
         b.position.set(W / 2 + ((i % 9) - 4) * 76, 270 + Math.floor(i / 9) * 76);
         b.enabled = seed.length < SEED_LENGTH;
         dyn.addChild(b);
@@ -2181,7 +2249,7 @@ export class Game {
     const run = this.run!;
     this.clearScreen();
     this.refreshInfo();
-    const { box } = this.modal(1000, 610, C.panelDark);
+    const { box } = this.modal(1000, 610, C.panelDark, true);
     const head = label(t('Ante {n}', { n: run.ante }) + (run.ante > FINAL_ANTE ? ' · Endless' : ''), 40, C.text);
     head.position.set(500, 46);
     box.addChild(head);
@@ -2212,14 +2280,9 @@ export class Game {
       const name = label(boss ? boss.name : BLIND_NAMES[kind], 26);
       name.position.set(150, 36);
       if (name.width > 280) name.scale.set(280 / name.width);
-      // Marke in einer Fassung
-      const socket = new Graphics()
-        .circle(150, 110, 43).fill({ color: 0xffffff, alpha: 0.16 })
-        .circle(150, 108, 43).fill(C.panelLine)
-        .circle(150, 108, 39).fill(shade(color, 0.45));
-      const chipT = label(kind === 'boss' ? '☠' : kind === 'big' ? '◆' : '●', 38, 0xffffff);
-      chipT.position.set(150, 108);
-      col.addChild(name, socket, chipT);
+      const emblem = drawEmblem(new Graphics(), kind, 88);
+      emblem.position.set(150, 106);
+      col.addChild(name, emblem);
       if (boss) {
         const d = new Text({ text: this.bossRule(boss.description), style: { fontFamily: FONT_BODY, fontSize: 17, fontWeight: '700', fill: C.text, wordWrap: true, wordWrapWidth: 260, align: 'center' } });
         d.anchor.set(0.5, 0);
@@ -2346,7 +2409,7 @@ export class Game {
     const overH = (over ? 36 : 0) + trophyH;
     const rowH = PAYOUT.rowH;
     const boxH = 288 + rowH * lines.length + overH + PAYOUT.totalH + PAYOUT.totalGap;
-    const { box } = this.modal(580, boxH, C.panelDark);
+    const { box } = this.modal(580, boxH, C.panelDark, true);
     const head = label(t('Blind geschafft!'), 44, C.money);
     head.position.set(290, 60);
     box.addChild(head);
@@ -2797,7 +2860,7 @@ export class Game {
     again.position.set(W / 2 + 170, H - 126);
     const b = new Button(t('Neuer Run'), 320, 70, C.chips, () => this.startNewRun(), 30);
     b.position.set(W / 2 - 170, H - 126);
-    const m = new Button(t('Hauptmenü'), 220, 54, 0x3b5068, () => this.showMainMenu(), 22);
+    const m = new Button(t('Hauptmenü'), 220, 54, C.neutral, () => this.showMainMenu(), 22);
     m.position.set(W / 2, H - 52);
     // Rückschau in einer Mulde (Rekorde und Zeilen)
     const wellTop = (recs ?? info).y - 12;

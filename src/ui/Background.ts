@@ -3,9 +3,8 @@ import { BOSS_TINT_MIX, MOODS, MOOD_FADE_S, type BgMood, type MoodDef } from '..
 import { activeSkyDrifts, activeSkyId, applySkyToMood } from './cosmeticFx';
 import { FILTER_VERTEX } from './glsl';
 
-// Eigener Entwurf: langsam ziehende Schlieren in wenigen harten Farbstufen (kein Verlauf),
-// auf einem groben Pixelraster, dazu kleine scharfe Sterne. Die Konturen der Stufen sind
-// ohne Weichzeichnung, damit das Bild klar und flach wirkt.
+// Eigener Entwurf: fließende Farbe wie Flüssigkeit im Kolben, in groben Pixeln und vielen flachen Stufen,
+// darüber weiche dunkle und helle Pinselflächen. Dazu wenige scharfe Sterne.
 const fragment = /* glsl */ `
 precision highp float;
 in vec2 vTextureCoord;
@@ -41,7 +40,7 @@ float fbm(vec2 p) {
 
 void main(void) {
   vec2 px = vTextureCoord * uRes;
-  float cell = 6.0;
+  float cell = 4.0;
   vec2 cellId = floor(px / cell);
   px = cellId * cell;
   vec2 su = px / uRes;
@@ -58,20 +57,24 @@ void main(void) {
   }
   vec2 uv = px / uRes.y;
 
-  float t = uTime * 0.035;
-  vec2 q = vec2(fbm(uv * 1.3 + t), fbm(uv * 1.3 - t + 4.2));
-  float f = fbm(uv * 1.1 + 2.2 * q + vec2(t, -t));
-
-  // fünf harte Stufen von tief nach hell, ohne Übergänge
-  float step5 = floor(clamp(f * 1.35 - 0.12, 0.0, 0.999) * 5.0);
-  vec3 c0 = uDeep * 0.8;
-  vec3 c1 = uDeep;
-  vec3 c2 = mix(uDeep, uMid, 0.6);
-  vec3 c3 = uMid;
-  vec3 c4 = mix(uMid, uAccent, 0.55);
-  vec3 col = step5 < 0.5 ? c0 : step5 < 1.5 ? c1 : step5 < 2.5 ? c2 : step5 < 3.5 ? c3 : c4;
-  // weiches Leuchten über den harten Stufen (Mischung aus klar und weich)
-  col += uAccent * 0.14 * smoothstep(0.5, 0.95, f);
+  // langsame Drehung um die Mitte, dann mehrfach verbogene Koordinaten
+  float t = uTime;
+  vec2 c = (uv - 0.5 * vec2(uRes.x / uRes.y, 1.0)) * 2.6;
+  float ang = length(c) * 0.45 - t * 0.05;
+  c = mat2(cos(ang), sin(ang), -sin(ang), cos(ang)) * c;
+  vec2 q = c * 1.5;
+  for (int i = 1; i < 6; i++) {
+    float k = float(i);
+    q += vec2(sin(q.y * 1.15 + t * 0.16 + k * 1.7), cos(q.x * 1.05 - t * 0.13 + k * 2.3)) * (0.62 + 0.12 * uHeat);
+  }
+  float f = 0.5 + 0.5 * sin(q.x * 0.9 + q.y * 0.7);
+  float w = 0.5 + 0.5 * sin(q.y * 1.3 - q.x * 0.4 + 1.0);
+  float brush = 0.5 + 0.5 * sin(q.x * 2.3 + 1.5 * sin(q.y * 1.9 + t * 0.1));
+  f = floor(f * 12.0) / 12.0;
+  vec3 col = mix(uDeep, uMid, smoothstep(0.1, 0.75, f));
+  col = mix(col, uAccent, smoothstep(0.72, 1.0, f) * (0.38 + 0.3 * uHeat) * w);
+  col *= 1.0 - 0.13 * smoothstep(0.62, 0.68, brush);
+  col += uAccent * (0.07 * smoothstep(0.2, 0.14, brush) + 0.12 * uHeat);
   col = (col - 0.15) * uContrast + 0.15;
   col *= 1.0 + uPulse * sin(uTime * 1.6);
   vec2 vc = vTextureCoord - 0.5;
@@ -118,7 +121,7 @@ void main(void) {
   // scharfe Sterne: ein Zellpixel, langsames Funkeln in zwei Stufen
   float h = hash(cellId);
   float tw = step(0.5, fract(h * 17.0 + uTime * 0.15));
-  float star = step(0.9955 - uHeat * 0.0035 * uFx, h) * (0.55 + 0.45 * tw + 0.3 * uHeat * uFx);
+  float star = step(0.9993 - uHeat * 0.0035 * uFx, h) * (0.55 + 0.45 * tw + 0.3 * uHeat * uFx);
   // ein Teil der Sterne leuchtet warm wie Kerzenlicht, die übrigen kühl
   vec3 starCol = fract(h * 91.0) > 0.78 ? vec3(1.0, 0.86, 0.55) : vec3(0.88, 0.94, 1.0);
   col = mix(col, starCol, star);
@@ -155,6 +158,7 @@ export class Background extends Graphics {
   private fxOn = false;
   private fxLevel = 0;
   private heat = 0;
+  private heatNow = 0;
   private ptr = { u: 0.5, v: 0.5, amt: 0, tu: 0.5, tv: 0.5, tamt: 0 };
   private hit = { u: 0.5, v: 0.5, age: 9, amp: 0 };
   private w = 1;
@@ -271,7 +275,8 @@ export class Background extends Graphics {
     u.uImpact[1] = this.hit.v;
     u.uImpact[2] = this.hit.age;
     u.uImpactAmp = this.hit.age < 1.3 ? this.hit.amp : 0;
-    u.uHeat = this.heat;
+    this.heatNow = lerp(this.heatNow, this.heat, Math.min(1, dt * 4));
+    u.uHeat = this.heatNow;
     u.uTime = this.phase;
     u.uDeep.set(c.deep);
     u.uMid.set(c.mid);

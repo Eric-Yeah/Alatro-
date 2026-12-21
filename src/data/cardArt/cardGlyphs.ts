@@ -7,7 +7,7 @@ import type { Rank, Suit } from '../../core/types';
 export const CARD_PX_W = 82;
 export const CARD_PX_H = 114;
 /** Vergrößerung der Karten Textur auf dem Bildschirm (Karte bleibt 123 mal 171 Punkte groß) */
-export const CARD_PX_SCALE = 1.5;
+export const CARD_PX_SCALE = 1.75;
 
 /** Rundung der Kartenecken und Breite des weißen Randes in Pixeln */
 export const CARD_SHAPE = { radius: 6, border: 2 };

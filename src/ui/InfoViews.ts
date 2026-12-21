@@ -55,9 +55,9 @@ export function buildTutorial(box: Container, close: () => void, startId?: strin
     dyn.addChild(title);
     addLines(dyn, page.lines, 70, 205, W - 140, 21);
 
-    const prev = new Button('‹', 70, 56, 0x3b5068, () => { idx = (idx + TUTORIAL.length - 1) % TUTORIAL.length; render(); }, 30);
+    const prev = new Button('‹', 70, 56, C.neutral, () => { idx = (idx + TUTORIAL.length - 1) % TUTORIAL.length; render(); }, 30);
     prev.position.set(W / 2 - 150, TUTORIAL_H - 50);
-    const next = new Button('›', 70, 56, 0x3b5068, () => { idx = (idx + 1) % TUTORIAL.length; render(); }, 30);
+    const next = new Button('›', 70, 56, C.neutral, () => { idx = (idx + 1) % TUTORIAL.length; render(); }, 30);
     next.position.set(W / 2 + 150, TUTORIAL_H - 50);
     const pl = label(t('Seite {a} von {b}', { a: idx + 1, b: TUTORIAL.length }), 20, C.text);
     pl.position.set(W / 2, TUTORIAL_H - 50);
@@ -91,10 +91,10 @@ export function buildPatchNotes(box: Container, close: () => void) {
     dyn.addChild(ver, sub);
     addLines(dyn, n.items.map((i) => `* ${i}`), 60, 190, W - 120, 20);
     if (PATCH_NOTES.length > 1) {
-      const newer = new Button(t('‹ Neuer'), 150, 56, 0x3b5068, () => { idx = Math.max(0, idx - 1); render(); }, 22);
+      const newer = new Button(t('‹ Neuer'), 150, 56, C.neutral, () => { idx = Math.max(0, idx - 1); render(); }, 22);
       newer.position.set(120, PATCH_H - 50);
       newer.enabled = idx > 0;
-      const older = new Button(t('Älter ›'), 150, 56, 0x3b5068, () => { idx = Math.min(PATCH_NOTES.length - 1, idx + 1); render(); }, 22);
+      const older = new Button(t('Älter ›'), 150, 56, C.neutral, () => { idx = Math.min(PATCH_NOTES.length - 1, idx + 1); render(); }, 22);
       older.position.set(290, PATCH_H - 50);
       older.enabled = idx < PATCH_NOTES.length - 1;
       dyn.addChild(newer, older);

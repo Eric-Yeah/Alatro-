@@ -8,11 +8,21 @@ const ed = nameOf.edition;
 const track = nameOf.track;
 
 const EN: Record<string, { title: string; items: Item[] }> = {
+  '0.15.0': {
+    title: 'New Table',
+    items: [
+      'New: The whole game has a new look. A flowing table of color, green in the Small Blind, copper in the Big Blind, red for the Boss and violet in the Shop, with a few thick, flat surfaces.',
+      'New: The score column on the left uses the full height. Every Blind has a moon emblem, a bar shows the way to the target, Run Info and Menu are large buttons.',
+      'New: Scoring speeds up with every step. Once the hand is enough for the target, Chips and Mult catch fire. Then both crash together and the total flies into the Round Score.',
+      'New: J, Q and K now use the classic playing card pattern in our colors.',
+      'Change: Cards are larger, windows and the Shop slide in from below, and the same pixel font is used everywhere.',
+    ],
+  },
   '0.14.2': {
     title: 'New Playing Cards',
     items: [
       'New: All 52 cards are redrawn. Plain white, flat clear symbols and a larger index.',
-      'New: J, Q and K are double figures like on real playing cards, with patterned robes and twelve objects of their own.',
+      'New: J, Q and K are double figures like on real playing cards.',
       'Change: The name of an Enhancement sits on an easy to read plate at the bottom of the card.',
     ],
   },

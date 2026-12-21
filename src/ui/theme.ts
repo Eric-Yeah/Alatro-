@@ -10,17 +10,19 @@ export const VIEW_BLEED = 4000;
 
 export const C = {
   bg: 0x14275a,
-  panel: 0x2e3f55,
-  panelDark: 0x1d2a3a,
+  panel: 0x2a3941,
+  panelDark: 0x1b2429,
   /** dunkle Kontur um Panels, Knöpfe und Karten */
-  panelLine: 0x0b1018,
+  panelLine: 0x10171b,
+  /** ruhige Knöpfe ohne eigene Bedeutung */
+  neutral: 0x3f525d,
   text: 0xffffff,
-  textDim: 0x9fb4cc,
-  chips: 0x0a8cff,
-  mult: 0xff4c40,
-  money: 0xf5b32b,
+  textDim: 0xa9bac2,
+  chips: 0x1690ff,
+  mult: 0xff4a3d,
+  money: 0xffb52e,
   accent: 0xff9a1f,
-  green: 0x3fbf7f,
+  green: 0x2fae62,
   /** Hologramm Farbe: Leuchtlinien in Panels */
   holo: 0x5fe3ff,
   /** Kartenfarben im alten Design */
@@ -29,13 +31,13 @@ export const C = {
   cardBack: 0x5b3fa8,
 };
 
-/** Flacher Stil: harte Kanten, feste Konturen, versetzter voller Schatten, keine Verläufe. */
+/** Flacher Stil: wenige dicke Flächen mit kräftiger Unterkante, keine Konturen, keine Verläufe. */
 export const STYLE = {
-  outline: 3,
-  radius: 8,
+  outline: 0,
+  radius: 10,
   /** Versatz des harten Schattens nach unten */
   shadowY: 4,
-  shadowColor: 0x070b11,
+  shadowColor: 0x0a0f12,
 };
 
 /** Dunkelt eine Farbe (0xRRGGBB) um den Faktor ab, 1 = unverändert. */
@@ -67,8 +69,8 @@ export const RARITY_NAMES: Record<Rarity, string> = {
   legendary: 'Legendary',
 };
 
-/** Eigene Pixel Schrift, Systemschrift nur als Rückfall für Zeichen, die sie nicht kennt */
-export const FONT_BODY = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+/** Überall die eigene Pixel Schrift, Systemschrift nur als Rückfall für Zeichen, die sie nicht kennt */
+export const FONT_BODY = '"Alatro Pixel", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 /** Titelschrift nur für die Buchstaben der Titelkarten, Rückfall auf die Pixel Schrift */
 export const FONT_TITLE = '"Alatro Karte", "Alatro Pixel", system-ui, sans-serif';
 export const FONT = '"Alatro Pixel", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';

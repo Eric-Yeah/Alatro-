@@ -138,7 +138,7 @@ export function buildSync(box: Container, onBack: () => void) {
       const KEY_STEP = 80;
       const KEY_COLS = 8;
       [...SYNC.codeAlphabet].forEach((ch, i) => {
-        const b = new Button(ch, KEY, KEY, 0x3b5068, () => { entry = normalizeCode(entry + ch).slice(0, SYNC.codeLength); render(); }, 30);
+        const b = new Button(ch, KEY, KEY, C.neutral, () => { entry = normalizeCode(entry + ch).slice(0, SYNC.codeLength); render(); }, 30);
         b.position.set(W / 2 + ((i % KEY_COLS) - (KEY_COLS - 1) / 2) * KEY_STEP, 345 + Math.floor(i / KEY_COLS) * KEY_STEP);
         b.enabled = entry.length < SYNC.codeLength && !busy;
         dyn.addChild(b);
@@ -147,7 +147,7 @@ export function buildSync(box: Container, onBack: () => void) {
       const del = new Button(t('Löschen'), 180, 56, C.mult, () => { entry = entry.slice(0, -1); render(); }, 24);
       del.position.set(W / 2 - 200, ACT_Y);
       del.enabled = entry.length > 0;
-      const paste = new Button(t('Einfügen'), 180, 56, 0x3b5068, async () => {
+      const paste = new Button(t('Einfügen'), 180, 56, C.neutral, async () => {
         try {
           entry = normalizeCode(await navigator.clipboard.readText()).slice(0, SYNC.codeLength);
         } catch {
@@ -173,7 +173,7 @@ export function buildSync(box: Container, onBack: () => void) {
       }), 24);
       ok.position.set(W / 2 + 200, ACT_Y);
       ok.enabled = isValidCode(entry) && !busy;
-      const back = new Button(t('Abbrechen'), 260, 50, 0x3b5068, () => { screen = 'main'; entry = ''; render(); }, 22);
+      const back = new Button(t('Abbrechen'), 260, 50, C.neutral, () => { screen = 'main'; entry = ''; render(); }, 22);
       back.position.set(W / 2, 770);
       // Meldung zwischen Codefeld und Tasten, auf eine Zeile begrenzt (längere Texte schrumpfen)
       const msg = label(notice || ' ', 20, noticeColor);
@@ -235,7 +235,7 @@ export function buildSync(box: Container, onBack: () => void) {
       how.position.set(W / 2, 500);
       const msg = wrapText(notice || ' ', W - 100, 22, noticeColor, 'center');
       msg.position.set(W / 2, 560);
-      const back = new Button(t('Zurück'), 300, 62, 0x3b5068, onBack, 26);
+      const back = new Button(t('Zurück'), 300, 62, C.neutral, onBack, 26);
       back.position.set(W / 2, 680);
       dyn.addChild(tx, create, join, how, msg, back);
       return;
@@ -257,7 +257,7 @@ export function buildSync(box: Container, onBack: () => void) {
       dots.position.set(W / 2, 300);
       dyn.addChild(dots);
     }
-    const eye = new Button(reveal ? t('Verbergen') : t('Anzeigen'), 260, 56, 0x3b5068, () => { reveal = !reveal; render(); }, 22);
+    const eye = new Button(reveal ? t('Verbergen') : t('Anzeigen'), 260, 56, C.neutral, () => { reveal = !reveal; render(); }, 22);
     eye.position.set(W / 2 - 150, 400);
     const now = new Button(busy || syncManager.phase === 'laeuft' ? t('Moment …') : t('Jetzt abgleichen'), 260, 56, C.chips, () => run(async () => {
       const r = await syncManager.syncNow();
@@ -268,7 +268,7 @@ export function buildSync(box: Container, onBack: () => void) {
     }), 22);
     now.position.set(W / 2 + 150, 400);
     now.enabled = !busy && syncManager.phase !== 'laeuft';
-    const un = new Button(confirmUncouple ? t('Wirklich trennen?') : t('Kopplung trennen'), 360, 56, confirmUncouple ? C.mult : 0x3b5068, () => {
+    const un = new Button(confirmUncouple ? t('Wirklich trennen?') : t('Kopplung trennen'), 360, 56, confirmUncouple ? C.mult : C.neutral, () => {
       if (!confirmUncouple) {
         confirmUncouple = true;
         render();
@@ -284,7 +284,7 @@ export function buildSync(box: Container, onBack: () => void) {
     note.position.set(W / 2, 540);
     const msg = wrapText(notice || ' ', W - 100, 20, noticeColor, 'center');
     msg.position.set(W / 2, 590);
-    const back = new Button(t('Zurück'), 300, 62, 0x3b5068, onBack, 26);
+    const back = new Button(t('Zurück'), 300, 62, C.neutral, onBack, 26);
     back.position.set(W / 2, 680);
     dyn.addChild(eye, now, un, note, msg, back);
   };

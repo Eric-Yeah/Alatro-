@@ -104,7 +104,7 @@ function buildAstrolabe(): Container {
  */
 export function buildOptions(deps: OptionsDeps): Container {
   const root = new Container();
-  const dim = new Graphics().rect(-VIEW_BLEED, -VIEW_BLEED, VIEW_W + 2 * VIEW_BLEED, VIEW_H + 2 * VIEW_BLEED).fill({ color: 0x070b11, alpha: 0.55 });
+  const dim = new Graphics().rect(-VIEW_BLEED, -VIEW_BLEED, VIEW_W + 2 * VIEW_BLEED, VIEW_H + 2 * VIEW_BLEED).fill({ color: 0x10171b, alpha: 0.55 });
   dim.eventMode = 'static';
   root.addChild(dim);
 

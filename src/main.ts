@@ -53,7 +53,7 @@ async function main() {
   (globalThis as any).__PIXI_APP__ = app;
 
   const bg = new Background();
-  const game = new Game({ setMood: (mood, bossColor) => bg.setMood(mood, bossColor) });
+  const game = new Game({ setMood: (mood, bossColor) => bg.setMood(mood, bossColor), setHeat: (h) => bg.setHeat(h) });
   app.stage.addChild(bg, game.root);
 
   // CRT Filter über der ganzen Szene, abschaltbar in den Optionen und in der Grafikstufe Sparsam

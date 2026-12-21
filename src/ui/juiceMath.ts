@@ -1,4 +1,4 @@
-import { HAPTICS, SCALE_BASE_HZ, SCALE_MAX_STEPS, SCALE_STEPS, SCORE_TIERS, XMULT_SHAKE_BASE, XMULT_SHAKE_MAX, type ScoreTier } from '../data/juice';
+import { FLAMES, HAPTICS, SCORE_FLOW, SCALE_BASE_HZ, SCALE_MAX_STEPS, SCALE_STEPS, SCORE_TIERS, XMULT_SHAKE_BASE, XMULT_SHAKE_MAX, type ScoreTier } from '../data/juice';
 
 /** Stufe für eine Hand nach dem Verhältnis Punkte zu Ziel (ohne Ziel gilt die niedrigste Stufe). */
 export function scoreTier(total: number, target: number): ScoreTier {
@@ -34,4 +34,21 @@ export function totalPattern(boom: number): number[] {
   const b = Math.max(0, Math.min(1, boom));
   const main = Math.round(minMs + (maxMs - minMs) * b);
   return b >= echoFrom ? [main, echoGap, echoMs] : [main];
+}
+
+/** Abstand zum nächsten Zählschritt (ms), schrumpft mit jedem Schritt */
+export function stepGap(step: number): number {
+  return Math.max(SCORE_FLOW.minGap, SCORE_FLOW.startGap * SCORE_FLOW.decay ** Math.max(0, step));
+}
+
+/** Stärke der Flammen: 0, solange das Ziel nicht erreicht ist, danach wachsend mit dem Überschuss bis 1 */
+export function flameLevel(score: number, target: number): number {
+  if (target <= 0 || score < target) return 0;
+  return Math.min(1, 0.35 + (0.65 * (score / target - 1)) / (FLAMES.fullRatio - 1));
+}
+
+/** Schriftgröße der Endzahl nach ihrem Anteil am Ziel */
+export function totalSize(total: number, target: number): number {
+  const k = target > 0 ? Math.min(1, total / target) : 0;
+  return Math.round(SCORE_FLOW.totalMin + (SCORE_FLOW.totalMax - SCORE_FLOW.totalMin) * k);
 }

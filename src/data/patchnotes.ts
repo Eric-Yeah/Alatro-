@@ -8,12 +8,24 @@ export interface PatchNote {
 
 export const PATCH_NOTES: readonly PatchNote[] = [
   {
+    version: '0.15.0',
+    date: '21.12.2026',
+    title: 'Neuer Tisch',
+    items: [
+      'Neu: Das ganze Spiel hat ein neues Aussehen. Ein fließender Farbtisch, grün im Small Blind, kupfern im Big Blind, rot beim Boss und violett im Shop, dazu wenige dicke, flache Flächen.',
+      'Neu: Die Punktesäule links geht über die volle Höhe. Jeder Blind hat ein Mond Emblem, eine Leiste zeigt den Weg zum Ziel, Run Info und Menü sind große Tasten.',
+      'Neu: Die Wertung wird mit jedem Schritt schneller. Sobald die Hand für das Ziel reicht, brennen Chips und Mult. Danach stoßen beide zusammen, und die Endzahl fliegt in den Round Score.',
+      'Neu: J, Q und K tragen jetzt das klassische Spielkartenmuster in unseren Farben.',
+      'Änderung: Die Karten sind größer, Fenster und Shop fahren von unten herein, und überall steht dieselbe Pixel Schrift.',
+    ],
+  },
+  {
     version: '0.14.2',
     date: '21.12.2026',
     title: 'Neue Spielkarten',
     items: [
       'Neu: Alle 52 Karten sind neu gezeichnet. Schlichtes Weiß, flache klare Symbole und ein größerer Index.',
-      'Neu: J, Q und K sind Doppelfiguren wie auf echten Spielkarten, mit gemusterten Gewändern und zwölf eigenen Gegenständen.',
+      'Neu: J, Q und K sind Doppelfiguren wie auf echten Spielkarten.',
       'Änderung: Der Name eines Enhancements steht auf einem gut lesbaren Schild unten auf der Karte.',
     ],
   },

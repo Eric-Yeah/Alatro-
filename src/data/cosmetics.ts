@@ -259,7 +259,7 @@ export const SKY_MIX: Readonly<Record<'menu' | 'small' | 'big' | 'boss' | 'shop'
   small: { deep: 0.82, mid: 0.8, accent: 0.8 },
   big: { deep: 0.82, mid: 0.8, accent: 0.8 },
   boss: { deep: 0.55, mid: 0.4, accent: 0.3 },
-  shop: { deep: 0.85, mid: 0.85, accent: 0.85 },
+  shop: { deep: 0.7, mid: 0.65, accent: 0.6 },
 };
 
 /** Dauer eines Umlaufs der Farben beim Funkenmodus 'spectrum' (Sekunden) */

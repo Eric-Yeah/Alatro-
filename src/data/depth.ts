@@ -5,15 +5,15 @@
 export const SHADOW = {
   color: 0x02050b,
   /** große Platten (Seitenleiste, Fenster) */
-  plate: { blur: 4, dy: 10, dx: 0, alpha: 0.55 },
+  plate: { blur: 2, dy: 10, dx: 0, alpha: 0.38 },
   /** Felder, Anzeigen, Fächer */
-  panel: { blur: 3, dy: 7, dx: 0, alpha: 0.5 },
+  panel: { blur: 1, dy: 7, dx: 0, alpha: 0.32 },
   /** Knöpfe */
-  button: { blur: 3, dy: 7, dx: 0, alpha: 0.5 },
+  button: { blur: 1, dy: 7, dx: 0, alpha: 0.32 },
   /** Karten auf dem Tisch */
-  card: { blur: 4, dy: 7, dx: 3, alpha: 0.42 },
+  card: { blur: 2, dy: 11, dx: 0, alpha: 0.32 },
   /** Karten, Jokers, Packs in einem Fach oder im Shop */
-  tile: { blur: 4, dy: 7, dx: 2, alpha: 0.45 },
+  tile: { blur: 2, dy: 10, dx: 0, alpha: 0.34 },
   /** Schatten wächst und wird blasser, wenn ein Objekt abhebt (gewählte Karte, gehaltene Kachel) */
   lift: { extraDy: 22, alphaDrop: 0.12, scaleUp: 0.05 },
   /** erlaubte Eckenradien der Schattentexturen (der nächste passende wird genommen) */
@@ -25,8 +25,8 @@ export const SHADOW = {
 /** Verläufe und Kanten der Platten, Knöpfe und Felder */
 export const BEVEL = {
   /** Aufhellung oben und Abdunkelung unten der Fläche (Faktor 0 bis 1 zu Weiß beziehungsweise Faktor auf die Farbe) */
-  faceTop: 0.07,
-  faceBottom: 0.95,
+  faceTop: 0,
+  faceBottom: 1,
   /** Dicke des Unterrands (Wulst, der den Körper zeigt) */
   panelEdge: 5,
   buttonEdge: 7,
@@ -35,9 +35,9 @@ export const BEVEL = {
   /** Schalter für den Lichtstreifen (Wert über 0 = an), nur noch aus Kompatibilität */
   sheenH: 0.42,
   /** Lichtstreifen oben auf Flächen: Höhe, seitlicher Abstand und Deckkraft (Comic Glanz statt Glasband) */
-  topLight: { h: 4, inset: 8, alpha: 0.32 },
+  topLight: { h: 4, inset: 8, alpha: 0 },
   /** helle Randlinie um Fenster und Platten (mit dünner dunkler Kontur außen) */
-  rim: { color: 0xdbe6ee, alpha: 0.95, width: 2.5 },
+  rim: { color: 0xdbe6ee, alpha: 0, width: 0 },
   /** Feld, das nach innen vertieft ist (Wert Felder, Fächer) */
   inset: {
     top: 0.62,

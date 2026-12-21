@@ -382,7 +382,7 @@ class Spektakel {
     const letters: Letter[] = [];
     const texts = [...word].map((ch) => new Text({
       text: ch,
-      style: { fontFamily: FONT, fontSize: c.size, fontWeight: '900', fill: c.color, stroke: { color: c.edge, width: Math.round(c.size / 7) }, dropShadow: { color: 0x070b11, alpha: 1, blur: 0, angle: Math.PI / 2, distance: Math.round(c.size / 11) } },
+      style: { fontFamily: FONT, fontSize: c.size, fontWeight: '900', fill: c.color, stroke: { color: c.edge, width: Math.round(c.size / 7) }, dropShadow: { color: 0x10171b, alpha: 1, blur: 0, angle: Math.PI / 2, distance: Math.round(c.size / 11) } },
     }));
     const widths = texts.map((x) => x.width);
     const total = widths.reduce((a, b) => a + b, 0);

@@ -7,7 +7,7 @@ Privates Roguelike Poker Deckbuilder Spiel als Web App (PWA) fürs iPad. Nur fü
 ## Feste Regeln
 
 * **Kein Nachbau eines bestimmten Spiels:** Genre Mechaniken ja (Pokerhände, Chips mal Mult, Scoring Reihenfolge, Blinds, Shop, Zufallsströme). Inhalte sind **eigene** Entwürfe mit eigenen Namen und Effekten (Jokers, Bosse, Tags, Vouchers, Decks, Stakes, Consumables, Modifikatoren). Keine Originalkataloge, keine Originalnamen von Karten.
-* **Keine Originalassets, kein Originalcode, nichts dekompilieren.** Grafik, Sound und Schrift sind selbst erstellt.
+* **Keine Originalassets, kein Originalcode, nichts dekompilieren.** Grafik, Sound und Schrift sind selbst erstellt. **Einzige Ausnahme** (Entscheidung des Eigentümers, 21.12.2026): Die Figuren von J, Q und K stammen aus einer gemeinfreien Vorlage des klassischen Spielkartenmusters (CC0, Herkunft in `src/data/cardArt/courtArt.ts`).
 * **Thema:** "Sternwarte der Alchemisten" (nächtliches Observatorium und Alchemielabor). Inhaltsnamen auf Deutsch im Thema.
 * **Sprache:** Spielbegriffe Englisch (Joker, Blind, Ante, Chips, Mult, Hands, Discards, Small Blind, Common, Enhancement, Seal, Edition usw.). Kommentare, Doku und sonstige UI Texte Deutsch.
 * **Keine Gedankenstriche** in geschriebenen Texten (weder Bindestrich als Satzzeichen noch lange Striche). Kommas oder Punkte nutzen.

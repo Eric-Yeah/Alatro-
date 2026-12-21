@@ -1,6 +1,6 @@
 # Designplan: Neues Aussehen und Spielgefühl
 
-Stand: 21.12.2026. Status: **Vorschlag, noch nicht freigegeben.** Neu gezeichnet und eingebaut sind bereits die Spielkarten (0.14.2). Spielbarer Entwurf: `docs/design-entwurf.html` (eigene Karten, eigene Schrift, eigene Klänge, vereinfachte Regeln). Er zeigt Richtung und Tempo, nicht den fertigen Umfang.
+Stand: 21.12.2026. Status: **freigegeben und eingebaut (0.15.0)**, offen sind nur Hochformat und die Aufteilung von `Game.ts`. Spielbarer Entwurf: `docs/design-entwurf.html` (eigene Karten, eigene Schrift, eigene Klänge, vereinfachte Regeln). Er zeigt Richtung und Tempo, nicht den fertigen Umfang.
 
 ## Warum es heute billig wirkt
 

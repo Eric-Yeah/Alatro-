@@ -114,7 +114,7 @@ function segmented<T extends string>(items: { id: T; text: string; w: number }[]
   trough.y += y - DECK_VIEW.toggleH / 2;
   c.addChild(trough);
   for (const i of items) {
-    const b = new Button(i.text, i.w, DECK_VIEW.toggleH, i.id === current ? 0xf2711c : 0x3b5068, () => pick(i.id), 22);
+    const b = new Button(i.text, i.w, DECK_VIEW.toggleH, i.id === current ? 0xf2711c : C.neutral, () => pick(i.id), 22);
     b.position.set(at + i.w / 2, y);
     c.addChild(b);
     at += i.w + gap;

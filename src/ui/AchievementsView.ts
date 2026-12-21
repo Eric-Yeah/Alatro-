@@ -182,9 +182,9 @@ export function buildAchievements(box: Container, close: () => void) {
     info.position.set(48, ACH_H - 52);
     dyn.addChild(info);
     if (pages > 1) {
-      const prev = new Button('‹', 70, 56, 0x3b5068, () => { page = (page + pages - 1) % pages; render(); }, 30);
+      const prev = new Button('‹', 70, 56, C.neutral, () => { page = (page + pages - 1) % pages; render(); }, 30);
       prev.position.set(W / 2 - 140, ACH_H - 52);
-      const next = new Button('›', 70, 56, 0x3b5068, () => { page = (page + 1) % pages; render(); }, 30);
+      const next = new Button('›', 70, 56, C.neutral, () => { page = (page + 1) % pages; render(); }, 30);
       next.position.set(W / 2 + 140, ACH_H - 52);
       const pl = label(t('Seite {a} von {b}', { a: page + 1, b: pages }), 16, C.textDim);
       pl.position.set(W / 2, ACH_H - 52);

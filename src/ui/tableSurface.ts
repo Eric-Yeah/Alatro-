@@ -1,28 +1,18 @@
 import { Container, Graphics } from 'pixi.js';
 import { CARD_BODY } from '../data/depth';
-import { CONTROL_BAND, DECK_STACK, FELT, PLAY_ZONE, SLOT } from '../data/tableSurface';
+import { DECK_STACK, DECK_TRAY, HAND_TRAY, SLOT, TRAY } from '../data/tableSurface';
 import { CARD_H, CARD_W, cardBack } from './CardView';
 import { dropShadow } from './depth';
 
-// Tischfläche und Bausteine des Spieltisches (Comic Stil, flache Flächen): Filz, Kartenplätze, Rinne für die Knöpfe, Kartenstapel.
+// Bausteine des Spieltisches: Fächer, Kartenplätze, Kartenstapel.
 // Alles ist statisch gezeichnet (Graphics), keine Filter, nichts pro Bild.
-
-/** Lage der Dinge auf dem Tisch (die Zahlen gehören zu `Game.ts`) */
-export interface SurfaceLayout {
-  /** Mitte des Spielbereichs (waagerecht) */
-  mx: number;
-  /** Mitte der Spielzone (senkrecht) */
-  playY: number;
-  /** Mitte des Kartenstapels */
-  deckX: number;
-  deckY: number;
-}
 
 /**
  * Gestrichelter Umriss eines Platzes (Rechteck mit runden Ecken) in ein Graphics: gerade Stücke in Strichen, Ecken als kurze Bögen.
  * Die Mulde dahinter ist leicht abgedunkelt.
  */
 export function slotOutline(g: Graphics, x: number, y: number, w: number, h: number, radius = SLOT.radius): Graphics {
+  if (SLOT.fillAlpha + SLOT.lineAlpha <= 0) return g;
   g.roundRect(x, y, w, h, radius).fill({ color: SLOT.fill, alpha: SLOT.fillAlpha });
   const r = radius;
   const { dash, gap } = SLOT;
@@ -48,51 +38,13 @@ export function slotOutline(g: Graphics, x: number, y: number, w: number, h: num
   return g;
 }
 
-/** Filzfläche mit Rand, Plätzen der Spielzone, Platz des Stapels und Rinne unten. Liegt unter Karten und Seitenleiste. */
-export function buildTableSurface(L: SurfaceLayout): Container {
+/** Handfach und Platz des Stapels. Liegt unter Karten und Punktesäule, der Tisch selbst ist der Hintergrund. */
+export function buildTableSurface(): Container {
   const root = new Container();
   root.eventMode = 'none';
-  const { x, y, w, h, radius: r } = FELT;
-
-  // Harter Rand außen: kräftige dunkle Kontur und ein schmaler Schattenstreifen (Ausrichtung nach außen, damit nichts durch die
-  // durchscheinende Fläche schimmert)
-  const fall = new Graphics();
-  fall.roundRect(x, y, w, h, r).stroke({ width: FELT.shadowWidth, color: FELT.line, alpha: FELT.shadowAlpha, alignment: 0 });
-  fall.roundRect(x, y, w, h, r).stroke({ width: FELT.lineWidth, color: FELT.line, alpha: FELT.lineAlpha, alignment: 0 });
-  root.addChild(fall);
-
-  // Fläche: flaches tiefes Nachtblau, durchscheinend (der Sternhimmel bleibt sichtbar)
-  const felt = new Graphics();
-  felt.roundRect(x, y, w, h, r).fill(FELT.color);
-  root.addChild(felt);
-
-  // Rinne unten hinter den Spielknöpfen: bis zum Rand des Filzes, mit den unteren Ecken des Filzes
-  const band = new Graphics();
-  const by = CONTROL_BAND.y;
-  const bottom = y + h;
-  band.moveTo(x + 1, by).lineTo(x + w - 1, by).lineTo(x + w - 1, bottom - r).arcTo(x + w - 1, bottom - 1, x + w - r, bottom - 1, r - 1)
-    .lineTo(x + r, bottom - 1).arcTo(x + 1, bottom - 1, x + 1, bottom - r, r - 1).closePath()
-    .fill(CONTROL_BAND.fill);
-  // Kante oben: harte dunkle Linie, darunter helle Lippe (die Rinne liegt tiefer)
-  band.moveTo(x + 8, by).lineTo(x + w - 8, by).stroke({ width: 2, color: 0x000000, alpha: CONTROL_BAND.darkAlpha });
-  band.moveTo(x + 8, by + 2).lineTo(x + w - 8, by + 2).stroke({ width: 1.5, color: 0xffffff, alpha: CONTROL_BAND.lightAlpha });
-  root.addChild(band);
-
-  // Innenkante: kleiner Lichtstreifen oben, feine Linie als Sternbild Rahmen
-  const edge = new Graphics();
-  edge.roundRect(x + FELT.lightInset, y + 3, w - 2 * FELT.lightInset, 3, 1.5).fill({ color: 0xffffff, alpha: FELT.lightAlpha });
-  const g = FELT.inlineGap;
-  edge.roundRect(x + g, y + g, w - 2 * g, h - 2 * g, r - g / 2).stroke({ width: 1, color: FELT.inlineColor, alpha: FELT.inlineAlpha });
-  root.addChild(edge);
-
-  // Spielzone: eine breite Mulde mit feinem Umriss (gespielte Karten liegen mittig darin, auch bei weniger als fünf)
-  const slots = new Graphics();
-  const pad = PLAY_ZONE.pad;
-  const zoneW = (PLAY_ZONE.slots - 1) * PLAY_ZONE.spacing + CARD_W + 2 * pad;
-  slotOutline(slots, L.mx - zoneW / 2, L.playY - CARD_H / 2 - pad, zoneW, CARD_H + 2 * pad, PLAY_ZONE.radius);
-  // Platz des Stapels
-  slotOutline(slots, L.deckX - CARD_W / 2 - SLOT.pad, L.deckY - CARD_H / 2 - SLOT.pad, CARD_W + 2 * SLOT.pad, CARD_H + 2 * SLOT.pad);
-  root.addChild(slots);
+  const g = new Graphics();
+  for (const f of [HAND_TRAY, DECK_TRAY]) g.roundRect(f.x, f.y, f.w, f.h, TRAY.radius).fill({ color: TRAY.color, alpha: TRAY.alpha });
+  root.addChild(g);
   return root;
 }
 

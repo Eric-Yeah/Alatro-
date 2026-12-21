@@ -45,28 +45,18 @@ export const CARD_BASE = {
   outline: 0x8f95aa,
   /** weißer Kartenrand und Grundfläche */
   face: 0xfcfcfa,
-  /** Haut, Bart und Tinte der Bildkarten */
+  /** Motive der Enhancements und Tinte */
   skin: 0xf2c6a0,
-  skinShade: 0xd08f70,
   white: 0xf4efe4,
-  whiteShade: 0xb9b3c6,
   ink: 0x1c1730,
-  mouth: 0xc4445a,
   steel: 0xaab6c8,
-  steelDark: 0x5c6880,
   wood: 0x9a6234,
-  woodDark: 0x5f3a20,
   glow: 0xffe27a,
-  flame: 0xff8a2a,
   glass: 0xbfeaf2,
-  leaf: 0x58b85c,
-  leafDark: 0x2c7a44,
-  /** Bildkarten: Gold, Graublau, Holzbraun und Mund, in allen Paletten gleich */
+  /** Bildkarten: Gold und Graublau, in allen Paletten gleich */
   courtGold: 0xf2a93b,
   courtGoldLight: 0xffe08a,
   courtSteel: 0x86a3b8,
-  courtWood: 0xa85f2e,
-  courtMouth: 0xd8344a,
   /** Pip Farbe für Karten ohne Rang (Enhancement) */
   rankless: 0x6a5a9a,
 };

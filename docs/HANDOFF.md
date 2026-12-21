@@ -1,15 +1,21 @@
-# Übergabe: Stand nach den Logikfehlern (Version 0.14.2)
+# Übergabe: Stand nach dem neuen Design (Version 0.15.0)
 
 Stand: 21.12.2026. Arbeitsbranch `claude/pensive-gates-z49czs`, noch nicht auf dem Deploy Branch.
 
+## Version 0.15.0: Neuer Tisch
+
+* Der freigegebene Entwurf aus `docs/design-plan.md` ist im Spiel. **Das ersetzt den Look aus 0.14.0:** keine Konturen, keine Lichtstreifen, nur flache Flächen mit dicker Unterkante (`data/depth.ts`, Bausteine weiter über `ui/depth.ts`).
+* **Wo:** Farben je Phase `MOODS` in `data/juice.ts`, Hintergrund Shader `ui/Background.ts`, Punktesäule `SIDE` und `HAND_BOX` in `Game.ts` mit Maßen in `data/tableSurface.ts`, Embleme `data/emblems.ts` und `ui/emblem.ts`, Takt der Wertung `SCORE_FLOW` und Flammen `FLAMES` in `data/juice.ts`, Schilder und Flammen `ui/scoreFx.ts`, Rechnung `ui/juiceMath.ts`.
+* J, Q, K: `data/cardArt/courtArt.ts` (erzeugt mit `tools/court-art.py`, Herkunft und Ausnahme `AUDIT.md` O145).
+* **Als Nächstes:** auf dem iPad prüfen: Bildrate in allen drei Stufen, Lesbarkeit der Pixel Schrift in kleinen Texten, Tempo der Wertung (O146). Danach offen: Hochformat und Aufteilung von `Game.ts` (O149).
+
 ## Version 0.14.2: Neue Spielkarten
 
-* Schlichte weiße Karten mit flachen Symbolen und Doppelfiguren. Köpfe, Gegenstände und Stickerei der Figuren `src/data/cardArt/courtSprites.ts`, Maße und Schrift `cardGlyphs.ts`, Zeichnung `src/ui/cardArt/portrait.ts` und `cardRender.ts`. Vorschau: `npx vite-node tools/cardSheet.ts <Ordner>`.
+* Schlichte weiße Karten mit flachen Symbolen und Doppelfiguren. Maße und Schrift `cardGlyphs.ts`, Zeichnung `src/ui/cardArt/portrait.ts` und `cardRender.ts`. Vorschau: `npx vite-node tools/cardSheet.ts <Ordner>`.
 
 ## Version 0.14.1: Logikfehler behoben
 
 * Kopierer, Boss Vorschau, Vouchers, Pack Tags, Shop Preise und Texte korrigiert. Regelentscheidungen `AUDIT.md` O138 bis O144, Tests `src/core/logikfix.test.ts`. `SAVE_VERSION` ist jetzt 6 (`packQueue`), Migration in `src/save.ts`.
-* **Als Nächstes:** neues Design nach `docs/design-plan.md`, spielbarer Entwurf `docs/design-entwurf.html`. **Erst nach Freigabe durch den Eigentümer beginnen**, dann mit Stufe 1 (`Game.ts` aufteilen).
 
 ## Version 0.14.0: Tiefen Look im Comic Stil
 

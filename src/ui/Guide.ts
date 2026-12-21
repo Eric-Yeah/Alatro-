@@ -65,7 +65,7 @@ export class Guide {
       // weicher Schein außen, dunkle Kante, leuchtender goldener Rahmen
       this.ring
         .roundRect(r.x - p, r.y - p, r.w + p * 2, r.h + p * 2, 14).stroke({ width: GUIDE_LOOK.glowWidth, color: C.money, alpha: GUIDE_LOOK.glowAlpha * a })
-        .roundRect(r.x - p, r.y - p, r.w + p * 2, r.h + p * 2, 12).stroke({ width: GUIDE.ringWidth + 3, color: 0x070b11, alpha: 0.8 * a })
+        .roundRect(r.x - p, r.y - p, r.w + p * 2, r.h + p * 2, 12).stroke({ width: GUIDE.ringWidth + 3, color: 0x10171b, alpha: 0.8 * a })
         .roundRect(r.x - p, r.y - p, r.w + p * 2, r.h + p * 2, 12).stroke({ width: GUIDE.ringWidth, color: C.money, alpha: a });
     }
   }

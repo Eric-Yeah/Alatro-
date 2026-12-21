@@ -607,9 +607,9 @@ export function buildTrophyRoad(box: Container, close: () => void, opts: { tab?:
       put(dateText(h.at), Hh.colDate, C.textDim, 'r', 120, Hh.ruleSize);
     });
     if (pages > 1) {
-      const prev = new Button('‹', 70, 56, 0x3b5068, () => { histPage = (histPage + pages - 1) % pages; render(); }, 30);
+      const prev = new Button('‹', 70, 56, C.neutral, () => { histPage = (histPage + pages - 1) % pages; render(); }, 30);
       prev.position.set(W / 2 - 140, L.footerY);
-      const next = new Button('›', 70, 56, 0x3b5068, () => { histPage = (histPage + 1) % pages; render(); }, 30);
+      const next = new Button('›', 70, 56, C.neutral, () => { histPage = (histPage + 1) % pages; render(); }, 30);
       next.position.set(W / 2 + 140, L.footerY);
       const pl = label(t('Seite {a} von {b}', { a: histPage + 1, b: pages }), 16, C.textDim);
       pl.position.set(W / 2, L.footerY);
@@ -701,7 +701,7 @@ export function buildTrophyRoad(box: Container, close: () => void, opts: { tab?:
     const cat = cos?.category;
     const isEq = !!cat && equippedId(p, cat) === e.reward;
 
-    const dim = new Graphics().rect(0, 0, W, H).fill({ color: 0x070b11, alpha: 0.72 });
+    const dim = new Graphics().rect(0, 0, W, H).fill({ color: 0x10171b, alpha: 0.72 });
     dim.eventMode = 'static';
     dim.on('pointertap', closeDetail);
     detailLayer.addChild(dim);
@@ -773,11 +773,11 @@ export function buildTrophyRoad(box: Container, close: () => void, opts: { tab?:
       const id = e.reward;
       main = new Button(isEq ? t('Ablegen') : t('Ausrüsten'), D.btnW, D.btnH, isEq ? 0x4a5a70 : C.chips, () => doEquip(cat, isEq ? '' : id), D.btnSize);
     } else {
-      main = new Button(t('Gesperrt'), D.btnW, D.btnH, 0x3b5068, () => undefined, D.btnSize);
+      main = new Button(t('Gesperrt'), D.btnW, D.btnH, C.neutral, () => undefined, D.btnSize);
       main.enabled = false;
     }
     main.position.set(mainX, D.btnY);
-    const closeB = new Button(t('Schließen'), D.closeW, D.closeH, 0x3b5068, closeDetail, 22);
+    const closeB = new Button(t('Schließen'), D.closeW, D.closeH, C.neutral, closeDetail, 22);
     closeB.position.set(D.textX + D.btnW + 20 + D.closeW / 2, D.btnY);
     card.addChild(main, closeB);
     return { card, pv, cx, cy };
