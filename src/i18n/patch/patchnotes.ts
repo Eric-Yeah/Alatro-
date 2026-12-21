@@ -12,7 +12,7 @@ const EN: Record<string, { title: string; items: Item[] }> = {
     title: 'New Playing Cards',
     items: [
       'New: All 52 cards are redrawn. Plain white, flat clear symbols and a larger index.',
-      'New: J, Q and K are classic double figures with their own characters, from the night apprentice to the stag king.',
+      'New: J, Q and K are double figures like on real playing cards, with patterned robes and twelve objects of their own.',
       'Change: The name of an Enhancement sits on an easy to read plate at the bottom of the card.',
     ],
   },

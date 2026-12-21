@@ -1,6 +1,6 @@
 # Designplan: Neues Aussehen und Spielgefühl
 
-Stand: 21.12.2026. Status: **Vorschlag, noch nicht freigegeben.** Spielbarer Entwurf: `docs/design-entwurf.html` (eigene Karten, eigene Schrift, eigene Klänge, vereinfachte Regeln). Er zeigt Richtung und Tempo, nicht den fertigen Umfang.
+Stand: 21.12.2026. Status: **Vorschlag, noch nicht freigegeben.** Neu gezeichnet und eingebaut sind bereits die Spielkarten (0.14.2). Spielbarer Entwurf: `docs/design-entwurf.html` (eigene Karten, eigene Schrift, eigene Klänge, vereinfachte Regeln). Er zeigt Richtung und Tempo, nicht den fertigen Umfang.
 
 ## Warum es heute billig wirkt
 
@@ -36,6 +36,14 @@ Ein lebendiger, farbiger Tisch, wenige dicke Flächen, große Karten. Der ganze 
 9. **Selten und groß:** neue persönliche Bestzahl, erste Hand eines Typs und Boss besiegt bekommen je einen eigenen kurzen Moment.
 
 **Grenzen:** Kleine Hände bleiben klein, sonst stumpft es ab. Jede Feier lässt sich wegtippen. Tempo 1x bis 10x und reduzierte Bewegung bleiben. Kein künstliches "knapp daneben", die Anzeige sagt immer die Wahrheit.
+
+## Aus dem Video übernommen (Standbilder, als Entwurf gebaut)
+
+* Startbild mit kreisenden Karten, die beim Start in ein Licht stürzen. Danach öffnet sich der Tisch.
+* Fächer für Jokers, Consumables und Hand mit Zählern, sichtbarer Kartenstapel mit Restzahl.
+* Emblem neben dem Ziel. Eigene Idee: Mondphasen für die Blinds, ein Kolben für den Shop.
+* Chips als gedrehte blaue Raute über der Karte, Ziffern zappeln beim Zählen, Mult als rotes Schild.
+* Run Info und Optionen als große Farbtasten in der Punktesäule, malerischer Filz mit weichen Pinselflächen.
 
 ## Bildschirme
 

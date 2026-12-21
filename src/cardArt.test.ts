@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ACE, CARD_PX_H, CARD_PX_W, COURT_WINDOW, INDEX_FONT, PIP_COL, PIP_LAYOUT, PIP_SIZE, SUIT_PIP, SUIT_SMALL } from './data/cardArt/cardGlyphs';
 import { CARD_BASE, CARD_PALETTES, CARD_PALETTE_IDS } from './data/cardArt/cardPalettes';
-import { FIGURES, SKIN_TONES, type CourtId } from './data/cardArt/courtSprites';
+import { FIGURES, HEADS, MOTIFS, type CourtId } from './data/cardArt/courtSprites';
 import { RANKS, SUITS } from './data/cards';
 import { DEFAULT_SETTINGS } from './data/juice';
 import { parseSettings } from './settings';
@@ -98,11 +98,12 @@ describe('Pixel Art Karten', () => {
     for (let y = 4; y < 28; y++) for (let x = 3; x < 15; x++) expect(on(x, y)).toBe(on(CARD_PX_W - 1 - x, CARD_PX_H - 1 - y));
   });
 
-  it('Zwölf Bildkarten haben je eine eigene Figur mit eigenem Kopfschmuck', () => {
+  it('Zwölf Bildkarten haben je eine eigene Figur mit eigenem Gegenstand, alle Raster sind gültig', () => {
     expect(ids.length).toBe(12);
     expect(new Set(ids.map((id) => FIGURES[id].name)).size).toBe(12);
-    expect(new Set(ids.map((id) => FIGURES[id].hat)).size).toBe(12);
-    for (const id of ids) expect(SKIN_TONES[FIGURES[id].skin]).toBeDefined();
+    expect(new Set(ids.map((id) => FIGURES[id].item)).size).toBe(12);
+    for (const rows of Object.values(HEADS)) rows.forEach((r) => expect(r, r).toMatch(/^[.kwhgasm]{23}$/));
+    for (const rows of Object.values(MOTIFS)) { expect(rows.length).toBe(7); rows.forEach((r) => expect(r.length).toBe(7)); }
   });
 
   it('Scale2x verdoppelt Raster und glättet Schrägen', () => {
@@ -128,8 +129,8 @@ describe('Pixel Art Karten', () => {
         if (c === CARD_BASE.face) empty++;
       }
       for (let y = 4; y < 28; y++) for (let x = 3; x < 13; x++) expect([CARD_BASE.face, s.main], `${suit}${rank} ${id} Ecke ${x},${y}`).toContain(b.get(x, y));
-      expect(colors.size, `${suit}${rank} ${id}`).toBeGreaterThanOrEqual(12);
-      expect((colors.get(s.main) ?? 0) + (colors.get(s.dark) ?? 0), `${suit}${rank} ${id} Kartenfarbe`).toBeGreaterThan(400);
+      expect(colors.size, `${suit}${rank} ${id}`).toBeGreaterThanOrEqual(5); // Tinte, Weiß, Kartenfarbe, Gold, Mund
+      expect(colors.get(s.main) ?? 0, `${suit}${rank} ${id} Kartenfarbe`).toBeGreaterThan(300);
       expect(empty / (W.w * W.h), `${suit}${rank} Füllung`).toBeLessThan(0.55);
     }
   });

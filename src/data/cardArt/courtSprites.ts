@@ -1,43 +1,124 @@
 import type { Suit } from '../../core/types';
 
-// Zwölf eigene Figuren der Bildkarten im Thema Sternwarte der Alchemisten.
-// Jede Farbe steht für ein Element: Spades Nacht, Hearts Feuer, Clubs Wald, Diamonds Gold.
-// Gezeichnet werden sie als Doppelfiguren aus Formen in ui/cardArt/portrait.ts, hier stehen nur die Merkmale.
+// Zwölf eigene Figuren der Bildkarten im Stil klassischer Spielkarten (französisches Bild): weiße Gesichter mit
+// feinen Linien, gelocktes Haar, gemusterte Gewänder, flache Farben. Jede Farbe steht für ein Element:
+// Spades Nacht, Hearts Feuer, Clubs Wald, Diamonds Gold. Die Köpfe sind Raster, Gewand und Gegenstand zeichnet
+// ui/cardArt/portrait.ts. Zeichen: k Tinte, w Weiß, h Haar, g Gold, a Kartenfarbe, s Graublau, m Mund.
 
 export type Court = 'J' | 'Q' | 'K';
 export type CourtId = `${Suit}${Court}`;
 
-/** Hauttöne der Figuren: Haut und Schatten */
-export const SKIN_TONES = {
-  pale: { skin: 0xffdcc0, shade: 0xe59c80 },
-  tan: { skin: 0xeeb27c, shade: 0xbf774c },
-  brown: { skin: 0xa9683f, shade: 0x74402a },
-} as const;
-
-export type HatKind = 'spitzhut' | 'mondkrone' | 'sternkrone' | 'flammenhaar' | 'flammenkrone' | 'glutkrone' | 'kapuze' | 'bluetenkranz' | 'geweih' | 'stirnlampe' | 'sonnenkranz' | 'zinnenkrone';
+export type ItemKind = 'schwert' | 'flammenstab' | 'hirschstab' | 'axt' | 'nachtlilie' | 'rose' | 'farn' | 'sonnenblume' | 'hellebarde' | 'fackel' | 'blattstab' | 'schluessel';
 
 export interface Figure {
   name: string;
-  skin: keyof typeof SKIN_TONES;
-  hat: HatKind;
-  /** Haarfarbe, dunkle Haarfarbe */
-  hair: readonly [number, number];
-  /** langes Haar (Queens), Bart (Kings) */
-  long?: boolean;
-  beard?: boolean;
+  hair: 'gold' | 'steel' | 'white' | 'wood';
+  item: ItemKind;
+  /** Kopf gespiegelt (Blick zur anderen Seite) */
+  flip?: boolean;
 }
 
 export const FIGURES: Record<CourtId, Figure> = {
-  SJ: { name: 'Nachtlehrling', skin: 'pale', hat: 'spitzhut', hair: [0x6f7fb8, 0x46548a] },
-  SQ: { name: 'Mondpriesterin', skin: 'tan', hat: 'mondkrone', hair: [0x8a90c0, 0x565c90], long: true },
-  SK: { name: 'Sternwächter', skin: 'pale', hat: 'sternkrone', hair: [0xf0f2fa, 0xaab4d0], beard: true },
-  HJ: { name: 'Glasbläser', skin: 'tan', hat: 'flammenhaar', hair: [0xf6a03a, 0xc86a1c] },
-  HQ: { name: 'Feuermeisterin', skin: 'pale', hat: 'flammenkrone', hair: [0xf6a03a, 0xc86a1c], long: true },
-  HK: { name: 'Hüter der Glut', skin: 'brown', hat: 'glutkrone', hair: [0x8fa4b8, 0x5c7088], beard: true },
-  CJ: { name: 'Kräutersammler', skin: 'brown', hat: 'kapuze', hair: [0xb87a3a, 0x7a4a1c] },
-  CQ: { name: 'Blütenkundige', skin: 'brown', hat: 'bluetenkranz', hair: [0xe0a040, 0xa86a1c], long: true },
-  CK: { name: 'Hirschkönig', skin: 'tan', hat: 'geweih', hair: [0xb87a3a, 0x7a4a1c], beard: true },
-  DJ: { name: 'Goldsucher', skin: 'tan', hat: 'stirnlampe', hair: [0x8fa4b8, 0x5c7088] },
-  DQ: { name: 'Sonnenbotin', skin: 'pale', hat: 'sonnenkranz', hair: [0xffd45a, 0xd8922a], long: true },
-  DK: { name: 'Münzherr', skin: 'pale', hat: 'zinnenkrone', hair: [0x8fa4b8, 0x5c7088], beard: true },
+  SJ: { name: 'Nachtlehrling', hair: 'gold', item: 'hellebarde' },
+  SQ: { name: 'Mondpriesterin', hair: 'steel', item: 'nachtlilie' },
+  SK: { name: 'Sternwächter', hair: 'white', item: 'schwert' },
+  HJ: { name: 'Glasbläser', hair: 'wood', item: 'fackel', flip: true },
+  HQ: { name: 'Feuermeisterin', hair: 'gold', item: 'rose', flip: true },
+  HK: { name: 'Hüter der Glut', hair: 'gold', item: 'flammenstab', flip: true },
+  CJ: { name: 'Kräutersammler', hair: 'gold', item: 'blattstab' },
+  CQ: { name: 'Blütenkundige', hair: 'wood', item: 'farn' },
+  CK: { name: 'Hirschkönig', hair: 'wood', item: 'hirschstab' },
+  DJ: { name: 'Goldsucher', hair: 'steel', item: 'schluessel', flip: true },
+  DQ: { name: 'Sonnenbotin', hair: 'gold', item: 'sonnenblume', flip: true },
+  DK: { name: 'Münzherr', hair: 'steel', item: 'axt', flip: true },
+};
+
+/** Köpfe mit Krone oder Kappe, 23 Pixel breit */
+export const HEADS: Record<Court, readonly string[]> = {
+  K: [
+    '...........k...........',
+    '..k.......kgk.......k..',
+    '.kgk..k..kgggk..k..kgk.',
+    '.kggk.kk.kgagk.kk.kggk.',
+    '..kggkkgkkgggkkgkkggk..',
+    '..kgggggggggggggggggk..',
+    '..kgagggaggagggaggagk..',
+    '..kgggggggggggggggggk..',
+    '...kkkkkkkkkkkkkkkkk...',
+    '...kakakakakakakakak...',
+    '...kkkkkkkkkkkkkkkkk...',
+    '..khhkwwwwwwwwwwwkhhk..',
+    '.khkhkwkkkwwwkkkwkhkhk.',
+    '.khhkkwwwwwkwwwwwkkhhk.',
+    '.kkhhkwkkwwkwkkwwkhhkk.',
+    '.khkhkwwwwwkwwwwwkhkhk.',
+    '.khhkkwwwwkkwwwwwkkhhk.',
+    '.kkhhkwwwwwwwwwwwkhhkk.',
+    '.khkhkhhhkkkkkhhhkhkhk.',
+    '.khhkhhkhhmmmhhkhhkhhk.',
+    '..kkhhkhhkhhhkhhkhhkk..',
+    '...khkhhkhhkhhkhhkhk...',
+    '....khhkhhkhkhhkhhk....',
+    '....kkhhkhhkhhkhhkk....',
+    '......kkhkhkhkhkk......',
+    '........kkkkkkk........',
+  ],
+  Q: [
+    '...........k...........',
+    '......k...kgk...k......',
+    '.....kgk.kgagk.kgk.....',
+    '.....kggkgggggkggk.....',
+    '.....kgggggggggggk.....',
+    '.....kagagagagagak.....',
+    '....kkkkkkkkkkkkkkk....',
+    '...khhhhhhkhkhhhhhhk...',
+    '..khhkhhhkwwwkhhhkhhk..',
+    '.khhkhhkkwwwwwkkhhkhhk.',
+    '.khkhhkwwwwwwwwwkhhkhk.',
+    '.khkhkwwkkwwwkkwwkhkhk.',
+    '.khkhkwwwwwkwwwwwkhkhk.',
+    '.khkhkwkkkwkwkkkwkhkhk.',
+    '.khhkkwwwwwkwwwwwkkhhk.',
+    '.khkhkwwwwkkwwwwwkhkhk.',
+    '.khkhhkwwwwwwwwwkhhkhk.',
+    '.khhkhkwwwwmmwwwkhkhhk.',
+    '.khkhhhkwwwwwwwkhhhkhk.',
+    '.khkhkhhkkwwwkkhhkhkhk.',
+    '.khhkhkhhkwwwkhhkhkhhk.',
+    '.khkhhkhkwwwwwkhkhhkhk.',
+    '.kkhkhkgagagagagkhkhkk.',
+    '..khhkkkkkkkkkkkkkhhk..',
+  ],
+  J: [
+    '..............kkkk.....',
+    '...........kkkssssk....',
+    '.....kkkkkkaakssksk....',
+    '...kkaaaaaaakssksk.....',
+    '..kaaakaaakaaksskaakk..',
+    '..kaaaaaaaaaaakkaaaak..',
+    '...kkkkkkkkkkkkkkkkk...',
+    '...kggkggkggkggkggkk...',
+    '...kkkkkkkkkkkkkkkkk...',
+    '..khhkwwwwwwwwwwwkhhk..',
+    '.khhhkwwkkwwwkkwwkhhhk.',
+    '.khkhkwwwwwkwwwwwkhkhk.',
+    '.khkhkwkkkwkwkkkwkhkhk.',
+    '.khkhkwwwwwkwwwwwkhkhk.',
+    '.khkhkwwwwkkwwwwwkhkhk.',
+    '.khhhkwwwwwwwwwwwkhhhk.',
+    '.khkhhkwwwwmmmwwkhhkhk.',
+    '.khkkhkwwwwwwwwwkhkkhk.',
+    '.khhhkhkwwwwwwwkhkhhhk.',
+    '..kkhhk.kkwwwkk.khhkk..',
+    '....kk...kwwwk...kk....',
+    '.........kwwwk.........',
+  ],
+};
+
+/** Zeichen der vier Elemente als Stickerei auf dem Gewand (7 mal 7): Mond, Flamme, Blatt, Sonne */
+export const MOTIFS: Record<Suit, readonly string[]> = {
+  S: ['..##...', '.##....', '##.....', '##.....', '##...#.', '.#####.', '..###..'],
+  H: ['...#...', '...##..', '.#.##..', '.#####.', '##.#.##', '##...##', '.#####.'],
+  C: ['.....##', '...####', '..##.#.', '.##.##.', '.#.##..', '.###...', '#......'],
+  D: ['...#...', '.#.#.#.', '..###..', '###.###', '..###..', '.#.#.#.', '...#...'],
 };

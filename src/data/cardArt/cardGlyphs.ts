@@ -89,8 +89,8 @@ export const ACE = { w: 34, h: 36 };
 
 /** Bildkarten: dünner Rahmen, über den die Figuren hinausragen dürfen */
 export const COURT_WINDOW = { x: 17, y: 8, w: 48, h: 98 };
-/** Figur: Mitte und obere Kante des Hutes, Verkleinerung der Hüte, Augenhöhe, Schulterhöhe, Neigung der Teilung, letzte gezeichnete Zeile */
-export const COURT_FIGURE = { x: 41, y: 5, scale: 0.6, eye: 32, shoulder: 42, slope: 0.3, bottom: 76 };
+/** Figur: Mitte und obere Kante des Kopfes, Schulterhöhe, halbe Breite, Abstand des Gegenstands, Neigung der Teilung, letzte gezeichnete Zeile */
+export const COURT_FIGURE = { x: 41, y: 9, shoulder: 31, half: 24, itemX: 18, slope: 0.36, bottom: 76 };
 
 /** Kartenrücken: Rand um das Muster, Abstand der Rauten des Gitters, Größe des Medaillons */
 export const BACK = { inset: 7, lattice: 8, medallion: 20 };

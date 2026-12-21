@@ -61,6 +61,12 @@ export const CARD_BASE = {
   glass: 0xbfeaf2,
   leaf: 0x58b85c,
   leafDark: 0x2c7a44,
+  /** Bildkarten: Gold, Graublau, Holzbraun und Mund, in allen Paletten gleich */
+  courtGold: 0xf2a93b,
+  courtGoldLight: 0xffe08a,
+  courtSteel: 0x86a3b8,
+  courtWood: 0xa85f2e,
+  courtMouth: 0xd8344a,
   /** Pip Farbe für Karten ohne Rang (Enhancement) */
   rankless: 0x6a5a9a,
 };

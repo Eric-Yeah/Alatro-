@@ -13,7 +13,7 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     title: 'Neue Spielkarten',
     items: [
       'Neu: Alle 52 Karten sind neu gezeichnet. Schlichtes Weiß, flache klare Symbole und ein größerer Index.',
-      'Neu: J, Q und K sind klassische Doppelfiguren mit eigenen Charakteren, vom Nachtlehrling bis zum Hirschkönig.',
+      'Neu: J, Q und K sind Doppelfiguren wie auf echten Spielkarten, mit gemusterten Gewändern und zwölf eigenen Gegenständen.',
       'Änderung: Der Name eines Enhancements steht auf einem gut lesbaren Schild unten auf der Karte.',
     ],
   },
