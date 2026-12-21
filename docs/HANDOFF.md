@@ -1,6 +1,11 @@
-# Übergabe: Stand nach dem Tiefen Look und dem Pokalsystem (Version 0.14.0)
+# Übergabe: Stand nach den Logikfehlern (Version 0.14.1)
 
-Stand: 25.11.2026. Arbeitsbranch `claude/affectionate-brown-zwzu9c` (Pokalsystem von `claude/cool-babbage-xjdpyw` eingemergt), live über den Deploy Branch `claude/funny-brahmagupta-ic0bpe`.
+Stand: 21.12.2026. Arbeitsbranch `claude/pensive-gates-z49czs`, noch nicht auf dem Deploy Branch.
+
+## Version 0.14.1: Logikfehler behoben
+
+* Kopierer, Boss Vorschau, Vouchers, Pack Tags, Shop Preise und Texte korrigiert. Regelentscheidungen `AUDIT.md` O138 bis O144, Tests `src/core/logikfix.test.ts`. `SAVE_VERSION` ist jetzt 6 (`packQueue`), Migration in `src/save.ts`.
+* **Als Nächstes:** neues Design nach `docs/design-plan.md`, spielbarer Entwurf `docs/design-entwurf.html`. **Erst nach Freigabe durch den Eigentümer beginnen**, dann mit Stufe 1 (`Game.ts` aufteilen).
 
 ## Version 0.14.0: Tiefen Look im Comic Stil
 
