@@ -58,7 +58,7 @@ function robe(buf: PixelBuffer, court: Court, suit: Suit, c: Inks) {
     if (b <= 4) {
       if (court === 'K') return b === 4 ? c.ink : (y + (u >> 1) * 3) % 5 === 0 && u % 2 === 0 ? c.ink : c.white; // Hermelin
       if (court === 'Q') return b === 4 || b === 0 ? c.ink : y % 4 < 2 ? c.gold : c.main;
-      return b === 4 || b === 1 ? c.ink : b < 1 ? c.gold : y % 6 < 3 ? c.white : c.steel;
+      return b === 4 || b === 1 ? c.ink : b < 1 ? ((x + y) % 5 === 0 ? c.gold : c.main) : y % 6 < 3 ? c.white : c.steel;
     }
     // Ärmelsaum außen: Streifen
     const e = FIG.half - 1 - u;
