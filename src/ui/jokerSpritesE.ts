@@ -29,78 +29,6 @@ function gear(p: Pix, cx: number, cy: number, r: number, teeth: number, rp: Ramp
 }
 
 export const SPRITES_E: Record<string, Sprite> = {
-  // Sternwart: Kuppel mit Fernrohr und Sternbild
-  sternwart(p) {
-    sky(p, [0x060a28, 0x14246a, 0x3a4a9a], 30, 211);
-    // Sternbild mit Linien
-    const c: [number, number][] = [[6, 10], [14, 6], [21, 12], [27, 6], [33, 14], [40, 9]];
-    for (let i = 0; i + 1 < c.length; i++) p.line(c[i][0], c[i][1], c[i + 1][0], c[i + 1][1], 0x4a6ac0);
-    for (const [x, y] of c) p.sparkle(x, y, 0xcfe0ff);
-    p.line(41, 2, 36, 6, 0xffffff); p.set(35, 7, 0xcfe0ff);
-    // Kuppel
-    p.fig((q) => {
-      q.rect(2, 40, 42, 12, P.stone[2]);
-      q.ell(23, 42, 19, 20, P.stone[2]);
-      q.rect(2, 42, 42, 10, P.stone[2]);
-    });
-    p.shadedEll(23, 42, 19, 20, P.stone, 0.08);
-    p.rect(2, 42, 42, 10, P.stone[2]);
-    p.rect(2, 42, 4, 10, P.stone[3]); p.rect(40, 42, 4, 10, P.stone[1]);
-    p.rect(2, 41, 42, 1, P.stone[4]);
-    // Spalt
-    p.poly([20, 22, 27, 22, 29, 42, 18, 42], 0x0a1240);
-    p.line(19, 22, 17, 42, P.stone[4]); p.line(28, 22, 30, 42, P.stone[0]);
-    p.stars(5, 19, 24, 28, 40, rng(3));
-    for (let y = 46; y < 52; y += 3) p.rect(2, y, 42, 1, P.stone[1]);
-    // Fernrohr
-    p.fig((q) => {
-      q.poly([16, 40, 20, 42, 38, 12, 33, 10], P.gold[2]);
-      q.poly([16, 40, 18, 38, 36, 9, 38, 12, 20, 42], P.gold[3]);
-      q.poly([33, 10, 38, 12, 41, 7, 36, 5], P.gold[1]);
-      q.rect(27, 24, 3, 3, P.iron[2]);
-    });
-    p.set(37, 6, 0xffffff);
-    p.sparkle(40, 24, 0xffe27a);
-  },
-
-  // Lehrling: junger Gehilfe mit viel zu großem Hut und brodelndem Kolben
-  lehrling(p) {
-    p.vgrad(0, 0, 46, 52, [0x1a2a48, 0x2a3a5a, 0x3a4a68]);
-    // Regal im Hintergrund
-    p.rect(0, 18, 46, 2, P.darkwood[2]);
-    for (const [x, c] of [[3, P.red], [10, P.green], [34, P.yellow], [40, P.purple]] as [number, Ramp][]) {
-      p.fig((q) => { q.rect(x, 10, 5, 8, c[2]); q.rect(x + 1, 8, 3, 2, P.cream[3]); }, null);
-      p.set(x + 1, 12, c[4]);
-    }
-    p.rect(0, 46, 46, 6, P.darkwood[1]); p.rect(0, 46, 46, 1, P.darkwood[3]);
-    // Gestalt
-    p.fig((q) => {
-      q.poly([8, 52, 10, 36, 16, 28, 30, 28, 36, 36, 38, 52], P.blue[1]);
-      q.poly([10, 52, 12, 38, 18, 30, 24, 30, 24, 52], P.blue[2]);
-      q.ell(21, 24, 7, 7, P.skin[3]);
-      // Hut
-      q.poly([10, 20, 12, 15, 18, 13, 20, 4, 22, 0, 26, 8, 30, 14, 33, 20], P.purple[1]);
-      q.poly([10, 20, 12, 15, 18, 13, 20, 4, 22, 0, 18, 14, 14, 18], P.purple[2]);
-      q.rect(12, 18, 21, 3, P.purple[0]);
-    });
-    p.rect(14, 17, 17, 1, P.gold[3]);
-    p.poly(starPts(22, 10, 2.4, 1, 5), 0xffe27a);
-    p.rect(18, 22, 2, 3, 0xffffff); p.rect(24, 22, 2, 3, 0xffffff); p.set(19, 24, INK); p.set(25, 24, INK);
-    p.rect(21, 28, 3, 1, 0x7a3a3a);
-    // Kolben
-    p.fig((q) => {
-      q.rect(33, 29, 3, 6, 0xd8eef4);
-      q.disc(34, 40, 6, 0xd8eef4);
-      q.line(30, 36, 27, 34, P.blue[2], 3);
-    });
-    p.disc(34, 41, 5, P.green[2]); p.ell(34, 37, 4, 1, P.lime[3]);
-    p.set(32, 40, 0xe8ffc0); p.ring(36, 43, 1, P.lime[4]);
-    // Qualm und Blasen
-    p.fig((q) => { q.disc(36, 22, 3, 0x9a8ac8); q.disc(40, 17, 3, 0xb8a8e0); q.disc(35, 14, 2, 0xcbbcf0); }, null);
-    p.set(38, 9, 0xd8c8ff); p.set(41, 12, 0xd8c8ff);
-    p.sparkle(5, 30, 0xc8ff90);
-  },
-
   // Schnellgriff: behandschuhte Hand mit vier gestreckten Fingern
   schnellgriff(p) {
     p.vgrad(0, 0, 46, 52, [0x1a1048, 0x3a2a88, 0x6a4ab8]);
@@ -124,76 +52,6 @@ export const SPRITES_E: Record<string, Sprite> = {
     p.rect(10, 46, 26, 1, P.gold[3]);
     p.textBig('4', 37, 22, 0xffe27a, 2);
     p.sparkle(6, 6, 0xcbbcff);
-  },
-
-  // Sprungbrett: ein Frosch springt über die Lücke zwischen zwei Seerosenblättern
-  sprungbrett(p) {
-    p.vgrad(0, 0, 46, 52, [0x1a6a8a, 0x2a9aa0, 0x68d0b0]);
-    p.rect(0, 40, 46, 12, 0x1a5a70);
-    for (let x = 0; x < 46; x += 5) p.rect(x, 43 + (x % 10 ? 2 : 0), 3, 1, 0x4a9ab0);
-    // Seerosenblätter
-    p.fig((q) => {
-      q.ell(8, 41, 9, 3, P.green[2]); q.ell(37, 40, 9, 3, P.green[2]);
-    });
-    p.poly([8, 41, 12, 40, 12, 42], 0x1a5a70); p.poly([37, 40, 41, 39, 41, 41], 0x1a5a70);
-    p.ell(8, 40, 7, 2, P.lime[3]); p.ell(37, 39, 7, 2, P.lime[3]);
-    p.fig((q) => { q.disc(36, 36, 2, P.pink[3]); q.rect(36, 37, 1, 2, P.green[0]); }, null);
-    p.set(36, 35, 0xffffff);
-    // Sprungbahn
-    for (let i = 0; i < 10; i++) {
-      const t = i / 9;
-      p.set(8 + t * 29, 36 - Math.sin(t * Math.PI) * 20, 0xc8f8ff);
-    }
-    // Frosch im Sprung
-    p.fig((q) => {
-      q.ell(23, 17, 6, 4, P.green[2]);
-      q.disc(28, 14, 3, P.green[3]);
-      q.disc(26, 11, 2, P.green[3]); q.disc(30, 11, 2, P.green[3]);
-      q.poly([19, 18, 11, 22, 6, 24, 8, 26, 14, 24, 21, 22], P.green[2]);
-      q.poly([27, 20, 34, 24, 40, 26, 40, 28, 33, 27, 25, 22], P.green[2]);
-      q.poly([29, 17, 34, 20, 33, 22, 27, 19], P.green[2]);
-    });
-    p.ell(23, 18, 4, 2, P.lime[3]);
-    p.set(26, 11, INK); p.set(30, 11, INK); p.set(26, 10, 0xffffff); p.set(30, 10, 0xffffff);
-    p.rect(28, 16, 3, 1, P.red[2]);
-    p.sparkle(8, 10, 0xffffff); p.sparkle(40, 6, 0xffffff);
-  },
-
-  // Farbwechsel: Chamäleon, dessen Haut über den ganzen Körper die Farbe wechselt
-  farbwechsel(p) {
-    p.vgrad(0, 0, 46, 52, [0x1a5a38, 0x2a8a48, 0x68b858]);
-    for (const [x, y, s] of [[6, 10, 6], [38, 8, 5], [40, 26, 6], [5, 30, 5]] as [number, number, number][]) {
-      p.fig((q) => { q.ell(x, y, s, s / 2, P.forest[2]); }, null);
-      p.line(x - s + 1, y, x + s - 1, y, P.forest[1]);
-    }
-    // Ast
-    p.fig((q) => { q.rect(0, 38, 46, 3, P.darkwood[2]); q.rect(0, 38, 46, 1, P.darkwood[4]); }, null);
-    p.rect(0, 41, 46, 11, 0x1a4a30);
-    const bandColors = [0x40c070, 0x30c0a8, 0x3a8ae0, 0x7a5ae0, 0xd04ab8, 0xf07a50];
-    const body = new Pix(46, 52);
-    body.ell(21, 28, 14, 8, 1);
-    body.poly([6, 28, 2, 24, 3, 20, 8, 24], 1);
-    body.poly([32, 24, 40, 20, 42, 24, 36, 30], 1);
-    for (let y = 0; y < 52; y++) for (let x = 0; x < 46; x++) {
-      if (body.get(x, y) !== 1) continue;
-      const k = Math.min(5, Math.max(0, Math.floor(((x - 2) / 40) * 6 + (bayer4(x, y) - 0.5) * 0.9)));
-      p.set(x, y, bandColors[k]);
-    }
-    p.fig((q) => {
-      // Kopf mit Kamm
-      q.poly([2, 22, 6, 14, 14, 14, 16, 22, 8, 26], 0x40c070);
-      q.poly([6, 14, 10, 8, 14, 14], 0x40c070);
-      // Beine
-      q.rect(14, 34, 3, 5, 0x30c0a8); q.rect(28, 34, 3, 5, 0x3a8ae0);
-      // Schwanzspirale
-      q.ring(40, 35, 6, 0xd04ab8, 2);
-    }, INK);
-    p.ring(40, 35, 4, 0xf07a50, 1);
-    // Rumpf wieder darüber schattieren
-    for (let x = 8; x < 36; x += 4) { p.set(x, 24, 0xffffff); p.set(x + 1, 25, 0xf0f8ff); }
-    p.ring(8, 19, 3, P.yellow[3], 1); p.disc(8, 19, 1, INK); p.set(7, 18, 0xffffff);
-    p.rect(2, 24, 6, 1, INK);
-    p.sparkle(24, 10, 0xffffff); p.sparkle(14, 46, 0xd04ab8); p.sparkle(34, 46, 0x3a8ae0); p.sparkle(4, 44, 0x40c070);
   },
 
   // Streuguss: bunte Flüssigkeit spritzt aus einem gekippten Kolben
@@ -437,8 +295,6 @@ export const SPRITES_E: Record<string, Sprite> = {
     p.ellRing(23, 26, 18, 24, P.gold[3], 3);
     p.ellRing(23, 26, 15, 21, P.gold[1], 1);
     p.ell(23, 26, 14, 20, 0xbfe8f4);
-    p.vgrad(10, 8, 26, 36, [0xd8f4fa, 0xa0d4e8, 0x78b0d0]);
-    p.ell(23, 26, 14, 20, 0xbfe8f4);
     // Spiegelung: Stern oben, Abbild unten
     p.poly(starPts(17, 17, 5, 2, 5), 0xfff0b0);
     p.ball(28, 20, 4, ramp(0xe8e4c8), 0.1);
@@ -486,46 +342,4 @@ export const SPRITES_E: Record<string, Sprite> = {
     p.sparkle(6, 20, 0xffc060); p.sparkle(40, 16, 0xffc060);
   },
 
-  // Schutzengel: kleiner Engel mit Heiligenschein vor dem Himmel
-  schutzengel(p) {
-    p.vgrad(0, 0, 46, 52, [0x6ab0f0, 0xa8d8f8, 0xf0f4e8]);
-    p.rays(23, 22, 8, 0xb8e0fa, 0xa8d8f8, 0.4);
-    p.vgrad(0, 0, 46, 52, [0x6ab0f0, 0xa8d8f8, 0xf0f4e8]);
-    glow(p, 23, 22, 18, 0xffffff, 0.9);
-    // Wolken
-    for (const [x, y, r] of [[5, 46, 7], [14, 48, 8], [32, 47, 8], [41, 46, 7], [23, 50, 8]] as [number, number, number][]) p.ball(x, y, r, P.snow, 0.05);
-    // Flügel
-    const wing = (s: number) => {
-      const X = (v: number) => 23 + s * v;
-      p.fig((q) => {
-        q.poly([X(4), 24, X(10), 12, X(17), 7, X(22), 9, X(21), 17, X(19), 25, X(14), 34, X(6), 36], P.white[4]);
-      }, 0x6a8ab8);
-      for (let i = 0; i < 4; i++) p.line(X(8 + i * 3), 16 + i * 4, X(18), 12 + i * 5, P.white[2]);
-      p.line(X(6), 28, X(14), 30, P.white[2]);
-    };
-    wing(-1); wing(1);
-    // Gewand
-    p.fig((q) => {
-      q.poly([17, 24, 29, 24, 33, 46, 13, 46], P.white[4]);
-      q.rect(17, 24, 3, 22, P.white[3]);
-      q.ell(23, 17, 5, 5, P.skin[3]);
-    }, 0x6a8ab8);
-    p.rect(29, 28, 2, 18, P.white[2]); p.rect(26, 34, 1, 12, P.white[2]);
-    p.rect(17, 31, 13, 2, P.gold[3]);
-    // Haar und Gesicht
-    p.poly([18, 17, 19, 11, 27, 11, 28, 17, 26, 14, 20, 14], P.gold[3]);
-    p.set(21, 18, INK); p.set(25, 18, INK); p.set(23, 20, P.pink[2]);
-    p.rect(20, 19, 1, 1, P.pink[3]); p.rect(26, 19, 1, 1, P.pink[3]);
-    // Hände gefaltet
-    p.ell(23, 28, 2, 2, P.skin[3]);
-    // Heiligenschein
-    p.ellRing(23, 8, 7, 2, P.gold[4], 1);
-    p.ellRing(23, 8, 7, 2, P.gold[3], 1);
-    p.sparkle(7, 14, 0xffffff, true); p.sparkle(40, 20, 0xffffff);
-  },
 };
-
-function bayer4(x: number, y: number): number {
-  return [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5][(y & 3) * 4 + (x & 3)] / 16;
-}
-

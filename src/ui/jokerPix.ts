@@ -117,6 +117,8 @@ const GLYPHS: Record<string, string[]> = {
 
 export class Pix {
   readonly data: Int32Array;
+  /** Bildpunkte je Einheit (1, feine Flächen mehr, siehe finePix.ts) */
+  k = 1;
 
   constructor(public readonly w: number, public readonly h: number) {
     this.data = new Int32Array(w * h).fill(NONE);
@@ -128,6 +130,11 @@ export class Pix {
     x = Math.round(x); y = Math.round(y);
     if (c !== NONE && this.inb(x, y)) this.data[y * this.w + x] = c;
   }
+  /** kleinster Bildpunkt der Fläche an dieser Stelle (bei k = 1 dasselbe wie set und get) */
+  dot(x: number, y: number, c: Color) { this.set(x, y, c); }
+  dotAt(x: number, y: number): Color { return this.get(Math.round(x), Math.round(y)); }
+  /** leere Fläche gleicher Art und Größe */
+  layer(): Pix { return new Pix(this.w, this.h); }
   /** nur auf leere Pixel setzen */
   under(x: number, y: number, c: Color) {
     if (this.inb(x, y) && this.data[y * this.w + x] === NONE) this.data[y * this.w + x] = c;
@@ -364,7 +371,7 @@ export class Pix {
 
   /** Zeichnet fn auf eine eigene Ebene, setzt eine Kontur darum und legt sie auf diese Fläche. */
   fig(fn: (p: Pix) => void, outline: Color | null = INK, diag = false) {
-    const layer = new Pix(this.w, this.h);
+    const layer = this.layer();
     fn(layer);
     if (outline !== null) layer.outline(outline, diag);
     this.blit(layer);

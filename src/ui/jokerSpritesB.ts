@@ -160,31 +160,6 @@ export const SPRITES_B: Record<string, Sprite> = {
     p.sparkle(34, 9, 0xffffff, true); p.sparkle(8, 30, 0xaaf0ff); p.sparkle(40, 32, 0xd0c0ff, true); p.sparkle(14, 40, 0xffffff);
   },
 
-  // Nachtschatten: Zweig mit schwarzen Beeren und violetten Blüten
-  nachtschatten(p) {
-    p.vgrad(0, 0, 46, 52, [0x0a0a24, 0x241a50, 0x4a2a78]);
-    p.stars(12, 0, 0, 46, 24, rng(23));
-    moon(p, 37, 9, 4);
-    p.path([22, 52, 22, 44, 20, 36, 22, 26, 24, 18], 0x2a5a3a, 2);
-    p.path([21, 38, 12, 32], 0x2a5a3a, 1);
-    p.path([23, 28, 33, 22], 0x2a5a3a, 1);
-    // Blätter
-    for (const [x, y, s] of [[10, 29, 5], [34, 20, 5], [12, 42, 5], [32, 40, 5], [15, 20, 4]] as [number, number, number][]) leaf(p, x, y, s, P.forest);
-    leaf(p, 23, 47, 4, P.green);
-    // Blüten
-    p.fig((q) => {
-      q.poly(starPts(26, 12, 5, 2.4, 5), P.purple[3]);
-      q.disc(26, 12, 1, P.yellow[3]);
-    });
-    p.fig((q) => { q.poly(starPts(14, 11, 4, 2, 5), P.purple[2]); q.set(14, 11, 0xf7dc4a); });
-    // Beeren
-    for (const [x, y] of [[18, 33], [26, 33], [22, 38], [30, 29]] as [number, number][]) {
-      p.fig((q) => { q.ball(x, y, 3, ramp(0x3a2a68), 0.05); });
-      p.set(x - 1, y - 1, 0xd8c8ff);
-    }
-    p.rect(0, 50, 46, 2, 0x1a1a3a);
-  },
-
   // Efeu: Ranke klettert über eine alte Steinmauer
   efeu(p) {
     wall(p, 0, 52, ramp(0x5a6a7a), 12, 6);
@@ -302,41 +277,6 @@ export const SPRITES_B: Record<string, Sprite> = {
     p.rect(0, 49, 46, 3, 0x0e1230);
   },
 
-  // Adlerauge: das scharfe Auge eines Adlers
-  adlerauge(p) {
-    p.vgrad(0, 0, 46, 52, [0xf8c860, 0xf8e8a0, 0xa8d8f0]);
-    p.fig((q) => {
-      q.ell(22, 26, 19, 19, P.cream[3]);
-    }, 0x5a3a1a);
-    // Federn Struktur
-    for (let j = 0; j < 8; j++) for (let i = 0; i < 6; i++) {
-      const x = 6 + i * 6 + (j % 2) * 3, y = 12 + j * 4;
-      if (p.get(x, y) !== P.cream[3]) continue;
-      p.set(x, y, P.cream[2]); p.set(x + 1, y + 1, P.cream[2]);
-    }
-    // braune Stirn und Augenstreif
-    p.poly([6, 18, 14, 10, 30, 10, 38, 18, 34, 22, 8, 24], P.tan[1]);
-    p.poly([6, 18, 14, 10, 30, 10, 38, 18, 34, 17, 10, 18], P.tan[2]);
-    p.poly([4, 26, 16, 25, 30, 26, 38, 28, 16, 30], 0x4a2a14);
-    // Auge
-    p.ell(18, 26, 7, 6, 0xf8e060);
-    p.ell(18, 26, 7, 6, 0xf8e060);
-    p.ellRing(18, 26, 7, 6, 0x4a2a14, 1);
-    p.disc(18, 26, 3, INK);
-    p.set(16, 24, 0xffffff); p.set(17, 24, 0xffffff);
-    p.set(21, 28, 0xf8e060);
-    p.rect(12, 22, 12, 1, 0x4a2a14);
-    // Schnabel
-    p.fig((q) => {
-      q.poly([30, 26, 41, 28, 43, 36, 40, 43, 36, 38, 34, 33], P.yellow[2]);
-      q.poly([30, 26, 41, 28, 40, 30, 32, 29], P.yellow[4]);
-      q.poly([36, 38, 40, 43, 43, 36, 41, 34], P.orange[1]);
-    }, 0x4a2a14);
-    p.rect(33, 31, 2, 1, 0x4a2a14);
-    // Fadenkreuz Andeutung
-    p.line(18, 2, 18, 8, 0xb88a2a); p.line(0, 26, 4, 26, 0xb88a2a);
-  },
-
   // Frühaufsteher: Hahn kräht in der Morgenröte
   fruehaufsteher(p) {
     p.vgrad(0, 0, 46, 38, [0x6a4aa8, 0xe0709c, 0xf8a050, 0xfcd870]);
@@ -399,73 +339,6 @@ export const SPRITES_B: Record<string, Sprite> = {
     }, 0x3a1a00);
     p.set(23, 19, 0xffffff);
     p.sparkle(14, 10, 0xffe27a); p.sparkle(37, 22, 0xffe27a); p.sparkle(8, 24, 0xf0b040);
-  },
-
-  // Wachposten: Wächter auf der Zinne bei Nacht
-  wachposten(p) {
-    sky(p, [0x0a1030, 0x1a3a6a, 0x4a6a98], 16, 61);
-    // Zinnen
-    p.fig((q) => {
-      q.rect(0, 42, 46, 10, P.stone[1]);
-      for (let x = 0; x < 46; x += 12) q.rect(x, 37, 7, 6, P.stone[1]);
-      for (let x = 0; x < 46; x += 12) { q.rect(x, 37, 7, 1, P.stone[3]); q.rect(x, 37, 1, 6, P.stone[2]); }
-      q.rect(0, 42, 46, 1, P.stone[3]);
-    });
-    for (let y = 46; y < 52; y += 4) p.rect(0, y, 46, 1, P.stone[0]);
-    for (let x = 4; x < 46; x += 9) p.rect(x, 47, 1, 3, P.stone[0]);
-    // Speer mit Wimpel
-    p.line(36, 4, 36, 42, P.darkwood[3]);
-    p.poly([35, 2, 38, 8, 34, 8], P.steel[4]);
-    p.poly([37, 9, 44, 11, 37, 14], P.red[2]);
-    // Wächter
-    p.fig((q) => {
-      q.poly([14, 42, 14, 30, 18, 25, 28, 25, 32, 30, 32, 42], P.red[2]);
-      q.poly([17, 42, 17, 33, 29, 33, 29, 42], P.red[1]);
-      q.disc(23, 19, 5, P.skin[2]);
-      q.poly([17, 20, 17, 12, 23, 8, 29, 12, 29, 20, 27, 18, 19, 18], P.steel[2]);
-      q.rect(22, 13, 2, 8, P.steel[3]);
-    });
-    p.rect(17, 12, 12, 1, P.steel[4]); p.rect(18, 11, 2, 1, P.steel[4]);
-    p.set(21, 21, INK); p.set(26, 21, INK);
-    p.rect(21, 24, 5, 1, P.skin[0]);
-    // Schild
-    p.fig((q) => {
-      q.poly([3, 26, 14, 26, 14, 34, 8, 41, 3, 34], P.blue[2]);
-      q.poly([3, 26, 8, 26, 8, 41, 3, 34], P.blue[3]);
-    });
-    p.poly(starPts(8, 32, 3, 1.2, 5), 0xffe27a);
-    p.rect(14, 33, 18, 2, P.steel[1]);
-  },
-
-  // Ruhekissen: ein Kissen mit Schlafmütze und träumenden z
-  ruhekissen(p) {
-    p.vgrad(0, 0, 46, 52, [0x241a58, 0x3a2a78, 0x5a3a88]);
-    p.stars(10, 0, 0, 46, 22, rng(62));
-    // Fenster mit Mond
-    p.fig((q) => { q.rect(30, 4, 12, 16, 0x0e1438); }, 0x6a4a28);
-    p.rect(31, 5, 10, 14, 0x1a2a68); p.rect(36, 5, 1, 14, 0x6a4a28); p.rect(31, 11, 10, 1, 0x6a4a28);
-    p.disc(34, 8, 2, 0xfff0b0); p.disc(35, 7, 2, 0x1a2a68);
-    // Kissen
-    p.fig((q) => {
-      q.ell(23, 38, 20, 11, P.cream[3]);
-      q.ell(23, 36, 18, 8, P.cream[4]);
-    }, 0x3a2a58);
-    p.ell(23, 40, 13, 3, P.cream[2]);
-    for (let i = 0; i < 16; i++) p.set(5 + i * 2, 46 - Math.round(Math.sin(i / 2.2) * 0.5), P.blue[2]);
-    p.ellRing(23, 38, 20, 11, P.blue[2], 1);
-    p.poly(starPts(23, 36, 5, 2, 5), P.blue[2]);
-    p.disc(23, 36, 1, P.blue[4]);
-    // Schlafmütze
-    p.fig((q) => {
-      q.poly([30, 33, 40, 30, 43, 20, 38, 12, 33, 22], P.red[2]);
-      q.rect(29, 31, 14, 3, P.white[3]);
-      q.disc(39, 11, 3, P.white[4]);
-    });
-    // z z z
-    p.text('z', 8, 22, 0xffffff);
-    p.text('z', 13, 15, 0xcfe0ff);
-    p.text('z', 19, 10, 0x9fb4ff);
-    p.sparkle(24, 24, 0x9fb4ff);
   },
 
   // Vorrat: Vorratsregal mit Gläsern, Fass und Sack

@@ -1,6 +1,6 @@
 import { INK, Pix, rng, ramp, type Color, type Ramp } from './jokerPix';
 import { PAL as P, flame, glow, hills, moon, starPts, wall, type Sprite } from './jokerKit';
-import { coinG, suit, type SuitKind } from './jokerSpritesG';
+import { suit, type SuitKind } from './jokerSpritesG';
 
 // Motive Gruppe I: Uncommon Jokers der zweiten Welle (Echo, Passive, Sammler, Magie). Zeichenfläche 46 mal 52.
 
@@ -126,81 +126,6 @@ export const SPRITES_I: Record<string, Sprite> = {
     p.sparkle(23, 24, 0xffffff, true);
   },
 
-  // Duo: zwei Gestalten mit Lauten, Rücken an Rücken
-  duo(p) {
-    p.vgrad(0, 0, 46, 52, [0x1a1a58, 0x4a2a78, 0x9a3a78, 0xe0705a]);
-    p.stars(12, 0, 0, 46, 14, rng(19));
-    hills(p, 42, 2, 20, 0.5, 0x2a1a48);
-    p.rect(0, 46, 46, 6, 0x1a1030);
-    const minstrel = (cx: number, dir: number, cloak: Ramp, hat: Ramp) => {
-      p.fig((q) => {
-        // Umhang
-        q.poly([cx - 7, 50, cx - 5, 28, cx, 24, cx + 5, 28, cx + 7, 50], cloak[2]);
-        q.poly([cx - 7, 50, cx - 5, 28, cx, 24, cx - 2, 50], cloak[3]);
-        q.disc(cx + dir * 1, 19, 4, P.skin[3]);
-        // Hut mit Feder
-        q.poly([cx - 5, 18, cx - 3, 12, cx + 4, 12, cx + 6, 18], hat[2]);
-        q.poly([cx - 7, 18, cx + 8, 18, cx + 6, 16, cx - 5, 16], hat[3]);
-        q.line(cx + 4, 12, cx + dir * 8 + 4, 6, P.yellow[3], 1);
-      });
-      p.rect(cx + dir * 3, 19, 1, 1, INK);
-      p.rect(cx + dir * 4, 21, 2, 1, P.skin[1]);
-    };
-    minstrel(17, -1, P.teal, P.red);
-    minstrel(29, 1, P.crimson, P.forest);
-    // Lauten
-    const lute = (x: number, y: number, dir: number, rp: Ramp) => {
-      p.fig((q) => {
-        q.shadedEll(x, y, 6, 8, rp, 0.1);
-        q.line(x + dir * 4, y - 5, x + dir * 15, y - 17, P.darkwood[3], 2);
-        q.rect(x + dir * 15 - 1, y - 20, 3, 4, P.darkwood[2]);
-      });
-      p.disc(x, y, 2, INK);
-      p.line(x, y + 3, x + dir * 12, y - 14, P.cream[3], 1);
-    };
-    lute(9, 38, -1, P.wood);
-    lute(37, 38, 1, ramp(0xc87a3a));
-    // Arme zur Laute
-    p.fig((q) => { q.line(14, 32, 11, 36, P.skin[2], 2); q.line(32, 32, 35, 36, P.skin[2], 2); });
-    // Noten
-    for (const [x, y] of [[4, 18], [41, 14], [10, 8], [36, 6]] as [number, number][]) {
-      p.fig((q) => { q.disc(x, y, 1.5, 0xfff0b0); q.rect(x + 1, y - 6, 1, 6, 0xfff0b0); q.rect(x + 2, y - 6, 2, 1, 0xfff0b0); }, 0x2a1a38);
-    }
-    p.rect(22, 30, 2, 20, P.iron[0]);
-  },
-
-  // Bettelmann: Bettler mit Schale unter dem Mond, eine einzelne Münze
-  bettelmann(p) {
-    p.vgrad(0, 0, 46, 52, [0x0a1038, 0x1a2a68, 0x3a4a88]);
-    p.stars(22, 0, 0, 46, 24, rng(44));
-    glow(p, 12, 12, 16, 0x8a9ae0, 0.6);
-    moon(p, 12, 12, 8);
-    // Mauer
-    p.rect(0, 28, 46, 24, 0x2a2a48);
-    for (let y = 28; y < 46; y += 6) { p.rect(0, y, 46, 1, 0x1a1a32); for (let x = (y / 6) % 2 ? 0 : 5; x < 46; x += 10) p.rect(x, y + 1, 1, 5, 0x1a1a32); }
-    p.rect(0, 28, 46, 1, 0x4a4a78);
-    p.rect(0, 46, 46, 6, 0x3a3a52); p.rect(0, 46, 46, 1, 0x6a6a8a);
-    // Bettler im Lumpenmantel, sitzend, nach links gewandt
-    p.fig((q) => {
-      q.poly([22, 50, 24, 38, 30, 31, 38, 31, 42, 40, 44, 50], P.tan[0]);
-      q.poly([22, 50, 24, 38, 30, 31, 34, 31, 30, 50], ramp(0x6a5a50)[2]);
-      q.disc(33, 27, 6, ramp(0x6a5a50)[2]);
-      q.disc(31, 28, 4, P.skin[2]);
-      q.poly([27, 25, 33, 18, 40, 25, 39, 30, 36, 24], ramp(0x6a5a50)[1]);
-      q.line(26, 40, 17, 43, P.skin[2], 3);
-    });
-    p.set(30, 27, INK); p.set(29, 31, P.white[3]); p.set(30, 32, P.white[3]);
-    // Flicken
-    p.rect(35, 40, 4, 3, P.red[1]); p.rect(28, 45, 4, 3, P.blue[1]); p.rect(37, 46, 3, 2, P.green[1]);
-    // Schale mit einer Münze
-    p.fig((q) => { q.poly([10, 40, 22, 40, 20, 46, 12, 46], P.copper[2]); q.ell(16, 40, 6, 2, P.copper[3]); });
-    p.ell(16, 40, 4, 1, 0x3a1a0a);
-    coinG(p, 16, 38, 2);
-    glow(p, 16, 38, 6, 0xffd060, 0.8);
-    p.sparkle(16, 33, 0xffe27a, true);
-    p.rect(11, 41, 1, 4, P.copper[4]);
-  },
-
   // Herzecho: Herz mit konzentrischen Echo Ringen
   herzecho(p) {
     p.vgrad(0, 0, 46, 52, [0x1a0820, 0x3a0e30, 0x5a1438, 0x6a1a38]);
@@ -293,42 +218,6 @@ export const SPRITES_I: Record<string, Sprite> = {
     p.sparkle(41, 12, 0xd8f8e8);
   },
 
-  // Verzauberer: Zauberer mit Stab, eine funkelnde Karte schwebt
-  verzauberer(p) {
-    p.vgrad(0, 0, 46, 52, [0x1a0e48, 0x3a2a88, 0x6a4aa8]);
-    p.stars(18, 0, 0, 46, 30, rng(66), [0xffffff, 0xe8d0ff, 0xfff2b0]);
-    p.rect(0, 46, 46, 6, 0x1a1040); p.rect(0, 46, 46, 1, 0x4a3a88);
-    // schwebende Karte
-    glow(p, 34, 15, 14, 0xc8a0ff, 0.8);
-    p.fig((q) => { q.rrect(27, 4, 14, 20, P.cream[4], 2); });
-    p.rect(28, 5, 12, 18, P.cream[3]);
-    p.frame(28, 5, 12, 18, P.purple[2]);
-    p.poly(starPts(34, 14, 5, 2, 5), P.gold[3]); p.disc(34, 14, 1, 0xffffff);
-    p.set(29, 6, P.magenta[3]); p.set(39, 22, P.magenta[3]);
-    // Zauberer
-    p.fig((q) => {
-      q.poly([6, 50, 9, 32, 14, 24, 22, 24, 27, 32, 30, 50], P.indigo[2]);
-      q.poly([6, 50, 9, 32, 14, 24, 17, 24, 14, 50], P.indigo[3]);
-      q.disc(18, 22, 4, P.skin[3]);
-      q.poly([14, 22, 18, 41, 23, 22, 20, 26, 16, 26], P.white[4]);
-      q.poly([11, 20, 17, 4, 26, 20], P.indigo[1]);
-      q.poly([11, 20, 17, 4, 17, 20], P.indigo[2]);
-      q.rect(9, 19, 18, 3, P.indigo[2]);
-      q.line(26, 31, 33, 25, P.indigo[3], 2);
-    });
-    p.rect(11, 19, 14, 1, P.indigo[4]);
-    p.set(16, 21, 0xffffff); p.set(20, 21, 0xffffff);
-    p.set(15, 12, 0xffe27a); p.set(19, 9, 0xffe27a); p.set(20, 15, 0xffe27a);
-    p.rect(16, 23, 4, 1, P.skin[1]);
-    // Stab mit leuchtendem Stein
-    p.fig((q) => { q.rect(36, 30, 2, 20, P.wood[3]); q.disc(37, 28, 3, P.cyan[3]); });
-    p.set(36, 27, 0xffffff);
-    glow(p, 37, 28, 7, 0x7ae0ff, 0.9);
-    // Funkenspur zur Karte
-    for (const [x, y] of [[31, 26], [32, 24], [30, 22], [33, 21], [29, 25]] as [number, number][]) p.set(x, y, 0xffe27a);
-    p.sparkle(44, 36, 0xe8d0ff); p.sparkle(5, 14, 0xe8d0ff);
-  },
-
   // Siegelwart: Siegelring und rotes Wachssiegel mit Stern
   siegelwart(p) {
     p.vgrad(0, 0, 46, 52, [0x2a1a14, 0x3a2418, 0x4a2c1c]);
@@ -358,36 +247,6 @@ export const SPRITES_I: Record<string, Sprite> = {
     p.rect(33, 7, 7, 2, P.gold[4]);
     p.poly(starPts(36.5, 7.5, 2, 0.8, 5), P.red[2]);
     p.sparkle(41, 24, 0xffe27a); p.sparkle(10, 24, 0xffd8b0);
-  },
-
-  // Zehntner: Steuereintreiber mit Schriftrolle und Waage
-  zehntner(p) {
-    p.vgrad(0, 0, 46, 52, [0x2a3a5a, 0x4a5a78, 0x8a8aa0]);
-    p.rect(0, 44, 46, 8, P.stone[0]); p.rect(0, 44, 46, 1, P.stone[2]);
-    // Waage rechts an einer Stange
-    p.fig((q) => { q.rect(33, 8, 2, 36, P.iron[2]); q.rect(22, 8, 22, 2, P.gold[2]); q.disc(34, 7, 2, P.gold[3]); });
-    for (const [x, y] of [[24, 22], [42, 18]] as [number, number][]) {
-      p.line(x, 10, x - 3, y, P.gold[1]); p.line(x, 10, x + 3, y, P.gold[1]);
-      p.fig((q) => { q.ell(x, y + 1, 5, 2, P.gold[3]); });
-    }
-    coinG(p, 23, 20, 2); coinG(p, 26, 21, 2);
-    // Steuereintreiber mit dickem Bauch
-    p.fig((q) => {
-      q.poly([4, 50, 6, 30, 11, 24, 20, 24, 25, 30, 27, 50], P.crimson[2]);
-      q.poly([4, 50, 6, 30, 11, 24, 14, 24, 11, 50], P.crimson[3]);
-      q.shadedEll(15, 38, 8, 9, P.crimson, 0.1);
-      q.disc(15, 19, 5, P.skin[3]);
-      q.rect(9, 12, 13, 3, P.darkwood[2]); q.rect(11, 6, 9, 7, P.darkwood[3]);
-    });
-    p.rect(11, 6, 9, 1, P.darkwood[4]); p.rect(9, 12, 13, 1, P.darkwood[4]);
-    p.set(13, 19, INK); p.set(17, 19, INK); p.rect(13, 22, 4, 1, P.skin[1]);
-    for (let y = 30; y < 44; y += 4) p.rect(14, y, 2, 2, P.gold[3]);
-    // Schriftrolle in der Hand
-    p.fig((q) => { q.rect(18, 29, 14, 5, P.cream[3]); q.rect(16, 28, 3, 7, P.cream[2]); q.rect(30, 28, 3, 7, P.cream[1]); });
-    p.rect(19, 30, 10, 1, 0x6a4a28); p.rect(19, 32, 8, 1, 0x6a4a28);
-    p.rect(18, 29, 14, 1, P.cream[4]);
-    p.line(20, 34, 24, 30, P.skin[2], 1);
-    p.sparkle(44, 34, 0xffe27a); p.sparkle(6, 6, 0xffffff);
   },
 
   // Glücksspieler: Würfelbecher mit fliegenden Würfeln und Karten
@@ -596,39 +455,6 @@ export const SPRITES_I: Record<string, Sprite> = {
     p.sparkle(5, 6, 0xffffff, true); p.sparkle(41, 46, 0xffffff); p.sparkle(42, 8, 0xcfe3ff); p.sparkle(6, 44, 0xcfe3ff);
     // Haken: Hand Handgriff Randzacken
     for (let a = 0; a < 16; a++) { const t = (a / 16) * 6.28; p.set(23 + Math.cos(t) * 20, 25 + Math.sin(t) * 20, ramp(0xb08040)[a % 2 ? 2 : 4]); }
-  },
-
-  // Weiter Mantel: Mantel mit Sternenmuster, weit ausgebreitet
-  weiter_mantel(p) {
-    p.vgrad(0, 0, 46, 52, [0x3a1a58, 0x6a2a78, 0xa04a78, 0xe08a60]);
-    p.stars(10, 0, 0, 46, 10, rng(25), [0xffffff, 0xffe27a]);
-    hills(p, 44, 2, 22, 0.6, 0x2a1448);
-    // Mantel
-    p.fig((q) => {
-      q.poly([23, 8, 31, 11, 42, 20, 46, 34, 45, 48, 38, 44, 31, 50, 23, 44, 15, 50, 8, 44, 1, 48, 0, 34, 4, 20, 15, 11], P.navy[2]);
-      q.poly([23, 8, 15, 11, 4, 20, 0, 34, 1, 48, 8, 44, 12, 28, 18, 14], P.navy[3]);
-      q.poly([23, 44, 31, 50, 38, 44, 45, 48, 46, 34, 40, 36, 34, 40, 28, 38], P.navy[1]);
-    });
-    // Falten
-    p.line(23, 14, 14, 40, P.navy[1]); p.line(23, 14, 32, 40, P.navy[0]); p.line(23, 14, 6, 30, P.navy[1]); p.line(23, 14, 40, 30, P.navy[0]);
-    p.line(23, 14, 23, 44, P.navy[0]);
-    // Innenfutter purpur am Saum
-    for (let x = 1; x < 45; x += 2) p.set(x, 45 + (x % 4 === 1 ? 1 : 0), P.magenta[2]);
-    // Sternenmuster
-    const stars: [number, number, number][] = [[10, 28, 2], [16, 38, 2.5], [8, 40, 1.5], [30, 30, 2], [37, 38, 2.5], [40, 26, 1.5], [24, 32, 2.5], [20, 22, 1.6], [28, 18, 1.5], [12, 20, 1.5], [34, 20, 1.5]];
-    for (const [x, y, r] of stars) p.poly(starPts(x, y, r + 0.7, (r + 0.7) * 0.4, 5), 0xffe27a);
-    p.sparkle(24, 40, 0xffe27a); p.sparkle(5, 34, 0xffffff);
-    // Kapuze, Gesicht und Schließe
-    p.fig((q) => { q.ell(23, 14, 10, 4, P.navy[3]); q.shadedEll(23, 9, 7, 8, P.navy, 0.08); });
-    p.fig((q) => { q.disc(23, 10, 4, P.skin[3]); }, null);
-    p.rect(21, 12, 5, 1, P.skin[1]);
-    p.set(21, 10, INK); p.set(25, 10, INK);
-    p.rect(21, 7, 5, 1, P.navy[1]);
-    p.fig((q) => { q.disc(23, 19, 2, P.gold[3]); });
-    p.set(22, 18, P.gold[4]);
-    p.rect(16, 15, 14, 1, P.navy[4]);
-    // Hände an den Mantelrändern
-    p.fig((q) => { q.disc(2, 33, 2, P.skin[3]); q.disc(44, 33, 2, P.skin[2]); });
   },
 
   // @@END

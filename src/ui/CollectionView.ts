@@ -7,7 +7,7 @@ import { Button, label, tabBar } from './widgets';
 import { drawInset, drawPlate } from './depth';
 import { tabTrough } from './tileDepth';
 import { ConsumableView } from './ConsumableView';
-import { JokerView } from './JokerView';
+import { JOKER_H, JOKER_W, JokerView } from './JokerView';
 import { VoucherView } from './VoucherView';
 import { CONSUMABLE_BY_ID } from '../data/consumables';
 import { COLLECTION_TILE } from '../data/consumableArt';
@@ -36,7 +36,7 @@ function tileFor(e: CollectionEntry): { view: Container; w: number; h: number } 
   const [kind, id] = e.key.split(':');
   let view: Container | null = null;
   let w = 104, h = 140;
-  if (kind === 'joker') view = new JokerView({ uid: -1, defId: id, vars: {} }, false);
+  if (kind === 'joker') { view = new JokerView({ uid: -1, defId: id, vars: {} }, false); w = JOKER_W; h = JOKER_H; }
   else if (kind === 'consumable' && CONSUMABLE_BY_ID[id]) view = new ConsumableView(id, false);
   else if (kind === 'voucher') { view = new VoucherView(e.name); w = 132; h = 180; }
   if (!view) return null;

@@ -8,6 +8,16 @@ export interface PatchNote {
 
 export const PATCH_NOTES: readonly PatchNote[] = [
   {
+    version: '0.16.0',
+    date: '22.12.2026',
+    title: 'Neue Jokers',
+    items: [
+      'Neu: Alle 150 Jokers sind jetzt weiße Karten wie die Spielkarten, mit doppelt so feinem Bild und einer Linie in der Farbe der Seltenheit.',
+      'Neu: 34 Motive sind ganz neu gezeichnet. Die Figuren haben ernste Gesichter, passend zu J, Q und K.',
+      'Änderung: Jokers sind größer, und ihr Name ist besser lesbar.',
+    ],
+  },
+  {
     version: '0.15.0',
     date: '21.12.2026',
     title: 'Neuer Tisch',

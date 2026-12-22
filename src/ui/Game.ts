@@ -97,12 +97,14 @@ const HAND_Y = 764;
 const PLAY_Y = 440;
 const DECK_X = 1363;
 const DECK_Y = 768;
-const JOKER_Y = 118;
+const JOKER_Y = 112;
 const JOKER_TRAY_X = 380;
 const JOKER_TRAY_W = 760;
-const JOKER_SPACING = 122;
+/** Maßstab der Jokers in der Pack Auswahl */
+const PACK_JOKER_SCALE = 0.95;
+const JOKER_SPACING = 138;
 /** Abstand der Jokers: bei mehr als 5 Jokers rücken sie zusammen, damit sie ins Fach passen */
-const jokerSpacing = (n: number) => (n <= 5 ? JOKER_SPACING : Math.min(JOKER_SPACING, (JOKER_TRAY_W - 130) / (n - 1)));
+const jokerSpacing = (n: number) => (n <= 5 ? JOKER_SPACING : Math.min(JOKER_SPACING, (JOKER_TRAY_W - JOKER_W - 10) / (n - 1)));
 const CONS_TRAY_X = 1160;
 const CONS_TRAY_W = 260;
 /** größte Breite des Round Score Werts im Seitenfeld (daneben steht die Beschriftung) */
@@ -962,7 +964,7 @@ export class Game {
     const sell = new Button(t('Verkaufen {price}', { price: '$' + jokerSellValue(v.joker) }), 220, 56, C.green, () => this.sellJoker(v.joker.uid), 20);
     sell.position.set(0, h - 42);
     tip.addChild(bg, headBand, name, rar, rarT, tagRow, trig, desc, sell);
-    tip.position.set(Math.max(JOKER_TRAY_X + w / 2, Math.min(VIEW_W - w / 2 - 10, v.x)), JOKER_Y + 82);
+    tip.position.set(Math.max(JOKER_TRAY_X + w / 2, Math.min(VIEW_W - w / 2 - 10, v.x)), JOKER_Y + JOKER_H / 2 + 14);
     tip.scale.set(0.8);
     tween(tip, { 'scale.x': 1, 'scale.y': 1 }, 160, easeOutBack);
     this.fxLayer.addChild(tip);
@@ -2604,7 +2606,7 @@ export class Game {
       dyn.addChild(sub);
       const incoming = new JokerView({ uid: -1, defId: o.defId, vars: {}, edition: o.edition });
       incoming.eventMode = 'none';
-      incoming.scale.set(0.8);
+      incoming.scale.set(0.7);
       incoming.position.set(W / 2 - 330, 215);
       const txt = richText(`${jd.name}\n${jokerDescription(jd)}` + (o.edition ? `\n${EDITIONS[o.edition].name}: ${EDITIONS[o.edition].description}` : ''), 560, { size: 17, theme: 'dark', align: 'left' });
       txt.position.set(W / 2 - 230, 150);
@@ -2618,7 +2620,7 @@ export class Game {
         const x = W / 2 + (i - (n - 1) / 2) * spacing;
         const on = swapUid === j.uid;
         const v = new JokerView(j);
-        v.scale.set(0.8);
+        v.scale.set(0.7);
         v.position.set(x, 460 - (on ? 14 : 0));
         v.on('pointertap', () => { swapUid = on ? null : j.uid; sfx.select(!on); renderAgain(); });
         dyn.addChild(v);
@@ -2660,6 +2662,7 @@ export class Game {
         let text: string;
         if (o.kind === 'joker') {
           view = new JokerView({ uid: -1, defId: o.defId, vars: {}, edition: o.edition });
+          view.scale.set(PACK_JOKER_SCALE);
           const jd = getJoker(o.defId)!;
           text = `${jd.name}\n${jokerDescription(jd)}` + (o.edition ? `\n${EDITIONS[o.edition].name}: ${EDITIONS[o.edition].description}` : '');
         } else if (o.kind === 'consumable') {

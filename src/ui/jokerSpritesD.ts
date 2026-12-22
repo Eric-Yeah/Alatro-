@@ -198,34 +198,6 @@ export const SPRITES_D: Record<string, Sprite> = {
     }
   },
 
-  // Kartenhändler: Gestalt mit Kapuze fächert Karten über dem Filztisch
-  kartenhaendler(p) {
-    p.vgrad(0, 0, 46, 52, [0x0e2a22, 0x1a4a38, 0x24604a]);
-    glow(p, 36, 8, 12, 0xf0c060, 0.6);
-    p.fig((q) => { q.poly([30, 0, 34, 0, 33, 6, 31, 6], P.iron[2]); q.poly([28, 6, 36, 6, 38, 11, 26, 11], P.gold[2]); }, null);
-    p.rect(0, 40, 46, 12, P.green[1]); p.speckle(0, 40, 46, 12, P.green[2], 0.15, rng(7)); p.rect(0, 40, 46, 1, P.darkwood[2]); p.rect(0, 41, 46, 1, P.darkwood[1]);
-    // Gestalt
-    p.fig((q) => {
-      q.poly([8, 40, 10, 28, 16, 17, 23, 12, 30, 17, 36, 28, 38, 40], P.indigo[1]);
-      q.poly([15, 22, 23, 10, 31, 22, 29, 30, 17, 30], P.indigo[2]);
-    });
-    p.ell(23, 23, 6, 7, P.skin[2]);
-    p.poly([16, 18, 23, 9, 30, 18, 28, 21, 18, 21], P.indigo[2]);
-    p.rect(17, 19, 12, 1, P.indigo[0]);
-    p.rect(20, 22, 2, 2, 0xffffff); p.rect(25, 22, 2, 2, 0xffffff); p.set(21, 23, INK); p.set(26, 23, INK);
-    p.rect(21, 28, 5, 1, 0x7a3a3a);
-    // Kartenfächer
-    const cardAt = (x: number, y: number, ang: number, pip: Color) => {
-      const c = Math.cos(ang), s = Math.sin(ang);
-      const pts = [[-4, -7], [4, -7], [4, 7], [-4, 7]].map(([a, b]) => [x + a * c - b * s, y + a * s + b * c]).flat();
-      p.fig((q) => { q.poly(pts, 0xf8f4e8); }, INK);
-      p.set(x + (-1) * c + 2 * s, y + (-1) * s - 2 * c, pip); p.set(x, y, pip); p.set(x + 1, y, pip);
-    };
-    cardAt(12, 38, -0.5, P.red[2]); cardAt(18, 36, -0.25, INK); cardAt(24, 35, 0, P.red[2]); cardAt(30, 36, 0.25, INK); cardAt(36, 38, 0.5, P.red[2]);
-    for (const [x, y] of [[5, 46], [41, 47]] as [number, number][]) coin(p, x, y, 2);
-    p.sparkle(8, 12, 0xffe27a);
-  },
-
   // Beutezug: offene Schatztruhe mit Gold und Edelsteinen
   beutezug(p) {
     p.vgrad(0, 0, 46, 52, [0x0a1a2a, 0x143a4a, 0x1a5a5a]);
@@ -258,43 +230,6 @@ export const SPRITES_D: Record<string, Sprite> = {
     p.sparkle(5, 12, 0xffe27a); p.sparkle(40, 14, 0xffe27a); p.sparkle(23, 4, 0xffffff);
   },
 
-  // Rentner: gemütlicher Alter mit Brille, Teetasse und Wanduhr
-  rentner(p) {
-    p.vgrad(0, 0, 46, 52, [0xd8b890, 0xc8a078, 0xa87850]);
-    for (let x = 0; x < 46; x += 6) p.rect(x, 0, 1, 52, 0xb88a60);
-    // Uhr an der Wand
-    p.fig((q) => { q.disc(37, 11, 6, P.cream[4]); }, P.darkwood[1]);
-    p.ring(37, 11, 6, P.gold[2], 1);
-    p.line(37, 11, 37, 7, INK); p.line(37, 11, 40, 12, INK);
-    // Gestalt
-    p.fig((q) => {
-      q.poly([4, 52, 6, 40, 14, 35, 32, 35, 40, 40, 42, 52], P.forest[2]);
-      q.ell(23, 22, 9, 11, P.skin[3]);
-      q.disc(13, 23, 2, P.skin[2]); q.disc(33, 23, 2, P.skin[2]);
-    });
-    p.ell(23, 22, 9, 11, P.skin[3]);
-    p.rect(30, 17, 2, 9, P.skin[2]); p.rect(15, 28, 16, 1, P.skin[2]);
-    p.ell(19, 27, 2, 1, P.pink[3]); p.ell(29, 27, 2, 1, P.pink[3]);
-    // Haarkranz und Brauen
-    p.rect(13, 16, 3, 9, P.white[4]); p.rect(30, 16, 3, 9, P.white[4]);
-    p.rect(17, 12, 12, 1, P.white[3]);
-    p.rect(17, 19, 4, 1, P.white[4]); p.rect(26, 19, 4, 1, P.white[4]);
-    // Brille
-    p.ring(19, 22, 3, P.gold[2], 1); p.ring(28, 22, 3, P.gold[2], 1); p.line(22, 22, 25, 22, P.gold[2]);
-    p.set(19, 22, INK); p.set(28, 22, INK);
-    // Schnurrbart, Mund
-    p.poly([17, 28, 23, 26, 29, 28, 27, 31, 23, 29, 19, 31], P.white[4]);
-    p.rect(21, 32, 5, 1, 0x7a3a3a);
-    p.disc(23, 25, 2, P.skin[2]);
-    // Strickjacke, Knöpfe
-    p.rect(22, 36, 3, 16, P.forest[3]);
-    for (const y of [40, 44, 48]) p.set(23, y, P.gold[3]);
-    // Tasse
-    p.fig((q) => { q.rect(30, 42, 8, 6, P.white[4]); q.rect(37, 43, 3, 3, P.white[4]); q.rect(30, 42, 8, 1, P.red[2]); }, INK);
-    p.rect(31, 43, 6, 1, 0x7a4a2a);
-    p.set(32, 38, 0xffffff); p.set(34, 37, 0xffffff); p.set(33, 40, 0xffffff);
-  },
-
   // Würfelhand: zwei Würfel im Wurf über dem Filz
   wuerfelhand(p) {
     p.vgrad(0, 0, 46, 52, [0x1a4a38, 0x24704a, 0x3a9a5a]);
@@ -307,44 +242,6 @@ export const SPRITES_D: Record<string, Sprite> = {
     // Schatten
     p.ell(14, 38, 7, 1, 0x143a2a); p.ell(33, 43, 8, 2, 0x143a2a);
     p.sparkle(34, 8, 0xffffff); p.sparkle(42, 38, 0xffe27a); p.sparkle(6, 36, 0xffe27a);
-  },
-
-  // Marktschreier: Marktstand mit gestreifter Markise und lautem Horn
-  marktschreier(p) {
-    sky(p, [0x2a3a78, 0xb86a8a, 0xf0b070], 0, 1);
-    // Wimpelkette
-    p.path([0, 8, 12, 12, 23, 10, 34, 12, 46, 8], P.darkwood[3], 1);
-    [[4, 0xff4c40], [12, 0xf5b32b], [20, 0x3fbf7f], [28, 0x0a8cff], [36, 0xff4c40], [43, 0xf5b32b]].forEach(([x, c], i) => {
-      const y = 8 + Math.round(Math.sin(i * 1.4) * 2 + 2);
-      p.poly([x - 2, y, x + 2, y, x, y + 5], c);
-    });
-    // Markise
-    p.fig((q) => {
-      q.rect(2, 16, 42, 8, P.red[2]);
-      for (let x = 2; x < 44; x += 6) q.rect(x, 16, 3, 8, P.white[3]);
-      for (let x = 2; x < 44; x += 6) { q.disc(x + 1, 25, 2, P.white[3]); q.disc(x + 4, 25, 2, P.red[2]); }
-    });
-    p.rect(2, 16, 42, 1, 0xffffff);
-    // Stände
-    p.rect(4, 22, 2, 28, P.darkwood[2]); p.rect(40, 22, 2, 28, P.darkwood[2]);
-    // Theke
-    p.fig((q) => { q.rect(4, 38, 38, 12, P.wood[2]); q.rect(4, 38, 38, 2, P.wood[4]); q.rect(4, 48, 38, 2, P.wood[0]); }, null);
-    for (let x = 8; x < 42; x += 7) p.rect(x, 41, 1, 7, P.wood[1]);
-    // Waren
-    for (const [x, c] of [[9, P.red], [14, P.red], [11, P.red]] as [number, Ramp][]) p.ball(x, 36, 2, c, 0.05);
-    p.fig((q) => { q.rect(24, 31, 4, 7, P.blue[2]); q.rect(25, 29, 2, 3, P.blue[3]); q.rect(30, 32, 4, 6, P.green[2]); q.rect(31, 30, 2, 3, P.green[3]); }, INK);
-    p.set(24, 33, 0xffffff); p.set(30, 34, 0xffffff);
-    // Ausrufer mit Horn
-    p.fig((q) => {
-      q.ell(15, 28, 4, 5, P.skin[2]);
-      q.rect(11, 33, 9, 5, P.blue[1]);
-      q.poly([19, 27, 31, 20, 31, 32, 19, 29], P.gold[2]);
-      q.poly([19, 27, 31, 20, 31, 23, 19, 28], P.gold[4]);
-      q.poly([11, 24, 15, 22, 19, 24, 18, 26, 12, 26], P.red[2]);
-    });
-    p.set(14, 27, INK);
-    p.path(arcPts(31, 26, 5, 8, -55, 55, 8), 0xffffff, 1);
-    p.path(arcPts(31, 26, 9, 12, -50, 50, 10), 0xffe8b0, 1);
   },
 
   // Kundenkarte: Treuekarte mit Stempeln und Prozentzeichen
@@ -374,34 +271,6 @@ export const SPRITES_D: Record<string, Sprite> = {
     p.fig((q) => { q.rect(36, 40, 8, 6, P.red[2]); }, null);
     coin(p, 40, 46, 3);
     p.sparkle(42, 6, 0xffffff); p.sparkle(4, 48, 0xffe27a);
-  },
-
-  // Hehler: Gestalt im Mantel mit Beute unter dem Stoff, Laterne in der Gasse
-  hehler(p) {
-    p.vgrad(0, 0, 46, 52, [0x0a1218, 0x14262e, 0x1e3a42]);
-    for (let y = 0; y < 52; y += 5) { p.rect(0, y, 46, 1, 0x0e1c24); for (let x = (y / 5) % 2 ? 3 : 8; x < 46; x += 10) p.rect(x, y + 1, 1, 4, 0x0e1c24); }
-    glow(p, 6, 14, 14, 0xd89a40, 0.9);
-    p.fig((q) => { q.rect(5, 6, 2, 30, P.iron[1]); q.rect(2, 3, 8, 8, P.iron[2]); q.rect(3, 4, 6, 6, 0xffc060); q.poly([1, 3, 6, 0, 11, 3], P.iron[2]); }, null);
-    p.rect(4, 5, 4, 4, 0xfff0b0);
-    p.rect(0, 46, 46, 6, 0x0a1218);
-    // Gestalt
-    p.fig((q) => {
-      q.poly([12, 52, 14, 28, 20, 20, 26, 20, 32, 28, 38, 28, 40, 52], P.teal[0]);
-      q.poly([14, 52, 15, 29, 21, 22, 25, 22, 31, 29, 33, 52], P.teal[1]);
-      q.ell(26, 15, 6, 6, P.skin[1]);
-      // Hut
-      q.rect(17, 11, 20, 2, 0x14101c); q.poly([20, 11, 21, 4, 32, 4, 33, 11], 0x1e1830);
-      q.rect(20, 8, 13, 2, 0x4a3a28);
-    });
-    p.rect(21, 14, 11, 2, 0x0e0a14);
-    p.set(23, 15, 0xffe060); p.set(29, 15, 0xffe060);
-    p.rect(24, 20, 5, 1, 0x3a2a30);
-    // offener Mantel mit Uhren und Ketten
-    p.rect(21, 28, 10, 20, 0x2a1e2a);
-    for (const [x, y] of [[23, 31], [28, 31], [23, 37], [28, 37], [25, 43]] as [number, number][]) { p.disc(x, y, 2, P.gold[2]); p.set(x, y - 1, P.gold[4]); p.set(x, y, INK); }
-    p.line(22, 28, 24, 30, P.gold[3]); p.line(30, 28, 28, 30, P.gold[3]);
-    p.path([22, 40, 24, 44, 28, 44, 30, 40], P.gold[3], 1);
-    p.sparkle(34, 36, 0xffe27a); p.sparkle(19, 33, 0xfff0b0);
   },
 
   // Lagerfeuer: Zelt und Feuer unter dem Sternenhimmel

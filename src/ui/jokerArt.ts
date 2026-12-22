@@ -1,5 +1,4 @@
 import { Texture } from 'pixi.js';
-import { TILE_H, TILE_W } from '../data/jokerArt';
 import { jokerTilePix } from './jokerTile';
 
 // Joker Kacheln als Pixel Art Texturen. Die Motive stehen als Zeichencode in jokerSprites*.ts, hier wird
@@ -15,15 +14,15 @@ export function jokerTexture(defId: string, rarity: string): Texture {
   if (tex) return tex;
   const pix = jokerTilePix(defId, rarity);
   const canvas = document.createElement('canvas');
-  canvas.width = TILE_W;
-  canvas.height = TILE_H;
+  canvas.width = pix.w;
+  canvas.height = pix.h;
   const ctx = canvas.getContext('2d')!;
-  const img = ctx.createImageData(TILE_W, TILE_H);
+  const img = ctx.createImageData(pix.w, pix.h);
   img.data.set(pix.toRGBA());
   ctx.putImageData(img, 0, 0);
   tex = Texture.from(canvas);
-  // harte Pixelkanten, kein Weichzeichnen beim Vergrößern
-  tex.source.scaleMode = 'nearest';
+  // feine Bildpunkte wie bei J, Q und K: beim krummen Maßstab weich, sonst werden Punkte ungleich breit
+  tex.source.scaleMode = 'linear';
   cache.set(key, tex);
   return tex;
 }

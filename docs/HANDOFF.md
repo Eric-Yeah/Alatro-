@@ -1,6 +1,14 @@
-# Übergabe: Stand nach dem neuen Design (Version 0.15.0)
+# Übergabe: Stand nach den neuen Jokers (Version 0.16.0)
 
 Stand: 21.12.2026. Arbeitsbranch `claude/pensive-gates-z49czs`, noch nicht auf dem Deploy Branch.
+
+## Version 0.16.0: Neue Jokers
+
+* **Karte:** `src/ui/jokerTile.ts` baut die weiße Karte (108 mal 144 Bildpunkte), Maße und Farben in `src/data/jokerArt.ts` (`FINE`, `JOKER_PAPER`, `RARITY_FRAME`).
+* **Zeichenfläche:** Motive sind weiter Code auf 46 mal 52 Einheiten. `FinePix` (`src/ui/finePix.ts`) malt dieselben Aufrufe mit zwei Bildpunkten je Einheit, halbe Einheiten sind also möglich. Ebenen in Motiven immer mit `p.layer()` anlegen.
+* **Figuren:** `src/ui/jokerSpritesK.ts` enthält Bausteine für Gesicht, Gewand, Kapuze, Hut und Hand und 34 neue Motive.
+* **Vorschau:** `npx vite-node tools/jokersheet.ts --out ORDNER --scale 3 --cols 6 --ids funke,treppe`.
+* **Als Nächstes:** Consumables, Packs und Vouchers im gleichen Stil (O150).
 
 ## Version 0.15.0: Neuer Tisch
 

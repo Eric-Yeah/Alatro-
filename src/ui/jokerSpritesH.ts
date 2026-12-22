@@ -1,5 +1,5 @@
-import { INK, Pix, rng, ramp, type Color } from './jokerPix';
-import { PAL as P, arcPts, flame, glow, hills, moon, sky, starPts, wall, type Sprite } from './jokerKit';
+import { INK, rng, ramp, type Color } from './jokerPix';
+import { PAL as P, arcPts, glow, hills, moon, sky, starPts, type Sprite } from './jokerKit';
 import { coinG } from './jokerSpritesG';
 
 // Motive Gruppe H: Geld, Wege, Handwerk und Alltag der zweiten Welle (Zeichenfläche 46 mal 52).
@@ -48,44 +48,6 @@ export const SPRITES_H: Record<string, Sprite> = {
     p.set(35, 44, P.gold[4]); p.rect(37, 46, 1, 1, P.gold[1]);
     coinG(p, 42, 41, 2); coinG(p, 30, 50, 2); coinG(p, 44, 49, 2);
     p.sparkle(41, 33, 0xffe27a); p.sparkle(8, 26, 0xcfe3ff);
-  },
-
-  // Vorsprung: Läufer mit Fackel an einer Startlinie
-  vorsprung(p) {
-    p.vgrad(0, 0, 46, 52, [0x2a1a58, 0x8a3a6a, 0xe0703a, 0xf8b050]);
-    glow(p, 10, 34, 12, 0xffd890, 0.7);
-    hills(p, 33, 2, 20, 1, 0x3a2058, 0x6a3a78);
-    p.rect(0, 36, 46, 16, 0x5a3a3a);
-    p.speckle(0, 36, 46, 16, 0x7a4a3a, 0.2, rng(7));
-    p.speckle(0, 36, 46, 16, 0x3a2a30, 0.15, rng(8));
-    p.rect(0, 36, 46, 1, 0xb87a4a);
-    // Startlinie in Perspektive
-    p.poly([6, 52, 8, 44, 40, 44, 44, 52], 0xe8e0c8);
-    p.poly([8, 48, 9, 46, 38, 46, 40, 48], 0xf8f4e0);
-    // Pfosten mit Wimpeln
-    p.fig((q) => { q.rect(3, 22, 2, 24, P.wood[2]); q.rect(41, 22, 2, 24, P.wood[2]); });
-    p.fig((q) => { q.poly([5, 22, 12, 24, 5, 27], P.red[2]); q.poly([41, 22, 34, 24, 41, 27], P.red[2]); });
-    // Geschwindigkeitsstreifen
-    for (const [x, y, l] of [[0, 20, 9], [3, 25, 12], [0, 30, 7], [2, 35, 10]] as [number, number, number][]) { p.rect(x, y, l, 1, 0xffc8a0); p.rect(x + 2, y + 1, l - 3, 1, 0xe08a7a); }
-    // Läufer
-    p.fig((q) => {
-      q.line(20, 36, 16, 43, P.skin[2], 3);   // hinteres Bein
-      q.line(16, 43, 11, 41, P.skin[1], 3);
-      q.line(22, 34, 29, 38, P.skin[3], 3);   // vorderes Bein
-      q.line(29, 38, 30, 44, P.skin[3], 3);
-      q.poly([19, 32, 25, 24, 30, 26, 27, 35, 21, 36], P.teal[2]);
-      q.poly([19, 32, 25, 24, 27, 25, 22, 34], P.teal[3]);
-      q.disc(30, 20, 4, P.skin[3]);
-      q.poly([26, 18, 30, 15, 35, 19, 31, 19], P.crimson[2]);
-      q.line(25, 27, 18, 26, P.skin[2], 2);
-      q.line(29, 27, 35, 17, P.skin[3], 2);
-    });
-    p.set(32, 21, INK); p.rect(11, 41, 3, 2, P.wood[1]); p.rect(29, 44, 4, 2, P.wood[1]);
-    // Fackel in der erhobenen Hand
-    p.fig((q) => { q.rect(35, 11, 2, 7, P.wood[2]); });
-    flame(p, 36, 1, 11, true, 0.4);
-    glow(p, 36, 8, 8, 0xffa040, 0.7);
-    p.sparkle(26, 6, 0xffe27a); p.sparkle(43, 12, 0xffc43a);
   },
 
   // Sparstrumpf: prall gefüllter Strumpf, Münzen blitzen heraus
@@ -270,48 +232,6 @@ export const SPRITES_H: Record<string, Sprite> = {
     p.sparkle(5, 20, 0xffd890); p.sparkle(16, 20, 0xffd890);
   },
 
-  // Sedimente: Sanduhr, deren unteres Glas sich mit Schichten füllt
-  sedimente(p) {
-    p.vgrad(0, 0, 46, 52, [0x1a1030, 0x2a1a48, 0x4a2a58]);
-    p.rect(0, 47, 46, 5, P.darkwood[1]); p.rect(0, 47, 46, 1, P.wood[3]);
-    glow(p, 23, 24, 20, 0x6a4a98, 0.5);
-    // Glas: zwei Kegel mit Hals in der Mitte
-    const hwTop = (y: number) => 1 + (24.5 - y) * 0.5;
-    const hwBot = (y: number) => 1 + (y - 24.5) * 0.46;
-    for (let y = 9; y <= 41; y++) {
-      const hw = y < 25 ? hwTop(y) : hwBot(y);
-      for (let x = 23 - Math.ceil(hw) - 1; x <= 23 + Math.ceil(hw) + 1; x++) {
-        const d = Math.abs(x - 23);
-        if (d > hw + 1) continue;
-        p.set(x, y, d > hw ? 0x8ac0d8 : 0x1c3058);
-      }
-    }
-    // oberer Sand und fallender Strahl
-    for (let y = 18; y < 25; y++) for (let x = 14; x <= 32; x++) if (Math.abs(x - 23) <= hwTop(y) - 0.5) p.set(x, y, y < 20 ? P.sand[4] : P.sand[3]);
-    p.rect(23, 25, 1, 9, P.sand[4]);
-    // Schichten unten, Haufen mit Spitze
-    const layers = [P.copper[1], P.sand[2], P.crimson[2], P.sand[3], P.forest[2], P.sand[2], P.orange[2], P.sand[4]];
-    for (let y = 41; y >= 32; y--) {
-      const k = Math.floor((41 - y) / 1.3) % layers.length;
-      const pile = (y - 32) * 1.15 + 0.6;
-      const hw = Math.min(hwBot(y) - 0.5, pile);
-      for (let x = 14; x <= 32; x++) if (Math.abs(x - 23) <= hw) p.set(x, y, layers[k]);
-    }
-    p.set(23, 32, P.sand[4]);
-    // Glanzkanten
-    p.path([14, 9, 22, 24, 15, 41], 0xe8fbff, 1);
-    p.path([16, 11, 20, 19], 0xffffff, 1);
-    p.rect(14, 8, 18, 1, 0xcff4ff);
-    // Rahmen
-    p.fig((q) => {
-      q.rect(10, 4, 26, 5, P.wood[2]); q.rect(10, 4, 26, 1, P.wood[4]);
-      q.rect(10, 42, 26, 5, P.wood[2]); q.rect(10, 42, 26, 1, P.wood[3]); q.rect(10, 46, 26, 1, P.wood[0]);
-      q.rect(10, 8, 3, 35, P.wood[3]); q.rect(33, 8, 3, 35, P.wood[1]);
-      q.rect(10, 8, 1, 35, P.wood[4]);
-    });
-    p.sparkle(40, 14, 0xc8a8ff); p.sparkle(6, 32, 0xc8a8ff);
-  },
-
   // Zweitschlag: zwei Hammerschläge nacheinander, der zweite Funke ist größer
   zweitschlag(p) {
     p.vgrad(0, 0, 46, 52, [0x2a1018, 0x5a1a1c, 0xa03a1c, 0xe0702a]);
@@ -325,7 +245,7 @@ export const SPRITES_H: Record<string, Sprite> = {
     p.fig((q) => { q.poly([6, 33, 40, 33, 42, 38, 4, 38], P.orange[3]); }, null);
     p.rect(7, 33, 32, 1, 0xfff0b0); p.rect(6, 36, 34, 1, P.orange[4]);
     // erster Schlag: halbtransparenter Hammer links, kleiner Funke
-    const ghost = new Pix(p.w, p.h);
+    const ghost = p.layer();
     ghost.line(6, 4, 16, 14, P.wood[3], 3);
     ghost.poly([11, 14, 23, 8, 27, 16, 15, 22], P.steel[3]);
     for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) if ((x + y) % 2 === 0 && ghost.get(x, y) !== -1) p.set(x, y, ghost.get(x, y));
@@ -343,40 +263,6 @@ export const SPRITES_H: Record<string, Sprite> = {
     p.disc(32, 30, 3, 0xffffff);
     for (const [x, y] of [[18, 20], [46, 24], [20, 40], [44, 42], [36, 16]] as [number, number][]) p.sparkle(x, y, x % 2 ? 0xffc43a : 0xff8a2a);
     p.text('2', 38, 22, 0xffffff);
-  },
-
-  // Mutprobe: Schwertspitze vor einem dunklen Tor mit glühenden Augen
-  mutprobe(p) {
-    wall(p, 0, 52, ramp(0x3a3050), 11, 6);
-    // Torbogen
-    p.fig((q) => {
-      q.poly([5, 52, 5, 22, 9, 12, 16, 6, 23, 4, 30, 6, 37, 12, 41, 22, 41, 52], P.stone[1]);
-    }, null);
-    for (let a = 180; a <= 360; a += 3) { const r = (a * Math.PI) / 180; p.rect(23 + Math.cos(r) * 19, 22 + Math.sin(r) * 17, 3, 3, P.stone[3]); }
-    p.rect(4, 22, 3, 30, P.stone[3]); p.rect(40, 22, 3, 30, P.stone[0]);
-    p.poly([8, 52, 8, 23, 11, 15, 17, 10, 23, 8, 29, 10, 35, 15, 38, 23, 38, 52], 0x08040e);
-    // Hörner im Dunkel
-    p.poly([12, 28, 9, 16, 17, 24], 0x1a0e2a); p.poly([34, 28, 37, 16, 29, 24], 0x1a0e2a);
-    p.poly([17, 40, 17, 22, 29, 22, 29, 40], 0x120a1e);
-    // Augen
-    glow(p, 18, 29, 6, 0xc02a2a, 0.9); glow(p, 28, 29, 6, 0xc02a2a, 0.9);
-    p.poly([14, 29, 22, 27, 21, 31, 15, 32], 0xff4a2a); p.poly([32, 29, 24, 27, 25, 31, 31, 32], 0xff4a2a);
-    p.rect(17, 28, 3, 2, 0xffe27a); p.rect(26, 28, 3, 2, 0xffe27a);
-    p.set(18, 29, 0xffffff); p.set(27, 29, 0xffffff);
-    // Zähne
-    for (let x = 17; x < 30; x += 3) p.poly([x, 38, x + 2, 38, x + 1, 42], 0xd8d0e8);
-    // Schwertspitze von unten
-    p.fig((q) => {
-      q.poly([23, 8, 28, 20, 28, 52, 18, 52, 18, 20], P.steel[3]);
-      q.poly([23, 8, 18, 20, 18, 52, 22, 52, 22, 14], P.steel[4]);
-      q.poly([23, 8, 28, 20, 28, 52, 26, 52, 26, 22], P.steel[1]);
-      q.rect(23, 12, 1, 40, P.steel[1]);
-    });
-    p.sparkle(23, 9, 0xffffff, true);
-    // Fackeln links und rechts
-    for (const x of [2, 43]) { p.rect(x, 14, 2, 8, P.darkwood[2]); flame(p, x + 1, 6, 8, false); }
-    glow(p, 3, 14, 8, 0xe07a30, 0.7); glow(p, 43, 14, 8, 0xe07a30, 0.7);
-    p.rect(0, 48, 46, 4, 0x1a1020); p.rect(0, 48, 46, 1, P.stone[1]);
   },
 
   // Federkiel: Schreibfeder im Tintenfass, Pergament

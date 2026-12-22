@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { JOKER_DEFS } from './data/jokers';
-import { ART_H, ART_W, TILE_H, TILE_W } from './data/jokerArt';
+import { ART_H, ART_W, ART_Y, FINE, TILE_H, TILE_W } from './data/jokerArt';
 import { hasJokerSprite, jokerArtPix, jokerTilePix } from './ui/jokerTile';
 import { SPRITES } from './ui/jokerSprites';
 import { NONE, Pix } from './ui/jokerPix';
@@ -43,12 +43,13 @@ describe('Joker Pixel Art', () => {
     const frames = new Set<number>();
     for (const r of ['common', 'uncommon', 'rare', 'legendary']) {
       const t = jokerTilePix('funke', r);
-      expect(t.w).toBe(TILE_W);
-      expect(t.h).toBe(TILE_H);
+      expect(t.w).toBe(TILE_W * FINE.k);
+      expect(t.h).toBe(TILE_H * FINE.k);
       expect(t.get(0, 0), 'Ecke ist durchsichtig').toBe(NONE);
-      expect(t.get(TILE_W - 1, TILE_H - 1)).toBe(NONE);
-      expect(t.get(TILE_W / 2, 0)).not.toBe(NONE);
-      frames.add(t.get(10, 2));
+      expect(t.get(t.w - 1, t.h - 1)).toBe(NONE);
+      expect(t.get(TILE_W, 0)).not.toBe(NONE);
+      // Linie um das Motiv, in der Farbe der Seltenheit
+      frames.add(t.get(TILE_W, ART_Y * FINE.k - 1));
     }
     expect(frames.size).toBe(4);
   });

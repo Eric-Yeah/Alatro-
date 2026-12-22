@@ -4,9 +4,11 @@
 import { deflateSync } from 'node:zlib';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { JOKER_DEFS } from '../src/data/jokers';
-import { TILE_H, TILE_W } from '../src/data/jokerArt';
+import { FINE, TILE_H as TH, TILE_W as TW } from '../src/data/jokerArt';
 import { jokerTilePix } from '../src/ui/jokerTile';
 import { Pix } from '../src/ui/jokerPix';
+
+const TILE_W = TW * FINE.k, TILE_H = TH * FINE.k;
 
 function crc32(buf: Uint8Array): number {
   let c, crc = 0xffffffff;

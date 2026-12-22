@@ -211,37 +211,6 @@ export const SPRITES_J: Record<string, Sprite> = {
     p.poly(starPts(8, 12, 3, 1.2, 4), 0xffe27a); p.sparkle(38, 36, 0xffc43a); p.sparkle(5, 40, 0xff9a2a);
   },
 
-  // Nachtwandler: Schlafwandler mit Laterne auf einem Dach, Vollmond
-  nachtwandler(p) {
-    p.vgrad(0, 0, 46, 52, [0x0a1038, 0x1a2468, 0x3a4a98]);
-    p.stars(18, 0, 0, 46, 24, rng(50), [0xffffff, 0xcfe3ff]);
-    glow(p, 23, 17, 18, 0x8a9ae0, 0.7);
-    moon(p, 23, 17, 13);
-    // Dach
-    p.poly([0, 34, 46, 28, 46, 52, 0, 52], 0x1a1a3a);
-    p.poly([0, 34, 46, 28, 46, 30, 0, 36], 0x4a4a88);
-    for (let j = 0; j < 4; j++) for (let x = (j % 2) * 3; x < 46; x += 6) { p.rect(x, 38 + j * 4, 5, 1, 0x2a2a58); p.rect(x + 5, 37 + j * 4, 1, 4, 0x2a2a58); }
-    p.fig((q) => { q.rect(36, 18, 6, 12, 0x14143a); q.rect(35, 17, 8, 2, 0x2a2a58); }, null);
-    // Schlafwandler: Nachthemd, Zipfelmütze, ausgestreckte Arme
-    p.fig((q) => {
-      q.poly([15, 36, 17, 22, 21, 19, 27, 19, 30, 22, 31, 36], P.white[3]);
-      q.poly([15, 36, 17, 22, 21, 19, 22, 36], P.white[4]);
-      q.poly([26, 19, 30, 22, 31, 36, 28, 36], P.white[1]);
-      q.disc(24, 15, 4, P.skin[3]);
-      q.poly([19, 13, 22, 7, 28, 6, 33, 10, 28, 12, 20, 14], P.indigo[3]);
-      q.disc(33, 11, 1.5, P.white[4]);
-      q.line(29, 24, 37, 24, P.white[3], 3);
-      q.line(18, 24, 12, 25, P.white[2], 3);
-      q.rect(18, 36, 4, 3, P.skin[2]); q.rect(25, 36, 4, 3, P.skin[2]);
-    });
-    p.rect(23, 15, 2, 1, INK); p.rect(27, 15, 2, 1, INK);
-    // Laterne in der Hand
-    glow(p, 39, 29, 8, 0xf0b040, 0.9);
-    p.fig((q) => { q.rect(37, 26, 5, 7, P.iron[2]); q.rect(38, 24, 3, 2, P.iron[3]); });
-    p.rect(38, 27, 3, 5, 0xffe27a); p.set(39, 28, 0xffffff);
-    p.sparkle(7, 8, 0xffffff); p.sparkle(41, 7, 0xffffff);
-  },
-
   // Purpurgarde: purpurrote Wache mit Herzschild und Speer
   purpurgarde(p) {
     wall(p, 0, 52, ramp(0x3a2a4a), 11, 6);
@@ -442,67 +411,6 @@ export const SPRITES_J: Record<string, Sprite> = {
     p.set(38, 40, 0xffffff);
   },
 
-  // Weltenwanderer: Wanderer mit Stab und Sternkarte vor einer Weltkugel
-  weltenwanderer(p) {
-    p.vgrad(0, 0, 46, 52, [0x080a2a, 0x1a2464, 0x3a4a88]);
-    p.stars(24, 0, 0, 46, 30, rng(90), [0xffffff, 0xcfe3ff, 0xfff2b0]);
-    // Weltkugel mit Kontinenten
-    glow(p, 31, 17, 18, 0x4a8ae8, 0.6);
-    p.fig((q) => { q.ball(31, 17, 14, P.blue, 0.1); }, 0x0a1a58);
-    const land = [P.green[2], P.lime[2]];
-    p.poly([22, 12, 28, 8, 33, 11, 31, 17, 26, 20, 21, 17], land[0]);
-    p.poly([33, 21, 39, 19, 42, 25, 38, 30, 34, 27], land[1]);
-    p.poly([24, 22, 28, 22, 27, 28, 24, 26], land[1]);
-    p.ellRing(31, 17, 14, 4, 0xcfe3ff, 1);
-    p.path([31, 3, 31, 31], 0x7ab0f0, 1);
-    p.set(24, 10, 0xffffff); p.set(25, 9, 0xffffff);
-    // Hügel
-    hills(p, 40, 3, 24, 0.6, 0x1a2a4a, 0x3a4a78);
-    p.rect(0, 46, 46, 6, 0x0e1a30);
-    // Wanderer
-    p.fig((q) => {
-      q.poly([5, 50, 7, 34, 11, 28, 18, 28, 21, 34, 22, 50], P.teal[2]);
-      q.poly([5, 50, 7, 34, 11, 28, 13, 28, 12, 50], P.teal[3]);
-      q.shadedEll(12, 24, 5, 5, P.teal, 0.08);
-      q.poly([7, 30, 3, 36, 5, 44, 9, 38], P.tan[2]);
-      q.line(24, 22, 24, 50, P.wood[3], 2);
-    });
-    p.disc(14, 24, 3, P.skin[3]); p.rect(13, 23, 1, 1, INK);
-    p.rect(9, 20, 9, 2, P.teal[1]);
-    // Stab mit Stern
-    p.poly(starPts(24, 20, 3.2, 1.3, 5), 0xffe27a);
-    // Sternkarte in der Hand
-    p.fig((q) => { q.rect(15, 33, 9, 7, P.cream[3]); q.rect(15, 33, 9, 1, P.cream[4]); });
-    p.set(17, 36, P.gold[2]); p.set(20, 35, P.gold[2]); p.set(22, 38, P.gold[2]); p.line(17, 36, 20, 35, P.gold[1]);
-    p.sparkle(42, 42, 0xffe27a); p.sparkle(6, 10, 0xffffff);
-  },
-
-  // Weltenesche: riesiger Baum mit Sternen in der Krone, die Wurzeln leuchten
-  weltenesche(p) {
-    p.vgrad(0, 0, 46, 52, [0x060a2a, 0x121e58, 0x1e3a6a]);
-    p.stars(14, 0, 0, 46, 20, rng(40), [0xffffff, 0xcfe3ff]);
-    // Krone
-    const crown: [number, number, number][] = [[23, 14, 12], [11, 18, 9], [35, 18, 9], [16, 8, 8], [30, 8, 8], [5, 24, 6], [41, 24, 6], [23, 24, 9]];
-    for (const [x, y, r] of crown) p.fig((q) => { q.ball(x, y, r, P.forest, 0.18); }, 0x0a2a1c);
-    const rg = rng(18);
-    for (let i = 0; i < 70; i++) { const [x, y, r] = crown[Math.floor(rg() * crown.length)]; p.set(x + (rg() - 0.5) * r * 1.6, y + (rg() - 0.5) * r * 1.4, i % 2 ? P.lime[2] : P.green[3]); }
-    // Stamm
-    p.fig((q) => {
-      q.poly([17, 52, 19, 34, 20, 26, 26, 26, 27, 34, 29, 52], P.darkwood[2]);
-      q.poly([17, 52, 19, 34, 20, 26, 22, 26, 21, 52], P.darkwood[3]);
-      q.poly([26, 26, 27, 34, 29, 52, 26, 52], P.darkwood[1]);
-    });
-    for (let y = 28; y < 50; y += 3) { p.set(22, y, P.darkwood[1]); p.set(25, y + 1, P.darkwood[0]); }
-    // Wurzeln, leuchtend
-    const root = (pts: number[]) => { p.path(pts, P.darkwood[1], 3); p.path(pts, 0x7aeaff, 1); };
-    root([19, 46, 13, 46, 8, 50, 2, 51]); root([27, 46, 33, 46, 38, 50, 44, 51]);
-    root([18, 40, 12, 41, 7, 45]); root([28, 40, 34, 41, 39, 45]);
-    glow(p, 23, 48, 14, 0x4ab8ff, 0.7);
-    // Sterne in der Krone
-    for (const [x, y, r] of [[23, 8, 3], [13, 14, 2], [34, 13, 2.5], [8, 22, 2], [40, 21, 2], [20, 20, 2], [28, 22, 2], [23, 15, 2]] as [number, number, number][]) { p.poly(starPts(x, y, r + 1, (r + 1) * 0.42, 5), 0xffe27a); p.set(x, y, 0xffffff); }
-    p.sparkle(3, 40, 0x7aeaff); p.sparkle(43, 38, 0x7aeaff);
-  },
-
   // Goldquelle: Quelle, aus der Goldmünzen sprudeln, Mondlicht
   goldquelle(p) {
     p.vgrad(0, 0, 46, 52, [0x060a2a, 0x0e1a48, 0x1e3a58]);
@@ -521,9 +429,8 @@ export const SPRITES_J: Record<string, Sprite> = {
     // Moos
     for (const [x, y] of [[16, 20], [18, 30], [38, 30], [36, 34]] as [number, number][]) p.ell(x, y, 3, 1.5, P.forest[2]);
     // Münzen strömen aus der Spalte und fließen herunter
-    for (let i = 0; i < 9; i++) { const y = 14 + i * 3; coinG(p, 26 + Math.sin(i) * 2, y, i % 3 === 0 ? 3 : 2); }
-    p.path([27, 14, 26, 24, 28, 36], P.gold[3], 3);
-    p.path([27, 14, 26, 24, 28, 36], P.gold[4], 1);
+    p.fig((q) => { q.poly([24, 9, 29, 9, 30, 22, 33, 40, 20, 40, 23, 22], P.gold[2]); q.poly([24, 9, 26, 9, 26, 24, 24, 40, 20, 40, 23, 22], P.gold[4]); q.line(28, 12, 30, 39, P.gold[1], 0.5); q.line(27, 12, 27, 39, P.gold[3], 1); }, 0x4a2a08);
+    for (const [x, y] of [[25, 15], [28, 22], [24, 28], [29, 32]] as [number, number][]) coinG(p, x, y, 2);
     // Becken
     p.rect(0, 40, 46, 12, 0x1a3a48);
     p.fig((q) => { q.ell(24, 44, 22, 6, P.stone[2]); q.ell(24, 43, 20, 5, P.stone[3]); }, null);

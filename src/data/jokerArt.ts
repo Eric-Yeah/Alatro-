@@ -1,28 +1,46 @@
 // Zahlen für die Pixel Art der Joker (Kachelmaße, Rahmen, Farben je Seltenheit).
 // Die Kachel ist ein Hochformat Kartenbild in niedriger Auflösung, es wird ohne Glättung vergrößert.
 
-/** Größe der ganzen Kachel in Bildpunkten (Pixel Art Raster) */
-export const TILE_W = 52;
-export const TILE_H = 70;
-/** Vergrößerung auf die Spielgröße: 52 mal 70 wird zu 104 mal 140 */
-export const TILE_SCALE = 2;
+/** Größe der ganzen Kachel in Einheiten des Motivs */
+export const TILE_W = 54;
+export const TILE_H = 72;
+/** Vergrößerung auf die Spielgröße (Einheiten des Spielfelds je Einheit des Motivs) */
+export const TILE_SCALE = 2.3;
 /** Zeichenfläche des Motivs innerhalb der Kachel */
-export const ART_X = 3;
-export const ART_Y = 3;
+export const ART_X = 4;
+export const ART_Y = 4;
 export const ART_W = 46;
 export const ART_H = 52;
-/** Namensband unter dem Motiv: erste Zeile und Höhe */
-export const BAND_Y = 55;
+/** Namensfeld auf dem Papier unter dem Motiv: erste Zeile und Höhe */
+export const BAND_Y = 57;
 export const BAND_H = 12;
-/** Radius der abgerundeten Kachelecken in Bildpunkten */
+/** Radius der abgerundeten Kachelecken */
 export const TILE_CORNER = 5;
 
-/** Rahmenfarben je Seltenheit: Licht, Grundton, Schatten, Namensband */
-export const RARITY_FRAME: Record<string, { light: number; base: number; dark: number; band: number }> = {
-  common: { light: 0x9cc4f5, base: 0x4f8fd9, dark: 0x2c5ea6, band: 0x1a2748 },
-  uncommon: { light: 0x8fe6b4, base: 0x3fbf7f, dark: 0x1f8a55, band: 0x12352e },
-  rare: { light: 0xff9aa8, base: 0xe0475b, dark: 0x9c2a3d, band: 0x3a1324 },
-  legendary: { light: 0xe3c4ff, base: 0xb26bff, dark: 0x6b36b8, band: 0x2a1650 },
+/**
+ * Feine Zeichenfläche der Motive: Bildpunkte je Einheit, Zwischentöne der Kugeln, Farbbahnen je Verlaufsfarbe,
+ * Wellenhöhe der Bahnen (Anteil der Höhe), Schatten der Figuren (Versatz in Bildpunkten, Stärke), Leuchtringe.
+ */
+export const FINE = {
+  k: 2,
+  tones: 2,
+  bands: 3,
+  wave: 0.045,
+  shadow: [2, 3] as const,
+  shadowAlpha: 0.38,
+  /** Linie um das Motiv und Eckenradius des Motivs in Bildpunkten */
+  line: 3,
+  artR: 5,
+  glowRings: 5,
+  glowAlpha: 0.75,
 };
-export const FRAME_INK = 0x120c22;
-export const BAND_TEXT = 0xfff3d1;
+/** Papier, Außenkante und Tinte der Joker Karte, wie bei den Spielkarten */
+export const JOKER_PAPER = { face: 0xfcfcfa, edge: 0x8f95aa, ink: 0x1b1730 };
+
+/** Linie um das Motiv je Seltenheit */
+export const RARITY_FRAME: Record<string, { base: number }> = {
+  common: { base: 0x4f8fd9 },
+  uncommon: { base: 0x2fae62 },
+  rare: { base: 0xe0475b },
+  legendary: { base: 0xa35af0 },
+};

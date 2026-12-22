@@ -8,6 +8,14 @@ const ed = nameOf.edition;
 const track = nameOf.track;
 
 const EN: Record<string, { title: string; items: Item[] }> = {
+  '0.16.0': {
+    title: 'New Jokers',
+    items: [
+      'New: All 150 Jokers are now white cards like the playing cards, with twice the detail and a line in the color of their rarity.',
+      'New: 34 pictures are completely redrawn. The figures have serious faces that match J, Q and K.',
+      'Change: Jokers are larger and their names are easier to read.',
+    ],
+  },
   '0.15.0': {
     title: 'New Table',
     items: [

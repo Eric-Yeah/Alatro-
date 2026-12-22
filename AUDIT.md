@@ -573,3 +573,4 @@ Stellen aus dem Briefing, die als [UNSICHER] markiert sind. Umgesetzt wird jewei
 | O147 | Flammen vor dem Ergebnis (0.15.0) | Flammen erscheinen während der Wertung, sobald bisheriger Round Score plus aktuelle Chips mal Mult das Ziel erreicht. Senkt ein späterer Schritt den Wert wieder darunter, gehen sie aus |
 | O148 | Himmel im Shop (0.15.0) | Der ausgerüstete Himmel färbt den Shop schwächer (`SKY_MIX.shop`), sonst sähen Shop und Boss unter "Blutmond" gleich aus |
 | O149 | Hochformat und Aufteilung von `Game.ts` | Beides aus `docs/design-plan.md` noch offen, im Neubau 0.15.0 nicht enthalten |
+| O150 | Jokers im neuen Stil (0.16.0) | Eigene Entscheidung: weiße Karte, Motiv doppelt so fein (`FinePix`), Seltenheit nur noch als Linie um das Motiv, Karte größer als vorher. 34 schwache Motive neu in `src/ui/jokerSpritesK.ts`. Consumables, Packs und Vouchers haben noch den alten dunklen Rahmen |

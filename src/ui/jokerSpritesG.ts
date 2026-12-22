@@ -7,7 +7,7 @@ export type SuitKind = 'heart' | 'spade' | 'diamond' | 'club';
 
 /** Form eines Kartenzeichens (Herz, Pik, Karo, Kreuz) mit Licht von links oben, Mitte (cx, cy), Größe s. */
 export function suit(p: Pix, kind: SuitKind, cx: number, cy: number, s: number, rp: Ramp, outline: Color | null = INK) {
-  const layer = new Pix(p.w, p.h);
+  const layer = p.layer();
   if (kind === 'heart') {
     layer.disc(cx - s * 0.5, cy - s * 0.35, s * 0.58, 1);
     layer.disc(cx + s * 0.5, cy - s * 0.35, s * 0.58, 1);
@@ -25,11 +25,12 @@ export function suit(p: Pix, kind: SuitKind, cx: number, cy: number, s: number, 
     layer.disc(cx + s * 0.55, cy + s * 0.2, s * 0.5, 1);
     layer.poly([cx - s * 0.2, cy, cx + s * 0.2, cy, cx + s * 0.55, cy + s * 1.05, cx - s * 0.55, cy + s * 1.05], 1);
   }
-  for (let y = 0; y < p.h; y++)
-    for (let x = 0; x < p.w; x++) {
-      if (layer.get(x, y) === -1) continue;
+  const e = 1 / p.k;
+  for (let y = 0; y < p.h; y += e)
+    for (let x = 0; x < p.w; x += e) {
+      if (layer.dotAt(x, y) === -1) continue;
       const t = ((cx - x) * 0.55 + (cy - y) * 0.65) / (s * 1.1);
-      layer.set(x, y, t > 0.78 ? rp[4] : t > 0.3 ? rp[3] : t < -0.55 ? rp[1] : rp[2]);
+      layer.dot(x, y, t > 0.78 ? rp[4] : t > 0.3 ? rp[3] : t < -0.55 ? rp[1] : rp[2]);
     }
   if (outline !== null) layer.outline(outline);
   p.blit(layer);
@@ -694,40 +695,6 @@ export const SPRITES_G: Record<string, Sprite> = {
     };
     note(15, 29, 0xfff0b0); note(31, 26, 0xffd8f0); note(28, 14, 0xfff0b0);
     p.sparkle(14, 22, 0xffe27a);
-  },
-
-  // Einsiedler: Gestalt mit Laterne vor einer Höhle unter Sternen
-  einsiedler(p) {
-    p.vgrad(0, 0, 46, 52, [0x060a22, 0x121a4a, 0x2a3a78]);
-    p.stars(26, 0, 0, 46, 28, rng(88), [0xffffff, 0xcfe3ff, 0xfff2b0]);
-    // Fels mit Höhle
-    p.fig((q) => {
-      q.poly([0, 52, 0, 22, 6, 14, 16, 8, 28, 6, 38, 12, 46, 20, 46, 52], P.slate[1]);
-      q.poly([0, 52, 0, 22, 6, 14, 12, 11, 10, 52], P.slate[2]);
-      q.poly([38, 12, 46, 20, 46, 52, 40, 52], P.slate[0]);
-    }, null);
-    p.speckle(0, 8, 46, 44, P.slate[2], 0.08, rng(5));
-    p.poly([8, 52, 9, 30, 14, 22, 23, 18, 32, 22, 37, 30, 38, 52], 0x08061a);
-    p.poly([14, 22, 23, 18, 32, 22, 30, 24, 23, 21, 16, 25], P.slate[0]);
-    p.rect(0, 46, 46, 6, P.slate[0]); p.rect(0, 46, 46, 1, P.slate[3]);
-    // Laternenlicht
-    glow(p, 31, 36, 14, 0xf0b040, 0.9);
-    // Gestalt: Kutte mit Kapuze
-    p.fig((q) => {
-      q.poly([13, 50, 15, 36, 18, 28, 23, 26, 28, 28, 30, 38, 31, 50], P.tan[1]);
-      q.poly([13, 50, 15, 36, 18, 28, 21, 27, 20, 50], P.tan[2]);
-      q.poly([17, 29, 20, 20, 23, 18, 26, 20, 28, 29], P.tan[2]);
-      q.poly([17, 29, 20, 20, 23, 18, 22, 29], P.tan[3]);
-      q.line(34, 24, 35, 50, P.wood[2], 1);
-    });
-    p.rect(20, 23, 6, 5, 0x2a1a14);
-    p.poly([21, 27, 23, 33, 25, 27], P.white[4]);
-    p.set(21, 25, P.white[3]); p.set(25, 25, P.white[3]);
-    p.rect(16, 38, 1, 10, P.tan[0]); p.rect(26, 38, 1, 10, P.tan[0]);
-    // Arm mit Laterne
-    p.fig((q) => { q.line(27, 33, 33, 36, P.tan[2], 2); q.rect(31, 36, 6, 7, P.iron[2]); q.rect(32, 31, 4, 2, P.iron[2]); q.rect(34, 29, 1, 3, P.iron[3]); });
-    p.rect(32, 37, 4, 5, 0xffe27a); p.rect(33, 38, 2, 3, 0xffffff);
-    p.sparkle(8, 6, 0xffffff); p.sparkle(40, 6, 0xffffff);
   },
 
   // Notnagel: großer rostiger Nagel im Holzbalken, ein Funke springt

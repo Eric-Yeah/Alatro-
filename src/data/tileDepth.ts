@@ -35,9 +35,6 @@ export const RARITY_GLOW: Record<Rarity, GlowSpec | null> = {
   legendary: { color: 0xd9a8ff, blur: 4, alpha: 1, grow: 5 },
 };
 
-/** Zusätzlicher Glanz bei Legendary (Faktor auf die Stärke des Glanzes) */
-export const RARITY_GLOSS: Record<Rarity, number> = { common: 1, uncommon: 1, rare: 1.1, legendary: 1.35 };
-
 /** Leuchtkante der Packs je Größe (Farbe kommt aus der Palette des Packs): Normal ohne */
 export const PACK_GLOW: Record<PackSize, Omit<GlowSpec, 'color'> | null> = {
   normal: null,

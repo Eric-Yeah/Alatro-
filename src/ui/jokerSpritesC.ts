@@ -65,33 +65,6 @@ export const SPRITES_C: Record<string, Sprite> = {
     p.sparkle(43, 10, 0xd8d0ff); p.sparkle(14, 6, 0xd8d0ff);
   },
 
-  // Adlerecho: Adler im Flug mit blassen Schatten Abbildern
-  adlerecho(p) {
-    p.vgrad(0, 0, 46, 52, [0x2a6ac8, 0x5aa8e8, 0xb8e0f8]);
-    for (const [x, y, w] of [[6, 38, 14], [28, 42, 12], [12, 10, 9]] as [number, number, number][]) {
-      p.rect(x, y, w, 2, 0xffffff); p.rect(x + 2, y - 1, w - 4, 1, 0xffffff); p.rect(x - 1, y + 1, w + 2, 1, 0xdcecff);
-    }
-    const eagle = (x: number, y: number, s: number, body: Color, wing: Color, light: Color, head: Color, ink: Color | null) => {
-      p.fig((q) => {
-        const f = (pts: number[]) => pts.map((v, i) => (i % 2 ? y + v * s : x + v * s));
-        q.poly(f([0, -4, -6, -10, -14, -13, -22, -10, -20, -6, -22, -2, -16, -1, -13, 3, -8, 2, -4, 6, 0, 8]), wing);
-        q.poly(f([0, -4, 6, -10, 14, -13, 22, -10, 20, -6, 22, -2, 16, -1, 13, 3, 8, 2, 4, 6, 0, 8]), wing);
-        q.poly(f([-4, 1, 4, 1, 3, 13, 0, 16, -3, 13]), body);
-        q.disc(x, y - 4 * s, Math.max(2, 3 * s), head);
-        q.poly(f([2, -5, 7, -3, 2, -2]), light);
-        q.poly(f([-22, -10, -20, -6, -22, -2, -17, -4]), body);
-        q.poly(f([22, -10, 20, -6, 22, -2, 17, -4]), body);
-      }, ink);
-    };
-    eagle(9, 13, 0.45, 0xe8f4ff, 0xe8f4ff, 0xffffff, 0xffffff, 0x4a88d0);
-    eagle(15, 21, 0.65, 0xc8e4ff, 0xc8e4ff, 0xffffff, 0xf0f8ff, 0x3a78c8);
-    eagle(25, 30, 1, P.darkwood[1], P.darkwood[2], P.yellow[3], P.white[4], 0x2a1608);
-    p.line(11, 29, 16, 36, P.darkwood[3]); p.line(38, 29, 33, 36, P.darkwood[0]);
-    p.set(26, 29, INK);
-    p.rect(21, 37, 2, 1, P.yellow[2]); p.rect(27, 37, 2, 1, P.yellow[2]);
-    p.sparkle(40, 10, 0xffffff);
-  },
-
   // Erstschlag: der erste Hammerschlag auf den Gong
   erstschlag(p) {
     p.vgrad(0, 0, 46, 52, [0x3a0e14, 0x7a1e1e, 0xc0502a]);
@@ -119,57 +92,6 @@ export const SPRITES_C: Record<string, Sprite> = {
     p.set(14, 24, P.red[4]); p.set(13, 25, P.red[4]);
     for (const [x, y] of [[8, 18], [6, 34], [38, 12], [42, 30]] as [number, number][]) p.sparkle(x, y, 0xffc43a);
     p.line(2, 21, 8, 22, 0xffd8a0); p.line(1, 31, 8, 30, 0xffd8a0);
-  },
-
-  // Schlussecho: der letzte Nachhall zwischen den Bergen bei Dämmerung
-  schlussecho(p) {
-    p.vgrad(0, 0, 46, 52, [0x2a1858, 0x7a3a88, 0xe07a8a, 0xf8c070]);
-    p.stars(12, 0, 0, 46, 14, rng(77));
-    p.disc(30, 28, 6, 0xffe8a8);
-    hills(p, 30, 5, 30, 1, 0x6a3a78, 0x9a5a98);
-    hills(p, 37, 4, 26, 3, 0x3a2058, 0x5a3a78);
-    hills(p, 44, 3, 20, 5, 0x1a1038);
-    // Rufer auf dem Felsen
-    p.fig((q) => {
-      q.poly([2, 52, 3, 40, 8, 36, 14, 38, 15, 52], 0x1a1038);
-      q.rect(7, 28, 3, 8, 0x1a1038); q.disc(8, 26, 2, 0x1a1038);
-      q.line(9, 27, 12, 24, 0x1a1038, 2);
-    }, 0xa078b8);
-    // Bögen, nach rechts schwächer
-    for (const [r, c] of [[6, 0xfff0c0], [11, 0xffd8b0], [16, 0xf8b8b0], [21, 0xd898b8], [26, 0xa078b8]] as [number, number][]) {
-      const a = arcPts(12, 24, r * 0.7, r * 1.2, -50, 50, 20);
-      for (let i = 0; i + 3 < a.length; i += 2) if ((i / 2) % (r > 20 ? 2 : 1) === 0) p.line(a[i], a[i + 1], a[i + 2], a[i + 3], c);
-    }
-    p.sparkle(40, 16, 0xffe8c0);
-  },
-
-  // Haltegriff: eine Eisenfaust umklammert einen Stab mit leuchtender Kugel
-  haltegriff(p) {
-    p.vgrad(0, 0, 46, 52, [0x0a2a3a, 0x144a5a, 0x2a7a7a]);
-    glow(p, 23, 8, 14, 0x5ae0f0, 0.9);
-    // Stab
-    p.rect(21, 12, 4, 40, P.darkwood[2]); p.rect(21, 12, 1, 40, P.darkwood[4]); p.rect(24, 12, 1, 40, P.darkwood[0]);
-    p.fig((q) => { q.ball(23, 9, 6, ramp(0x40d0f0), 0.08); }, 0x0a2a4a);
-    p.set(20, 6, 0xffffff); p.set(21, 6, 0xffffff);
-    // Faust: vier Finger
-    p.fig((q) => {
-      q.poly([13, 25, 33, 25, 35, 38, 11, 38], P.steel[2]);
-      for (let i = 0; i < 4; i++) {
-        const y = 25 + i * 3.3;
-        q.rect(11, y, 24, 3, P.steel[i % 2 ? 2 : 3]);
-        q.rect(11, y, 24, 1, P.steel[4]);
-        q.rect(33, y, 2, 3, P.steel[1]);
-      }
-      q.rect(9, 27, 3, 11, P.steel[1]);
-      // Daumen
-      q.poly([13, 38, 22, 36, 24, 41, 15, 44], P.steel[3]);
-      // Armschiene
-      q.poly([14, 44, 32, 44, 34, 52, 12, 52], P.iron[2]);
-      q.rect(14, 44, 18, 2, P.steel[3]);
-      q.rect(12, 49, 22, 1, P.iron[0]);
-    });
-    for (const x of [13, 18, 28, 32]) p.set(x, 31, P.gold[3]);
-    p.sparkle(8, 12, 0x9af0ff); p.sparkle(38, 18, 0x9af0ff);
   },
 
   // Schneeball: ein rollender Schneeball wird immer größer

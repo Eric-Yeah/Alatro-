@@ -1,5 +1,5 @@
 import { INK, rng, ramp } from './jokerPix';
-import { PAL as P, flame, glow, hills, moon, sky, starPts, wall, type Sprite } from './jokerKit';
+import { PAL as P, flame, glow, moon, sky, starPts, wall, type Sprite } from './jokerKit';
 
 // Motive Gruppe A: einfache Jokers und Hand Bedingungen. Zeichenfläche 46 mal 52, Mitte x = 23.
 
@@ -32,31 +32,6 @@ export const SPRITES_A: Record<string, Sprite> = {
     });
     p.sparkle(31, 36, 0xffd060);
     p.sparkle(14, 26, 0xffd060);
-  },
-
-  // Treppe: steinerne Wendeltreppe im Turm führt zu einem Stern
-  treppe(p) {
-    sky(p, [0x0e1840, 0x1c2c6a, 0x3a4a8a], 22, 21);
-    moon(p, 37, 9, 5);
-    // Stufen von links unten nach rechts oben
-    for (let i = 0; i < 8; i++) {
-      const x = 1 + i * 5, y = 45 - i * 4;
-      p.rect(x, y, 6, 5, P.stone[2]);
-      p.rect(x, y, 6, 1, P.stone[4]);
-      p.rect(x, y + 1, 6, 1, P.stone[3]);
-      p.rect(x, y + 3, 6, 2, P.stone[1]);
-      p.rect(x + 5, y + 1, 1, 4, P.stone[0]);
-      p.rect(x, y + 5, 6, 47 - y - 5 > 0 ? 47 - y : 0, P.slate[1]);
-      p.set(x + 2, y + 2, P.stone[0]);
-    }
-    p.rect(0, 48, 46, 4, P.slate[0]);
-    // Geländer
-    p.line(3, 42, 38, 12, P.darkwood[3]);
-    for (let i = 0; i < 8; i++) p.rect(3 + i * 5, 42 - i * 4 + 0, 1, 4, P.darkwood[2]);
-    // Stern über der obersten Stufe
-    glow(p, 39, 5, 8, 0xfff2b0, 0.9);
-    p.poly(starPts(39, 5, 5, 2, 5), 0xffe27a);
-    p.disc(39, 5, 1, 0xffffff);
   },
 
   // Kiesel: glatte Steine am Grund eines klaren Baches
@@ -250,41 +225,6 @@ export const SPRITES_A: Record<string, Sprite> = {
     p.sparkle(8, 8, 0xdfe6ff); p.sparkle(14, 15, 0xdfe6ff);
   },
 
-  // Hochstapler: Herr mit schiefem Zylinder, Monokel und angeklebtem Schnurrbart
-  hochstapler(p) {
-    p.checks(0, 0, 46, 52, 6, 6, 0x4a2a6a, 0x5a3a7a);
-    p.rect(0, 46, 46, 6, 0x2a1a3a);
-    p.fig((q) => {
-      // Mantel und Kragen
-      q.poly([4, 52, 6, 42, 16, 38, 30, 38, 40, 42, 42, 52], 0x2a2a48);
-      q.poly([16, 38, 23, 46, 30, 38, 28, 37, 18, 37], P.white[3]);
-      q.poly([21, 44, 25, 44, 26, 48, 20, 48], P.red[2]);
-      q.rect(22, 44, 2, 3, P.red[4]);
-      // Kopf
-      q.ell(23, 29, 9, 10, P.skin[2]);
-      q.ell(23, 29, 9, 10, P.skin[2]);
-      q.rect(14, 29, 2, 4, P.skin[1]);
-      // Hut
-      q.rect(11, 17, 25, 3, 0x14101e);
-      q.rect(14, 5, 18, 13, 0x14101e);
-      q.rect(14, 12, 18, 3, P.gold[2]);
-      q.rect(15, 5, 2, 12, 0x3a3456);
-    });
-    p.shadedEll(23, 29, 9, 10, P.skin, 0.1);
-    // Hut neu darüber, damit der Rand sauber bleibt
-    p.rect(11, 18, 25, 2, 0x14101e); p.rect(12, 17, 23, 1, 0x3a3456);
-    p.rect(14, 12, 18, 3, P.gold[2]); p.rect(14, 12, 18, 1, P.gold[4]);
-    // Augen, Nase, Schnurrbart, Monokel
-    p.rect(18, 24, 3, 2, 0xffffff); p.rect(26, 24, 3, 2, 0xffffff);
-    p.set(19, 25, INK); p.set(27, 25, INK);
-    p.rect(18, 22, 4, 1, 0x3a2418); p.rect(26, 22, 4, 1, 0x3a2418);
-    p.disc(23, 29, 2, P.pink[2]); p.set(22, 28, P.pink[4]);
-    p.poly([14, 33, 22, 31, 23, 33, 24, 31, 32, 33, 30, 36, 24, 34, 23, 35, 22, 34, 16, 36], 0x2a1a14);
-    p.ring(28, 25, 4, P.gold[3]); p.line(30, 29, 33, 40, P.gold[2]);
-    p.rect(20, 38, 7, 1, 0x7a3a3a);
-    p.sparkle(8, 10, 0xffe27a); p.sparkle(39, 12, 0xffe27a);
-  },
-
   // Dreifuß: Kessel auf eisernem Dreibein über dem Feuer
   dreifuss(p) {
     sky(p, [0x0a2a22, 0x14503a, 0x2a7a4a], 6, 3);
@@ -354,31 +294,6 @@ export const SPRITES_A: Record<string, Sprite> = {
     // Rauch
     p.set(34, 2, 0xa8b0c8); p.set(36, 1, 0x8a92a8); p.set(33, 0, 0x8a92a8);
     p.rect(2, 44, 6, 2, 0x4a4660); p.rect(40, 44, 4, 2, 0x4a4660);
-  },
-
-  // Einzelgänger: ein Wolf heult allein den Mond an
-  einzelgaenger(p) {
-    sky(p, [0x0a1230, 0x2a3a6a, 0x6a82a8], 20, 41);
-    p.disc(29, 15, 14, 0x4a5a90);
-    moon(p, 29, 15, 12);
-    hills(p, 38, 3, 24, 0.5, 0x1a2444, 0x4a5a8a);
-    p.rect(0, 46, 46, 6, 0x0e1428);
-    p.fig((q) => {
-      // Felsen
-      q.poly([6, 52, 8, 44, 16, 40, 34, 40, 40, 46, 40, 52], 0x2a3050);
-      q.poly([8, 44, 16, 40, 34, 40, 32, 42, 12, 44], 0x4a5880);
-    });
-    p.fig((q) => {
-      const k = 0x151a34;
-      // Wolf sitzend, Kopf nach oben, Maul offen
-      q.poly([20, 25, 22, 17, 24, 13, 27, 11, 31, 8, 37, 3, 39, 4, 38, 7, 33, 9, 36, 11, 31, 13, 29, 16, 29, 21, 31, 28, 31, 36, 32, 42, 25, 42, 25, 37, 23, 40, 22, 42, 11, 42, 10, 38, 12, 31, 14, 27], k);
-      q.poly([22, 15, 22, 7, 26, 12], k);
-      q.path([11, 38, 6, 38, 4, 33, 6, 29], k, 2);
-    }, INK);
-    p.set(31, 10, 0xffe27a);
-    p.line(22, 26, 14, 30, 0x2a3558); p.line(25, 20, 28, 30, 0x2a3558);
-    p.path([40, 10, 43, 8], 0xcfe0ff); p.path([41, 14, 45, 13], 0xcfe0ff);
-    for (const x of [3, 6, 41, 44]) p.line(x, 51, x + 1, 47, 0x2a3a5a);
   },
 
   // Letzte Chance: eine einzelne Laterne am Ende des Stegs, die Sonne geht unter

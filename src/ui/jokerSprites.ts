@@ -9,6 +9,7 @@ import { SPRITES_G } from './jokerSpritesG';
 import { SPRITES_H } from './jokerSpritesH';
 import { SPRITES_I } from './jokerSpritesI';
 import { SPRITES_J } from './jokerSpritesJ';
+import { SPRITES_K } from './jokerSpritesK';
 
 /** Alle Joker Motive nach Joker ID. Jedes ist einzeln gezeichnet, es gibt keine gemeinsame Vorlage. */
 export const SPRITES: Record<string, Sprite> = {
@@ -22,4 +23,5 @@ export const SPRITES: Record<string, Sprite> = {
   ...SPRITES_H,
   ...SPRITES_I,
   ...SPRITES_J,
+  ...SPRITES_K,
 };

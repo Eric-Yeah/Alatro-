@@ -19,7 +19,7 @@ import { ConsumableView } from './ConsumableView';
 import { PackView, packPixelSize } from './PackView';
 import { attachPop } from './artFx';
 import { VOUCHER_H, VOUCHER_W, VoucherView } from './VoucherView';
-import { JokerView } from './JokerView';
+import { JOKER_H, JokerView } from './JokerView';
 import { drawInset, drawPlate, dropShadow, raised, sunken } from './depth';
 import { lighten } from './depthMath';
 import { bottomRounded, drawPill, liftTo } from './tileDepth';
@@ -38,6 +38,8 @@ export interface ShopCallbacks {
 
 export const SHOP_X = 380;
 export const SHOP_Y = 240;
+/** Jokers sind im Shop etwas größer als Consumables, sie sind die Hauptware */
+const SHOP_JOKER_GROW = 1.08;
 export const SHOP_W = 1040;
 export const SHOP_H = 700;
 
@@ -411,7 +413,7 @@ export function buildShop(run: RunState, cb: ShopCallbacks, animate = true): Con
     if (item.kind === 'joker') {
       const def = getJoker(item.defId)!;
       const view = new JokerView({ uid: -1, defId: item.defId, vars: {}, edition: item.edition }, 'shop');
-      view.scale.set(unit);
+      view.scale.set((h / JOKER_H) * SHOP_JOKER_GROW);
       addSlot(view, x, cardsCy, w, h, item, 'below', {
         name: def.name,
         badge: RARITY_NAMES[def.rarity],

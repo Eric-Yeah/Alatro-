@@ -1,3 +1,4 @@
+import { fineGlow } from './finePix';
 import { INK, Pix, bayer, ramp, rng, type Color, type Ramp } from './jokerPix';
 
 // Gemeinsame Bauteile für die Joker Motive: Farbleitern und Hintergründe. Jedes Motiv selbst
@@ -47,6 +48,7 @@ export function sky(p: Pix, colors: Color[], stars = 14, seed = 1, y1 = p.h) {
 
 /** Weiche, gestreute Leuchtfläche: füllt nur Pixel, die dem Dither Wert nach an der Reihe sind. */
 export function glow(p: Pix, cx: number, cy: number, r: number, c: Color, strength = 1) {
+  if (p.k > 1) return fineGlow(p, cx, cy, r, c, strength);
   for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++)
     for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
       const d = Math.hypot(x - cx, y - cy) / r;
@@ -59,9 +61,10 @@ export function glow(p: Pix, cx: number, cy: number, r: number, c: Color, streng
 
 /** Hügelkette als Silhouette von y bis zum unteren Rand. */
 export function hills(p: Pix, baseY: number, amp: number, period: number, phase: number, c: Color, c2?: Color) {
-  for (let x = 0; x < p.w; x++) {
-    const top = Math.round(baseY + Math.sin((x / period) * Math.PI * 2 + phase) * amp + Math.sin((x / period) * Math.PI * 4.3 + phase * 2) * amp * 0.35);
-    for (let y = top; y < p.h; y++) p.set(x, y, c2 && y === top ? c2 : c);
+  const s = 1 / p.k;
+  for (let x = 0; x < p.w; x += s) {
+    const top = Math.round((baseY + Math.sin((x / period) * Math.PI * 2 + phase) * amp + Math.sin((x / period) * Math.PI * 4.3 + phase * 2) * amp * 0.35) * p.k) / p.k;
+    for (let y = top; y < p.h; y += s) p.dot(x, y, c2 && y < top + 1 ? c2 : c);
   }
 }
 
@@ -103,18 +106,19 @@ export function wall(p: Pix, y0: number, y1: number, rp: Ramp, cw = 10, ch = 5) 
 /** Flamme: Tropfenform mit Kern, Spitze oben bei (x, y), Höhe h, sway biegt die Spitze zur Seite. */
 export function flame(p: Pix, x: number, y: number, h: number, big = false, sway = 0) {
   const maxw = Math.max(1.5, h / (big ? 2.6 : 3.4));
-  for (let j = 0; j < h; j++) {
-    const t = (j + 0.5) / h; // 0 Spitze, 1 Basis
+  const s = 1 / p.k;
+  for (let j = 0; j < h; j += s) {
+    const t = (j + s / 2) / h; // 0 Spitze, 1 Basis
     const half = maxw * Math.pow(Math.sin(Math.PI * Math.pow(t, 1.6)), 0.7);
     const off = sway * Math.pow(1 - t, 1.5) * (h / 6);
-    const x0 = Math.round(x + off - half), x1 = Math.round(x + off + half);
-    for (let i = x0; i <= x1; i++) {
+    const x0 = Math.round((x + off - half) * p.k) / p.k, x1 = Math.round((x + off + half) * p.k) / p.k;
+    for (let i = x0; i <= x1; i += s) {
       const d = Math.abs(i - (x + off)) / Math.max(0.5, half);
       let c = 0xe0501f;
       if (d < 0.8 && t > 0.2) c = 0xff8a2a;
       if (d < 0.55 && t > 0.38) c = 0xffc43a;
       if (d < 0.3 && t > 0.55) c = 0xfff0b0;
-      p.set(i, y + j, c);
+      p.dot(i, y + j, c);
     }
   }
 }
