@@ -9,8 +9,8 @@ import { easeOutBack, tween } from './tween';
 // einzigen Ticker für alle Objekte), Aufprall beim Berühren. Alle Zahlen stehen in data/artFx.ts.
 // Respektiert die Optionen: Grafikstufe "sparsam" schaltet das Funkeln ab, ohne Shake gibt es keinen Aufprall.
 
-/** Pixel Raster als Textur ohne Glättung (Canvas, nearest). */
-export function pixTexture(pix: Pix): Texture {
+/** Pixel Raster als Textur (Canvas), ohne Glättung oder für feine Karten in krummem Maßstab mit (`smooth`) */
+export function pixTexture(pix: Pix, smooth = false): Texture {
   const canvas = document.createElement('canvas');
   canvas.width = pix.w;
   canvas.height = pix.h;
@@ -19,7 +19,7 @@ export function pixTexture(pix: Pix): Texture {
   img.data.set(pix.toRGBA());
   ctx.putImageData(img, 0, 0);
   const tex = Texture.from(canvas);
-  tex.source.scaleMode = 'nearest';
+  tex.source.scaleMode = smooth ? 'linear' : 'nearest';
   return tex;
 }
 

@@ -10,7 +10,7 @@ const cache = new Map<string, Texture>();
 export function consumableTexture(defId: string): Texture {
   let tex = cache.get(defId);
   if (!tex) {
-    tex = pixTexture(consumableTilePix(defId));
+    tex = pixTexture(consumableTilePix(defId), true);
     cache.set(defId, tex);
   }
   return tex;

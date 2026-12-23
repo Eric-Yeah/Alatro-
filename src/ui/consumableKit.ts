@@ -1,3 +1,4 @@
+import { mix } from './finePix';
 import { INK, NONE, Pix, bayer, ramp, rng, type Color, type Ramp } from './jokerPix';
 import { PAL, arcPts, glow, hills, starPts, wall } from './jokerKit';
 
@@ -24,6 +25,19 @@ function vnoise(x: number, y: number, seed: number): number {
 
 /** Nebelwolke: gestreute Fläche in Ellipsenform, die Ränder lösen sich per Dithering auf. */
 export function cloud(p: Pix, cx: number, cy: number, rx: number, ry: number, c: Color, density = 1, seed = 1, scale = 0.13) {
+  if (p.k > 1) {
+    // Feine Fläche: weiche Wolke aus wenigen flachen Stufen statt Rasterpunkten
+    const e = 1 / p.k;
+    for (let y = Math.floor(cy - ry); y <= cy + ry; y += e)
+      for (let x = Math.floor(cx - rx); x <= cx + rx; x += e) {
+        const d = Math.hypot((x - cx) / rx, (y - cy) / ry), bg = p.dotAt(x, y);
+        if (d >= 1 || bg === NONE) continue;
+        const k = Math.min(1, (1 - d) * 1.6 * vnoise(x * scale, y * scale, seed) * density * 1.5);
+        const a = Math.round(k * 4) / 4;
+        if (a > 0) p.dot(x, y, mix(bg, c, a * 0.7));
+      }
+    return;
+  }
   for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++)
     for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
       const d = Math.hypot((x - cx) / rx, (y - cy) / ry);
@@ -104,8 +118,21 @@ export function burst(p: Pix, cx: number, cy: number, r0: number, r1: number, n:
 
 /** Zeichnet eine Form auf eine eigene Ebene und schattiert sie nach Licht von links oben (Farbleiter rp), mit Kontur. */
 export function lit(p: Pix, draw: (q: Pix) => void, cx: number, cy: number, r: number, rp: Ramp, outline: Color | null = INK, strength = 2.2) {
-  const q = new Pix(p.w, p.h);
+  const q = p.layer();
   draw(q);
+  if (p.k > 1) {
+    const e = 1 / p.k;
+    for (let y = 0; y < q.h; y += e)
+      for (let x = 0; x < q.w; x += e) {
+        if (q.dotAt(x, y) === NONE) continue;
+        const l = -((x - cx) * 0.6 + (y - cy) * 0.75) / r;
+        const t = Math.max(0, Math.min(4, Math.round((2 + l * strength) * 2) / 2)), i = Math.min(3, Math.floor(t));
+        q.dot(x, y, mix(rp[i], rp[i + 1], t - i));
+      }
+    if (outline !== null) q.outline(outline);
+    p.blit(q);
+    return;
+  }
   for (let y = 0; y < q.h; y++)
     for (let x = 0; x < q.w; x++) {
       if (q.data[y * q.w + x] === NONE) continue;

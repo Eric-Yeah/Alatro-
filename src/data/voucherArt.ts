@@ -1,26 +1,30 @@
-// Zahlen für das Pixel Art Ticket des Vouchers (Maße in Bildpunkten, Farben).
+// Zahlen für das Ticket des Vouchers (Maße in Einheiten, Farben).
 /** Vergrößerung: 44 mal 60 wird 132 mal 180 */
 export const VOUCHER_SCALE = 3;
 
 export const VOUCHER_ART = {
   w: 44,
   h: 60,
+  /** Bildpunkte je Einheit der Zeichnung */
+  k: 3,
   /** Kopfstreifen mit dem Wort Voucher */
-  headY: 6,
-  headH: 9,
-  /** Kristallkugel: Mitte und Radius */
-  ballY: 27,
-  ballR: 9,
+  headY: 4,
+  headH: 8,
+  /** Fenster mit der Kristallkugel */
+  artX: 4,
+  artY: 13,
+  artW: 36,
+  artH: 27,
+  ballR: 8,
   /** Abrisslinie mit den Kerben */
-  tearY: 41,
-  /** Namensband */
-  nameY: 44,
-  nameH: 11,
-  base: 0x3b2a86,
-  light: 0x6a52d0,
-  dark: 0x241a5c,
-  band: 0x15103c,
+  tearY: 43,
+  notchR: 2.4,
+  /** Name auf dem Abschnitt darunter */
+  nameY: 45,
+  nameH: 12,
+  corner: 4,
+  base: 0x5b3fc0,
+  sky: [0x1c1250, 0x3a2590, 0x5b3fc0],
   trim: 0xf2b92c,
-  trimLight: 0xffe27a,
-  trimDark: 0xa8741c,
+  headText: 0xffffff,
 };

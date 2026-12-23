@@ -43,13 +43,9 @@ export const DECK_VIEW = {
 /** Zeile mit dem Zuwachs direkt auf der Sternbild Karte (Fußleiste) und im Atlas */
 export const LEVEL_UP_CARD = {
   /** Schriftgröße in der Fußleiste der Karte (voller Maßstab) */
-  font: 10,
-  /** Abstand der Zahlen von der Mitte der Fußleiste */
-  gap: 11,
-  /** dunkler Grund unter den Zahlen: Breite, Höhe, Abstand von der Mitte */
-  backW: 22,
-  backH: 12,
-  backGap: 8,
+  font: 13,
+  /** Abstand der Zahlen von der Mitte der Zeile */
+  gap: 6,
   /** ab diesem Maßstab der Karte (Slot Leiste verkleinert) wird die Zeile gezeigt */
   minScale: 0.9,
 };

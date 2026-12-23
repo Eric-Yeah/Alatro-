@@ -1,10 +1,12 @@
 // Zahlen für die Pixel Art der Booster Packs: Maße je Größe, Farbwelt je Art.
-// Ein Pack ist eine Siegelhülle (Beutel mit gezackten Quetschkanten, Fenster mit Motiv, Wachssiegel, Namensband).
+// Ein Pack ist eine Siegelhülle (Beutel mit gezackten Quetschkanten, weißes Etikett mit Motiv und Name, Wachssiegel).
 // Die Größen Normal, Jumbo und Mega unterscheiden sich in Maßen, Zierrat und Siegel deutlich.
 import type { PackKind, PackSize } from './packs';
 
 /** Vergrößerung auf die Spielgröße: ein Bildpunkt sind 3 logische Punkte (44 mal 60 wird 132 mal 180) */
 export const PACK_SCALE = 3;
+/** Bildpunkte je Einheit der Zeichnung */
+export const PACK_K = 3;
 
 export interface PackDims {
   /** Maße des Beutels in Bildpunkten */
@@ -28,9 +30,9 @@ export interface PackDims {
 }
 
 export const PACK_DIMS: Record<PackSize, PackDims> = {
-  normal: { w: 44, h: 60, iw: 28, ih: 24, winY: 8, sealY: 36, sealR: 5, bandY: 43, bandH: 10, crimpTop: 7, crimpBot: 6, toothPeriod: 6, toothDepth: 2 },
-  jumbo: { w: 50, h: 68, iw: 34, ih: 28, winY: 8, sealY: 40, sealR: 6, bandY: 48, bandH: 12, crimpTop: 7, crimpBot: 6, toothPeriod: 8, toothDepth: 3 },
-  mega: { w: 56, h: 76, iw: 40, ih: 32, winY: 9, sealY: 45, sealR: 7, bandY: 55, bandH: 13, crimpTop: 8, crimpBot: 7, toothPeriod: 8, toothDepth: 3 },
+  normal: { w: 44, h: 60, iw: 30, ih: 26, winY: 8, sealY: 36, sealR: 4, bandY: 41, bandH: 11, crimpTop: 7, crimpBot: 6, toothPeriod: 6, toothDepth: 2 },
+  jumbo: { w: 50, h: 68, iw: 36, ih: 31, winY: 8, sealY: 41, sealR: 5, bandY: 47, bandH: 12, crimpTop: 7, crimpBot: 6, toothPeriod: 8, toothDepth: 3 },
+  mega: { w: 56, h: 76, iw: 42, ih: 36, winY: 9, sealY: 47, sealR: 6, bandY: 54, bandH: 13, crimpTop: 8, crimpBot: 7, toothPeriod: 8, toothDepth: 3 },
 };
 
 export interface PackPalette {

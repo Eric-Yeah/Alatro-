@@ -1,14 +1,16 @@
 import { Container, Graphics, Sprite, Text, type NineSliceSprite } from 'pixi.js';
 import { CONSUMABLE_BY_ID } from '../data/consumables';
-import { CBAND_H, CBAND_Y, CFOOT_H, CFOOT_Y, CONS_TRAY, CT_BAND_TEXT, CT_CORNER, CT_H, CT_SCALE, CT_W, RARE_CONSUMABLE_IDS, RARE_CONSUMABLE_TYPES, CONSUMABLE_FRAMES } from '../data/consumableArt';
+import { CBAND_H, CBAND_Y, CFOOT_H, CFOOT_Y, CONS_TRAY, CT_CORNER, CT_H, CT_SCALE, CT_W, RARE_CONSUMABLE_IDS, RARE_CONSUMABLE_TYPES, CONSUMABLE_FRAMES } from '../data/consumableArt';
 import { CONSUMABLE_GLOW, SHADOW_INSET, TILE_DEPTH } from '../data/tileDepth';
+import { CARD_BODY } from '../data/depth';
+import { JOKER_PAPER } from '../data/jokerArt';
 import { IDLE_FX } from '../data/artFx';
 import { hashString } from '../core/rng';
 import { addShimmer, attachPop } from './artFx';
 import { attachFloat } from './cardMotion';
 import { consumableTexture } from './consumableArt';
 import { setShadowLift } from './depth';
-import { liftTo, tileBody, tileBounds, tileGlow, tileGloss, tileShadow } from './tileDepth';
+import { liftTo, tileBounds, tileGlow, tileShadow } from './tileDepth';
 import { C, FONT_BODY, fmt, fmtMult } from './theme';
 import { COLORS } from './richText';
 import { levelUpGain } from '../core/runInfo';
@@ -22,7 +24,7 @@ const CONSUMABLE_R = CT_CORNER * CT_SCALE;
 
 let nextSeed = 0;
 
-/** Ein Consumable als Karte (Slot, Shop, Pack): Pixel Art Kachel mit Zierrahmen je Art, Name im Titelband. */
+/** Ein Consumable als Karte (Slot, Shop, Pack): weiße Karte wie die Jokers, mit Marke und Farbe je Art, Name unter dem Motiv. */
 export class ConsumableView extends Container {
   selected = false;
   /** Innerer Container (für den Aufprall, auch wenn ein Elternobjekt die Berührung auffängt) */
@@ -54,27 +56,25 @@ export class ConsumableView extends Container {
     const def = CONSUMABLE_BY_ID[defId];
     const w = CONSUMABLE_W, h = CONSUMABLE_H;
     this.fullName = def.name;
-    const tex = consumableTexture(defId);
     const rare = RARE_CONSUMABLE_TYPES.has(def.type) || RARE_CONSUMABLE_IDS.has(defId);
     const frame = CONSUMABLE_FRAMES[def.type];
     // Weicher Schatten (und bei seltenen Karten eine Leuchtkante in der Farbe der Art) unter der schwebenden Karte
     this.shadow = tileShadow(w, h, { radius: CONSUMABLE_R, inset: SHADOW_INSET.consumable });
     if (rare) this.addChild(tileGlow(w, h, { ...CONSUMABLE_GLOW, color: frame.light }, CONSUMABLE_R));
     this.addChild(this.shadow);
-    // Körper: dunkler Streifen unter der Karte
-    const bodyStrip = tileBody(tex, CT_SCALE);
-    bodyStrip.tint = frame.dark;
+    // Dicke der Karte wie bei den Spielkarten
+    const bodyStrip = new Graphics().roundRect(-w / 2, -h / 2 + CARD_BODY.dy, w, h, CONSUMABLE_R).fill(CARD_BODY.color);
     const tile = new Sprite(consumableTexture(defId));
     tile.anchor.set(0.5);
-    tile.scale.set(CT_SCALE);
+    tile.setSize(w, h);
     this.nameText = new Text({
       text: def.name,
-      style: { fontFamily: FONT_BODY, fontSize: 13, fontWeight: '800', fill: CT_BAND_TEXT, align: 'center' },
+      style: { fontFamily: FONT_BODY, fontSize: 14, fontWeight: '800', fill: JOKER_PAPER.ink, align: 'center' },
     });
     this.nameText.anchor.set(0.5);
-    this.nameText.y = -h / 2 + (CBAND_Y + CBAND_H / 2) * CT_SCALE;
+    this.nameText.y = -h / 2 + (CBAND_Y + (levelUpGain(defId) ? CBAND_H : CBAND_H + CFOOT_H) / 2) * CT_SCALE;
     this.fitName();
-    this.body.addChild(bodyStrip, tile, tileGloss(w, h, CONSUMABLE_R, rare ? 1.2 : 1), this.nameText);
+    this.body.addChild(bodyStrip, tile, this.nameText);
     this.foot = this.buildFoot(defId);
     if (this.foot) this.body.addChild(this.foot);
     // seltene Karten funkeln leicht und bekommen Glanzstreifen
@@ -102,7 +102,7 @@ export class ConsumableView extends Container {
     });
   }
 
-  /** Zeile "+15 | +1" in der Fußleiste eines Sternbilds, links Chips, rechts Mult, das Zeichen der Art bleibt in der Mitte. */
+  /** Zeile "+15 | +1" unter dem Namen eines Sternbilds, links Chips, rechts Mult. */
   private buildFoot(defId: string): Container | null {
     const gain = levelUpGain(defId);
     if (!gain) return null;
@@ -114,14 +114,7 @@ export class ConsumableView extends Container {
       t.position.set(side * LEVEL_UP_CARD.gap, y);
       return t;
     };
-    // Dunkler Grund unter den Zahlen, damit die Zierlinien der Fußleiste sie nicht stören
-    const back = new Graphics();
-    const band = CONSUMABLE_FRAMES[CONSUMABLE_BY_ID[defId].type].band;
-    for (const side of [-1, 1]) {
-      const x0 = side < 0 ? -LEVEL_UP_CARD.backW - LEVEL_UP_CARD.backGap : LEVEL_UP_CARD.backGap;
-      back.rect(x0, y - LEVEL_UP_CARD.backH / 2, LEVEL_UP_CARD.backW, LEVEL_UP_CARD.backH).fill(band);
-    }
-    c.addChild(back, mk(`+${fmt(gain.chips)}`, COLORS.dark.chips, -1), mk(`+${fmtMult(gain.mult)}`, COLORS.dark.mult, 1));
+    c.addChild(mk(`+${fmt(gain.chips)}`, COLORS.light.chips, -1), mk(`+${fmtMult(gain.mult)}`, COLORS.light.mult, 1));
     return c;
   }
 
@@ -137,7 +130,7 @@ export class ConsumableView extends Container {
     t.scale.set(1);
     if (!small) {
       t.text = this.fullName;
-      t.style.fontSize = 13;
+      t.style.fontSize = 14;
       const maxW = CONSUMABLE_W - 22;
       if (t.width > maxW) t.scale.set(maxW / t.width);
       return;

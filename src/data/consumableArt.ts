@@ -9,41 +9,36 @@ export const CT_H = 70;
 export const CT_SCALE = 2;
 /** Zeichenfläche des Motivs (quadratisch) im Fenster der Karte */
 export const CART_X = 6;
-export const CART_Y = 17;
+export const CART_Y = 6;
 export const CART_W = 40;
 export const CART_H = 40;
-/** Titelband oben: erste Zeile und Höhe, Fenster darunter */
-export const CBAND_Y = 3;
-export const CBAND_H = 11;
-/** Fußleiste mit dem Zeichen der Art: erste Zeile und Höhe */
-export const CFOOT_Y = 60;
-export const CFOOT_H = 8;
+/** Name auf dem Papier unter dem Motiv: erste Zeile und Höhe */
+export const CBAND_Y = 51;
+export const CBAND_H = 9;
+/** Zeile mit dem Zuwachs eines Sternbilds: erste Zeile und Höhe */
+export const CFOOT_Y = 59;
+export const CFOOT_H = 7;
+/** Marke der Art auf der Unterkante des Motivs: Mitte und Radius */
+export const CMARK_Y = 47;
+export const CMARK_R = 4.6;
 /** Radius der abgerundeten Kachelecken */
 export const CT_CORNER = 5;
 
-export const CT_INK = 0x120c22;
-export const CT_BAND_TEXT = 0xfff3d1;
 
-/** Farbwelt je Art: Rahmen (Licht, Grundton, Schatten), Titelband, Zierleiste (Licht, Grundton, Schatten), Zeichen */
+/** Farbwelt je Art: Linie um das Motiv, feine Zierlinie am Kartenrand, Leuchtkante seltener Karten */
 export interface ConsumableFrame {
-  light: number;
   base: number;
-  dark: number;
-  band: number;
   trim: number;
-  trimLight: number;
-  trimDark: number;
-  /** Farbe der Eckzeichen und des Zeichens in der Fußleiste */
-  glyph: number;
+  light: number;
 }
 
 export const CONSUMABLE_FRAMES: Record<ConsumableType, ConsumableFrame> = {
-  // Mitternachtsblau mit Gold
-  sternbild: { light: 0x5a78d8, base: 0x28387e, dark: 0x141e4c, band: 0x0b1030, trim: 0xf2b92c, trimLight: 0xffe27a, trimDark: 0xa8741c, glyph: 0xffe27a },
-  // Smaragd mit Gold
-  elixier: { light: 0x6fe0a8, base: 0x1f9468, dark: 0x0f5a40, band: 0x082a22, trim: 0xe6c24a, trimLight: 0xfff0a8, trimDark: 0x9a7a2a, glyph: 0xfff0a8 },
-  // Violett mit Silber
-  omen: { light: 0xc09aff, base: 0x6a2fa8, dark: 0x3a1a6a, band: 0x1c0d38, trim: 0xc8cce8, trimLight: 0xf4f6ff, trimDark: 0x7a80a8, glyph: 0xf4f6ff },
+  // Nachtblau
+  sternbild: { base: 0x2f4fb8, trim: 0xb8c6ee, light: 0x5a78d8 },
+  // Smaragd
+  elixier: { base: 0x1f9468, trim: 0xa8dcc4, light: 0x6fe0a8 },
+  // Violett
+  omen: { base: 0x7a35c0, trim: 0xd0b4ee, light: 0xc09aff },
 };
 
 /** Seltene Consumables bekommen ein leichtes Funkeln und Glanzstreifen: alle Omen und einige besondere Karten. */

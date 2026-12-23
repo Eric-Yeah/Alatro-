@@ -11,7 +11,7 @@ export function packTexture(kind: PackKind, size: PackSize): Texture {
   const key = `${kind}|${size}`;
   let tex = cache.get(key);
   if (!tex) {
-    tex = pixTexture(packTilePix(kind, size));
+    tex = pixTexture(packTilePix(kind, size), true);
     cache.set(key, tex);
   }
   return tex;

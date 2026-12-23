@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CONSUMABLES } from './data/consumables';
-import { CART_H, CART_W, CONSUMABLE_FRAMES, CT_H, CT_W, RARE_CONSUMABLE_IDS } from './data/consumableArt';
+import { FINE, JOKER_PAPER } from './data/jokerArt';
+import { CART_H, CART_W, CART_X, CART_Y, CBAND_Y, CFOOT_H, CFOOT_Y, CMARK_R, CMARK_Y, CONSUMABLE_FRAMES, CT_H, CT_W, RARE_CONSUMABLE_IDS } from './data/consumableArt';
 import { consumableArtPix, consumableTilePix, hasConsumableSprite } from './ui/consumableTile';
 import { CONSUMABLE_SPRITES } from './ui/consumableSprites';
 import { NONE, Pix } from './ui/jokerPix';
@@ -39,27 +40,25 @@ describe('Consumable Pixel Art', () => {
     }
   });
 
-  it('Kachel hat Rahmen, abgerundete Ecken und je Art eine eigene Farbwelt', () => {
-    const frames = new Set<number>();
+  it('Karte: weißes Papier, durchsichtige Ecken und je Art eine eigene Farbe um das Motiv', () => {
+    const k = FINE.k, lines = new Set<number>(), trims = new Set<number>();
     for (const [id, type] of [['sternbild_pair', 'sternbild'], ['elixier_gold', 'elixier'], ['omen_blutmond', 'omen']] as const) {
-      const t = consumableTilePix(id);
-      expect(t.w).toBe(CT_W);
-      expect(t.h).toBe(CT_H);
-      expect(t.get(0, 0), 'Ecke ist durchsichtig').toBe(NONE);
-      expect(t.get(CT_W - 1, CT_H - 1)).toBe(NONE);
-      expect(t.get(CT_W / 2, 0)).not.toBe(NONE);
-      frames.add(t.get(2, 20));
-      expect(t.get(1, 20)).toBe(CONSUMABLE_FRAMES[type].light);
+      const c = consumableTilePix(id);
+      expect(c.w).toBe(CT_W * k);
+      expect(c.h).toBe(CT_H * k);
+      expect(c.get(0, 0), 'Ecke ist durchsichtig').toBe(NONE);
+      expect(c.get(c.w - 1, c.h - 1)).toBe(NONE);
+      const mid = Math.floor((CART_Y + CART_H / 2) * k);
+      expect(c.get(2, mid)).toBe(JOKER_PAPER.face);
+      expect(c.get(4, mid)).toBe(CONSUMABLE_FRAMES[type].trim);
+      expect(c.get(CART_X * k - 1, mid)).toBe(CONSUMABLE_FRAMES[type].base);
+      // Marke der Art auf der Unterkante des Motivs
+      expect(c.get(Math.floor((CT_W / 2 - CMARK_R + 0.5) * k), CMARK_Y * k)).toBe(CONSUMABLE_FRAMES[type].base);
+      // Platz für Name und Zuwachs bleibt frei
+      for (let y = CBAND_Y * k + k; y < (CFOOT_Y + CFOOT_H) * k; y++) for (let x = CART_X * k; x < (CART_X + CART_W) * k; x++) if (y > (CMARK_Y + CMARK_R + 2) * k) expect(c.get(x, y)).toBe(JOKER_PAPER.face);
+      lines.add(CONSUMABLE_FRAMES[type].base); trims.add(CONSUMABLE_FRAMES[type].trim);
     }
-    expect(frames.size).toBe(3);
-  });
-
-  it('Karten verschiedener Arten unterscheiden sich im Rahmen deutlich', () => {
-    const a = consumableTilePix('sternbild_pair'), b = consumableTilePix('elixier_gold'), c = consumableTilePix('omen_blutmond');
-    // Rahmen (ohne Fenster): äußerer Streifen links, 3 Bildpunkte breit
-    const edge = (t: Pix) => [1, 2, 3].map((x) => t.get(x, 30));
-    expect(edge(a)).not.toEqual(edge(b));
-    expect(edge(b)).not.toEqual(edge(c));
-    expect(edge(a)).not.toEqual(edge(c));
+    expect(lines.size).toBe(3);
+    expect(trims.size).toBe(3);
   });
 });

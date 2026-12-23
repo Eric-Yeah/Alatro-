@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { PACKS, type PackKind, type PackSize } from './data/packs';
 import { IDLE_FX, OPEN_FX, POP_FX } from './data/artFx';
-import { PACK_DIMS, PACK_PALETTES } from './data/packArt';
+import { PACK_DIMS, PACK_K, PACK_PALETTES } from './data/packArt';
 import { PACK_MOTIFS } from './ui/packArtSprites';
+import { JOKER_PAPER } from './data/jokerArt';
 import { packTilePix } from './ui/packTile';
 import { NONE, Pix } from './ui/jokerPix';
 
@@ -38,11 +39,11 @@ describe('Pack Pixel Art', () => {
       let lastArea = 0;
       for (const s of SIZES) {
         const t = packTilePix(k, s);
-        expect(t.w).toBe(PACK_DIMS[s].w);
-        expect(t.h).toBe(PACK_DIMS[s].h);
+        expect(t.w).toBe(PACK_DIMS[s].w * PACK_K);
+        expect(t.h).toBe(PACK_DIMS[s].h * PACK_K);
         expect(t.get(0, 0)).toBe(NONE);
         expect(t.get(t.w - 1, t.h - 1)).toBe(NONE);
-        expect(t.get(t.w / 2, t.h / 2)).not.toBe(NONE);
+        expect(t.get(Math.floor(t.w / 2), Math.floor(t.h / 2))).not.toBe(NONE);
         expect(t.w * t.h).toBeGreaterThan(lastArea * 1.15);
         lastArea = t.w * t.h;
       }
@@ -54,9 +55,15 @@ describe('Pack Pixel Art', () => {
       const tiles = KINDS.map((k) => ({ k, p: packTilePix(k, s) }));
       for (let i = 0; i < tiles.length; i++) {
         for (let j = i + 1; j < tiles.length; j++) {
-          let same = 0;
-          for (let n = 0; n < tiles[i].p.data.length; n++) if (tiles[i].p.data[n] === tiles[j].p.data[n]) same++;
-          expect(same / tiles[i].p.data.length, `${tiles[i].k} und ${tiles[j].k} (${s}) sind zu ähnlich`).toBeLessThan(0.5);
+          // weißes Etikett und durchsichtiger Rand sind bei allen gleich und zählen nicht mit
+          let same = 0, all = 0;
+          for (let n = 0; n < tiles[i].p.data.length; n++) {
+            const a = tiles[i].p.data[n], b = tiles[j].p.data[n];
+            if (a === b && (a === NONE || a === JOKER_PAPER.face)) continue;
+            all++;
+            if (a === b) same++;
+          }
+          expect(same / all, `${tiles[i].k} und ${tiles[j].k} (${s}) sind zu ähnlich`).toBeLessThan(0.5);
         }
       }
     }
