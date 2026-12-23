@@ -1,6 +1,16 @@
-# Übergabe: Stand nach den neuen Jokers (Version 0.16.0)
+# Übergabe: Stand nach dem neuen Hauptmenü (Version 0.17.0)
 
-Stand: 21.12.2026. Arbeitsbranch `claude/pensive-gates-z49czs`, noch nicht auf dem Deploy Branch.
+Stand: 23.12.2026. Arbeitsbranch `claude/pensive-gates-z49czs`, noch nicht auf dem Deploy Branch.
+
+## Version 0.17.0: Neues Hauptmenü
+
+* **Menü:** `src/ui/HomeView.ts` (Logo, Leiste, zwei kleine Felder), Maße und Farben in `src/data/home.ts`. Fenster dahinter in `src/ui/MenuWindows.ts`: Spielen, Sammlung, Hilfe. `backBar` ist der orange Zurück Balken.
+* **Logo:** `src/ui/logo.ts` rastert die eigene Titelschrift und zeichnet Körper, Kontur und Schein. Zahlen in `LOGO`. `aceCard` ist auch die Karte der Blende.
+* **Strudel:** `swirl` in `MOODS.menu` (`src/data/juice.ts`), Rechnung in `src/ui/Background.ts`.
+* **Optionen:** `src/ui/OptionsView.ts` ist jetzt ein Fenster mit Reitern, Maße in `src/data/optionsLayout.ts`.
+* **Ende eines Runs:** `src/ui/RunReport.ts`, `showRunEnd` in `Game.ts`, nächste Belohnung aus `nextRoadGoal` (`src/trophies.ts`).
+* **Karten:** Consumables, Packs und Vouchers nutzen wie die Jokers `src/ui/paper.ts`.
+* **Als Nächstes:** auf dem iPad prüfen: Bildrate des Strudels (O152), Lesbarkeit der kleinen Hinweise.
 
 ## Version 0.16.0: Neue Jokers
 
@@ -8,7 +18,6 @@ Stand: 21.12.2026. Arbeitsbranch `claude/pensive-gates-z49czs`, noch nicht auf d
 * **Zeichenfläche:** Motive sind weiter Code auf 46 mal 52 Einheiten. `FinePix` (`src/ui/finePix.ts`) malt dieselben Aufrufe mit zwei Bildpunkten je Einheit, halbe Einheiten sind also möglich. Ebenen in Motiven immer mit `p.layer()` anlegen.
 * **Figuren:** `src/ui/jokerSpritesK.ts` enthält Bausteine für Gesicht, Gewand, Kapuze, Hut und Hand und 34 neue Motive.
 * **Vorschau:** `npx vite-node tools/jokersheet.ts --out ORDNER --scale 3 --cols 6 --ids funke,treppe`.
-* **Als Nächstes:** Consumables, Packs und Vouchers im gleichen Stil (O150).
 
 ## Version 0.15.0: Neuer Tisch
 
