@@ -2,7 +2,7 @@ import { Container, Graphics, Rectangle, Ticker } from 'pixi.js';
 import { BEVEL, SHADOW } from '../data/depth';
 import { SHOP_DEPTH, SIGN_DEPTH } from '../data/tileDepth';
 import { SUIT_NAMES, isRankless, rankLabel } from '../core/cards';
-import { canBuyAndUse, canBuyCard, PACK_BY_ID, rerollCost, VOUCHER_BY_ID } from '../core/game';
+import { canAfford, canBuyAndUse, canBuyCard, PACK_BY_ID, rerollCost, VOUCHER_BY_ID } from '../core/game';
 import { getJoker, jokerDescription } from '../core/jokers';
 import { richText } from './richText';
 import { t } from '../i18n';
@@ -281,7 +281,7 @@ export function buildShop(run: RunState, cb: ShopCallbacks, animate = true): Con
   const cost = rerollCost(run);
   const rr = new Button('Reroll', L.btnW, L.btnH, C.green, () => cb.reroll(), 32);
   rr.position.set(L.pad + L.btnW / 2, L.pad + L.btnH + 28 + L.btnH / 2);
-  rr.enabled = run.money >= cost;
+  rr.enabled = canAfford(run, cost);
   rr.nudgeText(-18);
   const price = label(cost === 0 ? t('Gratis') : `$${cost}`, 34, C.money);
   price.position.set(L.btnW / 2, L.btnH / 2 + 24);
@@ -334,7 +334,7 @@ export function buildShop(run: RunState, cb: ShopCallbacks, animate = true): Con
     item.addChild(view);
     // Preisfahne über der Ansicht, damit sie beim Aufprall sichtbar bleibt
     if (priceInfo) {
-      const tag = priceTag(priceInfo.price, run.money >= priceInfo.price);
+      const tag = priceTag(priceInfo.price, canAfford(run, priceInfo.price));
       tag.y = -h / 2;
       item.addChild(tag);
     }
@@ -406,7 +406,7 @@ export function buildShop(run: RunState, cb: ShopCallbacks, animate = true): Con
       slotLayer.addChild(emptySlot(x, cardsCy, w, h));
       return;
     }
-    const affordable = run.money >= item.price;
+    const affordable = canAfford(run, item.price);
     const can = canBuyCard(run, i);
     const why = !affordable ? t('Zu wenig Geld') : t('Kein freier Platz');
     const buy: Action = { text: t('Kaufen'), color: C.green, enabled: can, run: () => cb.buyCard(i) };
@@ -462,7 +462,7 @@ export function buildShop(run: RunState, cb: ShopCallbacks, animate = true): Con
   const rowCy = L.rowY + L.rowH / 2 + 8;
   if (shop.voucher) {
     const v = VOUCHER_BY_ID[shop.voucher.voucherId];
-    const can = run.money >= shop.voucher.price;
+    const can = canAfford(run, shop.voucher.price);
     const view = new VoucherView(v.name);
     addSlot(view, vcx, rowCy, VOUCHER_W, VOUCHER_H, shop.voucher, 'above', {
       name: v.name,
@@ -489,7 +489,7 @@ export function buildShop(run: RunState, cb: ShopCallbacks, animate = true): Con
     }
     const def = PACK_BY_ID[p.packId];
     const color = def.kind === 'joker' ? C.mult : def.kind === 'karten' ? C.chips : CONSUMABLE_COLORS[def.kind];
-    const can = run.money >= p.price;
+    const can = canAfford(run, p.price);
     const { w: pw0, h: ph0 } = packPixelSize(def);
     const pv = new PackView(def);
     addSlot(pv, x, rowCy, pw0, ph0, p, 'above', {

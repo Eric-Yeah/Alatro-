@@ -170,9 +170,9 @@ export function wrapText(text: string, width: number, size = 16, color = C.text,
 }
 
 /** Full-screen dimmer that blocks input below it. */
-export function overlay(w: number, h: number): Container {
+export function overlay(w: number, h: number, left = -VIEW_BLEED): Container {
   const c = new Container();
-  const dim = new Graphics().rect(-VIEW_BLEED, -VIEW_BLEED, w + 2 * VIEW_BLEED, h + 2 * VIEW_BLEED).fill({ color: 0x10171b, alpha: 0.5 });
+  const dim = new Graphics().rect(left, -VIEW_BLEED, w + VIEW_BLEED - left, h + 2 * VIEW_BLEED).fill({ color: 0x10171b, alpha: 0.5 });
   dim.eventMode = 'static';
   c.addChild(dim);
   c.alpha = 0;

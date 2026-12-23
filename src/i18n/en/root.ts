@@ -21,7 +21,7 @@ const dict: Record<string, string> = {
   'Selten im Shop, erst ab Ante {min}.': 'Rare in the shop, from Ante {min} on.',
   'Ein Sternbild. Kauf Sternbild Packs oder spiele Hände seltener Art.': 'A Constellation. Buy Constellation Packs or play rarer hands.',
   'Ein Elixier. Es steckt in Elixier Packs und im Shop.': 'An Elixir. It is found in Elixir Packs and in the shop.',
-  'Ein Omen. Es steckt in Omen Packs und im Shop.': 'An Omen. It is found in Omen Packs and in the shop.',
+  'Ein Omen. Es steckt in Omen Packs.': 'An Omen. It is found in Omen Packs.',
   'Ein Upgrade. Der Basis Voucher dazu muss zuerst gekauft sein.': 'An upgrade. Its base Voucher must be bought first.',
   'Wird im Shop als Voucher des Antes angeboten.': 'Offered in the shop as the Voucher of the Ante.',
   'Eine Skip Belohnung, erst ab Ante {min}.': 'A Skip reward, from Ante {min} on.',

@@ -163,7 +163,7 @@ export function collectionHint(e: CollectionEntry): string {
     }
     case 'consumable':
       return e.group === 'sternbild' ? t('Ein Sternbild. Kauf Sternbild Packs oder spiele Hände seltener Art.')
-        : e.group === 'elixier' ? t('Ein Elixier. Es steckt in Elixier Packs und im Shop.') : t('Ein Omen. Es steckt in Omen Packs und im Shop.');
+        : e.group === 'elixier' ? t('Ein Elixier. Es steckt in Elixier Packs und im Shop.') : t('Ein Omen. Es steckt in Omen Packs.');
     case 'voucher':
       return e.group === 'Upgrade' ? t('Ein Upgrade. Der Basis Voucher dazu muss zuerst gekauft sein.') : t('Wird im Shop als Voucher des Antes angeboten.');
     case 'tag': {

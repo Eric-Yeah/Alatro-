@@ -3,7 +3,7 @@ import { BLIND_KINDS, BLIND_NAMES, FINAL_ANTE, blindReward, blindTarget, type Bl
 import { SUIT_NAMES, sortByRank, sortBySuit, type Card } from '../core/cards';
 import {
   TAG_BY_ID, PACK_BY_ID, afterHand, buyAndUse, buyCard, buyPack, buyVoucher, canPick, canSwapJoker, canUseConsumable, cashOut, closePack, createRun,
-  discardHand, leaveShop, pickFromPack, playHand, reroll, selectBlind, sellConsumable, sellJoker as sellJokerAction, skipBlind, swapJokerFromPack,
+  discardHand, leaveShop, pickFromPack, playHand, reroll, selectBlind, sellConsumable, sellJoker as sellJokerAction, settleRound, skipBlind, swapJokerFromPack,
   useConsumable,
 } from '../core/game';
 import { consumableCapacity, consumableSellValue, isRoundOnlyConsumable, type UseResult } from '../core/consumables';
@@ -159,6 +159,8 @@ export class Game {
 
   /** Einführungsrunde: Ablauf (null außerhalb der Einführung), Hinweisfeld und Zeiger Ziele */
   private tut: TutorialFlow | null = null;
+  /** Run der Einführung. Er wird nie gespeichert, auch nicht von Animationen, die nach dem Verlassen noch auslaufen */
+  private guideRun: RunState | null = null;
   private guide: Guide;
   private refs: Record<string, Container | undefined> = {};
   private jokerTray: Container | null = null;
@@ -467,7 +469,7 @@ export class Game {
     this.deckPile.hitArea = new Rectangle(DECK_X - CARD_W / 2 - 10, DECK_Y - CARD_H / 2 - 10, CARD_W + 20, CARD_H + 80);
     this.deckPile.eventMode = 'static';
     this.deckPile.cursor = 'pointer';
-    this.deckPile.on('pointertap', () => this.openDeck(() => this.clearOverlay()));
+    this.deckPile.on('pointertap', () => this.openDeck(() => this.showPhaseOverlay()));
     tb.addChild(this.deckPile);
     this.deckFx = new DeckFx(this.deckPile, this.deckCount, DECK_X, DECK_Y);
 
@@ -880,7 +882,8 @@ export class Game {
       if (!dragging) return;
       dragging = false;
       v.off('globalpointermove', onMove);
-      const run = this.run!;
+      const run = this.run;
+      if (!run) return;
       if (moved) {
         const n = run.jokers.length;
         const from = run.jokers.findIndex((j) => j.uid === v.joker.uid);
@@ -895,7 +898,8 @@ export class Game {
         run.jokers.splice(to, 0, j);
         this.layoutJokers();
         this.refreshInfo();
-        this.persist();
+        // Während einer Hand nicht mitten im Ablauf speichern, das erledigt die Hand am Ende selbst
+        if (!this.busy) this.persist();
       } else {
         this.showJokerTooltip(v);
       }
@@ -1111,7 +1115,9 @@ export class Game {
     if (res.consumables.length) extra.push(t('{n} erzeugt', { n: res.consumables.length }));
     this.toast(res.message + (extra.length ? ` (${extra.join(', ')})` : ''), C.accent);
     this.persist();
+    this.notifyRescue();
     if (run.phase === 'gameOver') this.showGameOver();
+    else if (run.phase === 'roundWon') this.showRoundWon();
     else if (run.phase === 'shop') this.renderShop();
   }
 
@@ -1252,6 +1258,7 @@ export class Game {
 
     if (result.destroyJokers.length) await this.burnJokers(result.destroyJokers);
     await this.flyAway(sel);
+    if (this.run !== run) return;
     this.setHandDisplay('', null, 0, 0);
     this.persist();
 
@@ -1260,11 +1267,13 @@ export class Game {
     this.notifyRescue();
     if (run.phase === 'roundWon') {
       await wait(250);
+      if (this.run !== run) return;
       this.busy = false;
       this.showRoundWon();
       return;
     }
     await this.drawCards(drawn);
+    if (this.run !== run) return;
     this.busy = false;
     if (run.phase === 'gameOver') {
       this.showGameOver();
@@ -1389,6 +1398,7 @@ export class Game {
     if (spektakel.enabled()) for (const v of sel.slice(0, 5)) spektakel.puff(this.spk(v), 0xb48cff);
     this.layoutHand();
     await this.flyAway(sel);
+    if (this.run !== run) return;
     const drawn = afterHand(run);
     this.persist();
     this.notifyRescue();
@@ -1399,6 +1409,7 @@ export class Game {
       return;
     }
     await this.drawCards(drawn);
+    if (this.run !== run) return;
     this.busy = false;
     if (run.phase === 'gameOver') {
       this.showGameOver();
@@ -1448,7 +1459,8 @@ export class Game {
     this.closeTooltip();
     // Der Home Bildschirm tritt hinter dem Fenster zurück und bleibt nur matt zu sehen
     if (this.homeVisible()) tween(this.homeLayer, { alpha: HOME_BEHIND }, 160);
-    const o = overlay(VIEW_W, VIEW_H);
+    // Fenster über dem Tisch lassen die Punktesäule bedienbar (Menü, Run Info)
+    const o = overlay(VIEW_W, VIEW_H, onTable ? SIDEBAR.x + SIDEBAR.w + SIDEBAR.strip : undefined);
     const box = new Container();
     box.addChild(raised(w, h, color, { radius: WINDOW.radius, alpha: WINDOW.alpha, rim: true, shadow: SHADOW.plate }));
     box.pivot.set(w / 2, h / 2);
@@ -1480,11 +1492,12 @@ export class Game {
 
   /** Zeigt den Bildschirm, der zur Phase des Runs passt. */
   private showPhase() {
-    const run = this.run!;
+    const run = this.run;
+    if (!run) return;
     switch (run.phase) {
       case 'blindSelect': this.showBlindSelect(); break;
       case 'roundWon': this.showRoundWon(); break;
-      case 'shop': this.showShop(); break;
+      case 'shop': this.showAfterCashOut(); break;
       case 'pack': this.showPack(); break;
       case 'gameOver': this.showGameOver(); break;
       default: this.clearOverlay();
@@ -1493,6 +1506,22 @@ export class Game {
 
   private startNewRun() {
     this.showRunSetup();
+  }
+
+  /** Nach Run Info oder Deck Ansicht: zurück zum Fenster der Phase. Der Shop liegt darunter und bleibt stehen. */
+  private showPhaseOverlay() {
+    if (this.run?.phase === 'shop') this.clearOverlay();
+    else this.showPhase();
+  }
+
+  /** Shop, davor einmalig der Siegbildschirm (auch wenn die App vor ihm geschlossen wurde) */
+  private showAfterCashOut() {
+    const run = this.run!;
+    if (run.won && !run.winShown) {
+      run.winShown = true;
+      this.persist();
+      this.showRunWon();
+    } else this.showShop();
   }
 
   private beginNewRun(deckId: string, opts: { stakeId?: string; level?: number; seed?: string; daily?: { date: string; twistId: string } }) {
@@ -1528,6 +1557,8 @@ export class Game {
     this.runUnlocked = [];
     this.runStartKeys = this.knownKeys = loadDiscovered();
     this.run = run;
+    // Stände, die mitten in einer Hand gespeichert wurden, wieder spielbar machen
+    settleRound(run);
     this.syncJokers();
     this.syncConsumables();
     // Gespeicherter Run im Zustand roundWon: die Pokale der Runde sind vielleicht noch nicht verbucht
@@ -1544,8 +1575,13 @@ export class Game {
   // ────────────────────────────────────────────────────────────── Fortschritt und Erfolge
 
   /** Speichert den Run und übernimmt seinen Stand ins Profil (Statistik, Erfolge). In der Einführung wird nichts gespeichert. */
+  private isGuideRun(): boolean {
+    return !!this.tut || (!!this.run && this.run === this.guideRun);
+  }
+
   private persist() {
-    if (this.tut) return;
+    // Ohne Run nichts tun: saveRun(null) würde den gespeicherten Run löschen
+    if (!this.run || this.isGuideRun()) return;
     saveRun(this.run);
     this.trackProgress();
     this.announceDiscoveries();
@@ -1565,7 +1601,7 @@ export class Game {
 
   private trackProgress() {
     const run = this.run;
-    if (!run || this.tut) return;
+    if (!run || this.isGuideRun()) return;
     const p = getProfile();
     const changed = observeRun(p, run);
     const fresh = evaluateAchievements(p, run, { collection: collectionProgress().fraction });
@@ -1583,7 +1619,7 @@ export class Game {
    */
   private trackTrophies() {
     const run = this.run;
-    if (!run || this.tut) return;
+    if (!run || this.isGuideRun()) return;
     const p = getProfile();
     const gain = observeTrophies(p, run);
     if (gain) {
@@ -1814,7 +1850,7 @@ export class Game {
     this.clearScreen();
     this.busy = false;
     this.tut = new TutorialFlow();
-    this.run = createTutorialRun();
+    this.run = this.guideRun = createTutorialRun();
     this.syncJokers();
     this.syncConsumables();
     this.refreshInfo();
@@ -2212,7 +2248,7 @@ export class Game {
     const run = this.run;
     if (!run) return;
     const { box } = this.modal(RUN_INFO_W, RUN_INFO_H, C.panelDark);
-    buildRunInfo(box, run, () => this.clearOverlay(), tab, () => this.openDeck(() => this.showRunInfo('deck')));
+    buildRunInfo(box, run, () => this.showPhaseOverlay(), tab, () => this.openDeck(() => this.showRunInfo('deck')));
   }
 
   /** Öffnet die Deck Ansicht, sofern gerade keine Animation läuft und keine Einführung. `back` stellt danach den vorigen Zustand wieder her. */
@@ -2399,6 +2435,7 @@ export class Game {
       juice(this.moneyText);
     }
     await this.drawCards([...run.round!.hand]);
+    if (this.run !== run) return;
     this.busy = false;
     this.persist();
     this.notifyGuide('blindStarted');
@@ -2485,6 +2522,8 @@ export class Game {
     box.addChild(total);
     const btn = new Button(t('Einkassieren {amount}', { amount: '$' + e.total }), 360, 76, C.money, async () => {
       btn.enabled = false;
+      // Bis der Shop steht, bleiben Menü und Run Info gesperrt
+      this.busy = true;
       sfx.coins(e.total);
       const remaining = run.round!.hand.map((c) => this.cardViews.get(c.id)!).filter(Boolean);
       const pileBefore = run.round!.drawPile.length;
@@ -2499,15 +2538,11 @@ export class Game {
       // refreshInfo hat den Stapel schon ausgeblendet, für das Einziehen bleibt er sichtbar
       this.deckPile.visible = true;
       await this.flyAway(remaining, { from: pileBefore, to: run.deck.length });
+      if (this.run !== run) return;
+      this.busy = false;
       this.deckPile.visible = false;
       this.clearCardViews();
-      if (run.won && !run.winShown) {
-        run.winShown = true;
-        this.persist();
-        this.showRunWon();
-      } else {
-        this.showShop();
-      }
+      this.showAfterCashOut();
     }, 28);
     btn.position.set(290, boxH - 75);
     box.addChild(btn);
@@ -2817,7 +2852,9 @@ export class Game {
         opts = { stakeId: ladder[Math.min(ladder.length - 1, at + 1)].id };
       }
     }
-    this.beginNewRun(run.deckId, { ...opts, ...(sameSeed ? { seed: run.seed } : {}) });
+    // Der Tageslauf bleibt beim Wiederholen ein Tageslauf, mit derselben Wandlung
+    const daily = sameSeed && run.daily && run.twistId ? { daily: { date: run.daily, twistId: run.twistId } } : {};
+    this.beginNewRun(run.deckId, { ...opts, ...(sameSeed ? { seed: run.seed } : {}), ...daily });
   }
 
   /** Gibt es eine härtere Stufe als die des Runs? */
@@ -2831,7 +2868,7 @@ export class Game {
 
   private showGameOver() {
     const run = this.run!;
-    if (!this.tut) saveRun(null);
+    if (!this.isGuideRun()) saveRun(null);
     sfx.lose();
     haptics.lose();
     this.fx.shake(12);

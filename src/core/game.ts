@@ -382,6 +382,11 @@ export function openShop(run: RunState) {
 }
 
 /** Rechnet alle Preise des offenen Shops neu, z. B. nachdem ein Rabatt dazukam oder wegfiel. Gratis bleibt gratis. */
+/** Reicht das Geld? Was nichts kostet, geht auch bei Schulden (Boss Effekte können das Geld unter null drücken). */
+export function canAfford(run: RunState, price: number): boolean {
+  return price <= 0 || run.money >= price;
+}
+
 function repriceShop(run: RunState) {
   for (const item of run.shop?.cards ?? []) {
     if (!item || (item.kind === 'joker' && item.free)) continue;
@@ -410,7 +415,7 @@ export function reroll(run: RunState): boolean {
   const s = run.shop;
   if (!s || run.phase !== 'shop') return false;
   const cost = rerollCost(run);
-  if (run.money < cost) return false;
+  if (!canAfford(run, cost)) return false;
   run.money -= cost;
   if (s.freeRerolls > 0) s.freeRerolls--;
   else s.rerollsUsed++;
@@ -427,7 +432,7 @@ export function reroll(run: RunState): boolean {
 
 export function canBuyCard(run: RunState, index: number): boolean {
   const item = run.shop?.cards[index];
-  if (!item || run.money < item.price) return false;
+  if (!item || !canAfford(run, item.price)) return false;
   if (item.kind === 'joker') return canAddJoker(run, item.edition);
   if (item.kind === 'consumable') return freeConsumableSlots(run) > 0;
   return true;
@@ -452,7 +457,7 @@ export function buyCard(run: RunState, index: number): boolean {
 /** Consumable ohne Karten Ziel kaufen und sofort benutzen, ohne einen Slot zu belegen. */
 export function canBuyAndUse(run: RunState, index: number): boolean {
   const item = run.shop?.cards[index];
-  if (item?.kind !== 'consumable' || run.money < item.price) return false;
+  if (item?.kind !== 'consumable' || !canAfford(run, item.price)) return false;
   const def = consumableDef(item.defId);
   return !!def && !def.targets && canUseConsumable(run, item.defId, [], 'direct');
 }
@@ -460,16 +465,18 @@ export function canBuyAndUse(run: RunState, index: number): boolean {
 export function buyAndUse(run: RunState, index: number): UseResult | null {
   if (!canBuyAndUse(run, index)) return null;
   const item = run.shop!.cards[index] as ShopItem & { kind: 'consumable' };
+  const slots = shopSlotCount(run);
   const res = useDirect(run, item.defId);
   if (!res) return null;
   run.money -= item.price;
   run.shop!.cards[index] = null;
+  refreshOpenShop(run, slots);
   return res;
 }
 
 export function buyVoucher(run: RunState): boolean {
   const v = run.shop?.voucher;
-  if (!v || run.money < v.price) return false;
+  if (!v || !canAfford(run, v.price)) return false;
   run.money -= v.price;
   const slots = shopSlotCount(run);
   run.vouchers.push(v.voucherId);
@@ -482,7 +489,7 @@ export function buyVoucher(run: RunState): boolean {
 
 export function buyPack(run: RunState, index: number): boolean {
   const p = run.shop?.packs[index];
-  if (!p || run.money < p.price) return false;
+  if (!p || !canAfford(run, p.price)) return false;
   run.money -= p.price;
   run.shop!.packs[index] = null;
   openPack(run, p.packId, 'shop');
@@ -563,12 +570,18 @@ export function canSwapJoker(run: RunState, index: number, replaceUid: number): 
 /** Ersetzt einen eigenen Joker durch den gewählten Joker des Packs (verkauft den alten, nimmt den neuen). */
 export function swapJokerFromPack(run: RunState, index: number, replaceUid: number): boolean {
   if (!canSwapJoker(run, index, replaceUid)) return false;
+  const slots = shopSlotCount(run);
   if (!sellJoker(run, replaceUid)) return false;
-  return pickFromPack(run, index) === true;
+  return takeFromPack(run, index, [], slots) === true;
 }
 
 /** Wählt eine Karte. Consumables aus Packs werden sofort benutzt, targetIds sind die Ziel Karten. */
 export function pickFromPack(run: RunState, index: number, targetIds: number[] = []): UseResult | boolean {
+  return takeFromPack(run, index, targetIds, shopSlotCount(run));
+}
+
+/** slotsBefore: Shop Plätze vor der Aktion. Ein neuer Joker kann den offenen Shop billiger oder größer machen. */
+function takeFromPack(run: RunState, index: number, targetIds: number[], slotsBefore: number): UseResult | boolean {
   if (!canPick(run, index, targetIds)) return false;
   const p = run.pack!;
   const o = p.options[index]!;
@@ -576,6 +589,7 @@ export function pickFromPack(run: RunState, index: number, targetIds: number[] =
   if (o.kind === 'joker') addJoker(run, o.defId, { edition: o.edition, buyPrice: getJoker(o.defId)?.cost });
   else if (o.kind === 'card') run.deck.push(o.card);
   else result = useDirect(run, o.defId, targetIds);
+  refreshOpenShop(run, slotsBefore);
   p.options[index] = null;
   p.picksLeft--;
   if (p.picksLeft <= 0 || p.options.every((x) => !x)) closePack(run);
@@ -592,12 +606,21 @@ export function closePack(run: RunState) {
 
 
 /**
- * Benutzt ein Consumable aus dem Slot. Zerstörte Karten können die Hand leeren: dann ist die
- * Runde verloren, wenn auch der Nachziehstapel leer ist.
+ * Bringt eine laufende Runde in einen spielbaren Zustand: geschafft, gerettet, verloren oder leere Hand
+ * nachgezogen. Ohne Nachziehen wären bei leerer Hand weder Play Hand noch Discard möglich.
  */
+export function settleRound(run: RunState) {
+  if (run.phase !== 'round' || !run.round) return;
+  if (isRoundWon(run) || isRoundLost(run) || run.round.hand.length === 0) afterHand(run);
+}
+
+/** Benutzt ein Consumable aus dem Slot. Zerstörte Karten können die Hand leeren, erzeugte Jokers den offenen Shop ändern. */
 export function useConsumable(run: RunState, uid: number, targetIds: number[] = []): UseResult | null {
+  const slots = shopSlotCount(run);
   const res = useFromSlot(run, uid, targetIds);
-  if (res && run.phase === 'round' && isRoundLost(run)) run.phase = 'gameOver';
+  if (!res) return null;
+  settleRound(run);
+  refreshOpenShop(run, slots);
   return res;
 }
 
