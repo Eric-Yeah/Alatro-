@@ -8,6 +8,13 @@ const ed = nameOf.edition;
 const track = nameOf.track;
 
 const EN: Record<string, { title: string; items: Item[] }> = {
+  '0.17.2': {
+    title: 'Security',
+    items: [
+      'Security: Only the game\'s own code can run now, and data only goes to its own sync server.',
+      'Security: Build and test tools updated to the latest versions.',
+    ],
+  },
   '0.17.1': {
     title: 'Bug Fixes',
     items: [

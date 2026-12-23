@@ -19,6 +19,10 @@ create table if not exists public.saves (
   constraint saves_payload_size check (length(payload) <= 2000000)
 );
 
+-- Seit 0.17.2: Zeitpunkt der Anlage, Grundlage für die Grenze neuer Einträge in sync_push
+alter table public.saves add column if not exists created_at timestamptz not null default now();
+create index if not exists saves_created_at_idx on public.saves (created_at);
+
 alter table public.saves enable row level security;
 revoke all on public.saves from anon, authenticated;
 
@@ -36,6 +40,7 @@ $$;
 
 -- Einen Eintrag schreiben. p_base_rev ist die Revision, auf der der Client aufbaut (0 = neu).
 -- Ist die Revision auf dem Server inzwischen höher, wird abgelehnt und die aktuelle Revision gemeldet.
+-- Neue Einträge sind begrenzt (error 'limit').
 create or replace function public.sync_push(
   p_id text, p_key text, p_payload text, p_version integer, p_base_rev bigint
 )
@@ -56,6 +61,13 @@ begin
   if cur is null then
     if p_base_rev <> 0 then
       return jsonb_build_object('ok', false, 'error', 'conflict', 'rev', 0);
+    end if;
+    -- Der Schlüssel der App ist öffentlich, also könnte jeder den Speicher mit erfundenen Codes füllen.
+    -- Deshalb höchstens 20 neue Einträge pro Stunde (2 je neuem Code) und 200 MB insgesamt.
+    -- Bestehende Kopplungen gleichen trotzdem weiter ab.
+    if (select count(*) from public.saves where created_at > now() - interval '1 hour') >= 20
+       or pg_total_relation_size('public.saves') > 200 * 1024 * 1024 then
+      return jsonb_build_object('ok', false, 'error', 'limit');
     end if;
     insert into public.saves (sync_id, key, payload, save_version, rev)
     values (p_id, p_key, p_payload, p_version, 1);

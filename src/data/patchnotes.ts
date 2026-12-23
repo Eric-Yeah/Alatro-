@@ -8,6 +8,15 @@ export interface PatchNote {
 
 export const PATCH_NOTES: readonly PatchNote[] = [
   {
+    version: '0.17.2',
+    date: '23.12.2026',
+    title: 'Sicherheit',
+    items: [
+      'Sicherheit: Im Spiel läuft nur noch eigener Code, und Daten gehen nur an den eigenen Sync Server.',
+      'Sicherheit: Werkzeuge für Bau und Tests auf den neuesten Stand gebracht.',
+    ],
+  },
+  {
     version: '0.17.1',
     date: '23.12.2026',
     title: 'Fehler behoben',

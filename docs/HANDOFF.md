@@ -1,6 +1,11 @@
-# Übergabe: Stand nach der Fehlersuche (Version 0.17.1)
+# Übergabe: Stand nach der Sicherheitsprüfung (Version 0.17.2)
 
-Stand: 23.12.2026. Arbeitsbranch `claude/fervent-volta-gy9t48`, noch nicht auf dem Deploy Branch.
+Stand: 23.12.2026. Arbeitsbranch `claude/elegant-hamilton-0z1rmj`, noch nicht auf dem Deploy Branch.
+
+## Version 0.17.2: Sicherheit
+
+* Content Security Policy der gebauten Seite in `src/csp.ts` (`AUDIT.md` O157), Vitest 5 und `glob` ohne bekannte Lücken (O159).
+* **Offen:** `docs/sync.sql` neu ausführen, sobald das Supabase Projekt `Alatro` wieder läuft (O158). Bis dahin geht der Cloud Sync nicht.
 
 ## Nach 0.17.1: Punktesäule auf dem MacBook
 

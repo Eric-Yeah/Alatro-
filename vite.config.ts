@@ -1,12 +1,23 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { cspContent } from './src/csp';
 
 // GitHub Pages serves the site under /<repo-name>/
 const base = process.env.GITHUB_ACTIONS ? '/Alatro-/' : '/';
 
+/** Schreibt die Content Security Policy in die gebaute Seite. Der Dev Server braucht Inline Skripte, dort fehlt sie. */
+function cspMeta(): Plugin {
+  return {
+    name: 'alatro-csp',
+    apply: 'build',
+    transformIndexHtml: (html) => html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${cspContent()}" />`),
+  };
+}
+
 export default defineConfig({
   base,
   plugins: [
+    cspMeta(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['apple-touch-icon.png', 'icon.svg'],

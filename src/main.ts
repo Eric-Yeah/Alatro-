@@ -1,3 +1,4 @@
+import 'pixi.js/unsafe-eval'; // PixiJS ohne eval, sonst sperrt die Content Security Policy das Rendern
 import './core/index';
 import './i18n/boot';
 import './style.css';
