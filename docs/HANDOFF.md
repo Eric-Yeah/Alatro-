@@ -4,7 +4,7 @@ Stand: 23.12.2026. Arbeitsbranch `claude/fervent-volta-gy9t48`, noch nicht auf d
 
 ## Nach 0.17.1: Punktesäule auf dem MacBook
 
-* Die Säule (`Game.ts`, `buildTable` und `sideStrip`) reicht auf breiten Fenstern nicht mehr bis zum Bildschirmrand (`AUDIT.md` O156). Geprüft im Browser in MacBook und iPad Größen, noch nicht auf den Geräten und noch nicht auf dem Deploy Branch.
+* Die Säule (`Game.ts`, `buildTable` und `sideStrip`) reicht auf breiten Fenstern nicht mehr bis zum Bildschirmrand (`AUDIT.md` O156). Geprüft im Browser in MacBook und iPad Größen, noch nicht auf den Geräten.
 
 ## Version 0.17.1: Fehler behoben
 
