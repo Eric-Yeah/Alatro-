@@ -304,11 +304,14 @@ export class Game {
     // Tischfläche (Filz) unter Seitenleiste und Karten, über den Hintergrund Partikeln
     tb.addChild(buildTableSurface());
 
-    // Punktesäule: eine dunkle Fläche über die volle Höhe, rechts ein Streifen in der Blindfarbe
+    // Punktesäule: eine dunkle Fläche über die volle Höhe, an beiden Seiten ein Streifen in der Blindfarbe.
+    // Sie beginnt am linken Rand des Spielfelds: auf breiten Fenstern (MacBook) bleibt daneben der Hintergrund,
+    // auf dem iPad liegen linker Streifen und Schatten außerhalb des Bildschirms.
     const right = SIDEBAR.x + SIDEBAR.w, tall = VIEW_H + 2 * VIEW_BLEED;
     const side = new Graphics()
-      .rect(right + SIDEBAR.strip, -VIEW_BLEED, 10, tall).fill({ color: 0x000000, alpha: 0.18 })
-      .rect(-VIEW_BLEED, -VIEW_BLEED, VIEW_BLEED + right, tall).fill({ color: SIDEBAR.color, alpha: SIDEBAR.alpha });
+      .rect(right + SIDEBAR.strip, -VIEW_BLEED, SIDEBAR.shadowW, tall).fill({ color: 0x000000, alpha: SIDEBAR.shadowAlpha })
+      .rect(-SIDEBAR.strip - SIDEBAR.shadowW, -VIEW_BLEED, SIDEBAR.shadowW, tall).fill({ color: 0x000000, alpha: SIDEBAR.shadowAlpha })
+      .rect(0, -VIEW_BLEED, right, tall).fill({ color: SIDEBAR.color, alpha: SIDEBAR.alpha });
     side.eventMode = 'none';
     tb.addChild(side, this.sideStrip);
     /** Vertieftes Feld der Seitenleiste, `bounds` gleich Feldgröße (Ziel der Einführung) */
@@ -640,7 +643,11 @@ export class Game {
     drawPlate(g, 0, 0, P.w, P.h, shade(color, P.bodyShade), { radius: P.radius, edge: P.edge });
     g.roundRect(0, 0, P.w, P.headH, P.radius).fill(color);
     g.roundRect(P.well.x, P.well.y, P.well.w, P.well.h, P.radius).fill(C.panelLine);
-    this.sideStrip.clear().rect(SIDEBAR.x + SIDEBAR.w, -VIEW_BLEED, SIDEBAR.strip, VIEW_H + 2 * VIEW_BLEED).fill(color);
+    const tall = VIEW_H + 2 * VIEW_BLEED;
+    this.sideStrip.clear()
+      .rect(-SIDEBAR.strip, -VIEW_BLEED, SIDEBAR.strip, tall)
+      .rect(SIDEBAR.x + SIDEBAR.w, -VIEW_BLEED, SIDEBAR.strip, tall)
+      .fill(color);
   }
 
   /** Farbstimmung: Small ruhig, Big kräftig, Boss dramatisch, Shop und Packs gedämpft. */

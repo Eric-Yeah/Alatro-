@@ -8,6 +8,9 @@ export const SIDEBAR = {
   color: 0x1b2429,
   alpha: 0.97,
   strip: 6,
+  /** weicher Schatten neben den Farbstreifen */
+  shadowW: 10,
+  shadowAlpha: 0.18,
 };
 
 /** Vertiefte Wert Felder (Round Score, Hands, Geld ...) und Hand Feld */
