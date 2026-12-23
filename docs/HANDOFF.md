@@ -1,6 +1,12 @@
-# Übergabe: Stand nach dem neuen Hauptmenü (Version 0.17.0)
+# Übergabe: Stand nach der Fehlersuche (Version 0.17.1)
 
-Stand: 23.12.2026. Arbeitsbranch `claude/pensive-gates-z49czs`, noch nicht auf dem Deploy Branch.
+Stand: 23.12.2026. Arbeitsbranch `claude/fervent-volta-gy9t48`, noch nicht auf dem Deploy Branch.
+
+## Version 0.17.1: Fehler behoben
+
+* **Engine:** `settleRound`, `canAfford` und `takeFromPack` in `src/core/game.ts`, Tests in `src/core/bugfix.test.ts`. Regeln in `AUDIT.md` O25, O154, O155.
+* **Oberfläche (`Game.ts`):** Der Run der Einführung (`guideRun`) wird nie gespeichert. `persist` ohne Run tut nichts. Nach jeder Animation prüft der Ablauf, ob der Run noch derselbe ist. `showPhaseOverlay` führt aus Run Info und Deck Ansicht zurück.
+* **Als Nächstes:** auf dem iPad prüfen (siehe 0.17.0), dann Deploy durch den Eigentümer freigeben lassen.
 
 ## Version 0.17.0: Neues Hauptmenü
 

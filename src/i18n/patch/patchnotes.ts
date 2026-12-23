@@ -8,6 +8,16 @@ const ed = nameOf.edition;
 const track = nameOf.track;
 
 const EN: Record<string, { title: string; items: Item[] }> = {
+  '0.17.1': {
+    title: 'Bug Fixes',
+    items: [
+      'Fixed: If a Consumable destroys the last cards in your hand, you now draw new ones. Before, the round got stuck. Jokers that save a round also work in this case.',
+      'Fixed: Free rerolls and free Jokers also work while you are in debt. Jokers from Packs change prices and slots in the open shop right away.',
+      'Fixed: Same Seed in the daily run starts the daily run with its twist again.',
+      'Fixed: Menu and Run Info can also be reached while choosing a Blind and during the payout.',
+      'Fixed: Leaving the introduction or closing the app at the wrong moment no longer loses a run or the victory screen.',
+    ],
+  },
   '0.17.0': {
     title: 'New Main Menu',
     items: [

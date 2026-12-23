@@ -8,6 +8,18 @@ export interface PatchNote {
 
 export const PATCH_NOTES: readonly PatchNote[] = [
   {
+    version: '0.17.1',
+    date: '23.12.2026',
+    title: 'Fehler behoben',
+    items: [
+      'Behoben: Zerstört ein Consumable deine letzten Handkarten, ziehst du jetzt nach. Vorher hing die Runde fest. Auch der Schutzengel rettet dich in diesem Fall.',
+      'Behoben: Kostenlose Rerolls und Gratis Jokers gehen auch mit Schulden. Jokers aus Packs ändern Preise und Plätze im offenen Shop sofort.',
+      'Behoben: Gleicher Seed im Tageslauf startet wieder den Tageslauf mit seiner Wandlung.',
+      'Behoben: Menü und Run Info sind auch bei der Wahl des Blinds und bei der Abrechnung erreichbar.',
+      'Behoben: Beim Verlassen der Einführung oder Schließen der App im falschen Moment geht kein Run und kein Siegbildschirm mehr verloren.',
+    ],
+  },
+  {
     version: '0.17.0',
     date: '23.12.2026',
     title: 'Neues Hauptmenü',

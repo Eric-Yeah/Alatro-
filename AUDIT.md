@@ -27,6 +27,7 @@ Stand: Audit vor Beginn der Umbauten.
 | Version 0.7.1 (`src/music.test.ts` Musik Daten, Komposition, Mix Planer, Einstellungen) | `npm test` | gesamt 337 von 337 grün in `src` (15 Musik Tests), Spezifikation 87 von 87 |
 | Version 0.5.0 (`src/progress.test.ts` Stakes, skalierende Stufen, Tageslauf, Speicherversion 5, Profil, Erfolge; `src/tutorial.test.ts` Einführung; erweiterter Zufallslauf) | `npm test` | gesamt 301 von 301 grün in `src`, Spezifikation 87 von 87 |
 | Version 0.6.0 (`src/hook.test.ts` Beinahe und Überschuss, Tippen beschleunigt, Atlas Hinweise und Neu Marker, Siegel am Deck) | `npm test` | gesamt 315 von 315 grün in `src`, Spezifikation 87 von 87 |
+| Version 0.17.1 (`src/core/bugfix.test.ts` leere Hand, Rettung, Schulden, Shop nach Packs) | `npm test` | gesamt 851 von 851 grün in `src`, Spezifikation 87 von 87 |
 | Version 0.12.0 (`src/ui/spektakelMath.test.ts` Grafikstufe Supernova: Einstellung, Profil, Partikel, Dichte Regler, Orbs, Hitze, Callouts, Staubwolke) | `npm test` | gesamt 677 von 677 grün in `src` |
 | Version 0.13.0 (`src/trophies.test.ts` Verdienst, Idempotenz mit Bot Runs, Pfad, Abholen, Sync Merge, Kalibrierung; `src/cosmetics.test.ts` Katalog, Rücken, Paletten, Himmel, Funken; `src/ui/trophyViewMath.test.ts`, `src/ui/wardrobeMath.test.ts`) | `npm test` | gesamt 806 von 806 grün in `src`, Spezifikation 87 von 87 |
 
@@ -448,7 +449,7 @@ Stellen aus dem Briefing, die als [UNSICHER] markiert sind. Umgesetzt wird jewei
 | O22 | Boss Auswahl (eigene Regel) | zufällig unter passenden Bossen, keine Wiederholung, bis alle einer Kategorie gesehen sind |
 | O23 | Reroll und gratis Tag Jokers (eigene Regel) | Reroll ersetzt nur die normalen Karten Slots, gratis Jokers aus Tags bleiben |
 | O24 | Shop Typ Wurf (6.2) | bis M4 nur Jokers in den Karten Slots, die Gewichte für Consumables stehen schon in `data/shop.ts` |
-| O25 | Geld durch Boss Effekte | darf negativ werden, Käufe sind dann nicht möglich |
+| O25 | Geld durch Boss Effekte | darf negativ werden, Käufe sind dann nicht möglich. Kostenloses (Reroll, Joker aus Tags) geht trotzdem (0.17.1) |
 | O26 | Suit Debuff bei Karten mit jeder Suit | Quecksilber Karten sind von jedem Suit Debuff betroffen. "Gerade Ränge" meint nur 2, 4, 6, 8, 10 |
 | O27 | Showdown Ziel Faktor | eigene Showdown Bosse nutzen ihren Faktor (z. B. X5), sonst gilt der Standard Boss Faktor 2 |
 | O28 | Consumables aus Packs (6.6) | Die Wahl wird sofort benutzt und belegt keinen Slot. Erzeugende Elixiere brauchen trotzdem einen freien Slot |
@@ -577,3 +578,5 @@ Stellen aus dem Briefing, die als [UNSICHER] markiert sind. Umgesetzt wird jewei
 | O151 | Hauptmenü in Richtung der beiden Bilder des Eigentümers (0.17.0) | Aufbau folgt den Bildern (Logo mittig, eine Leiste mit wenigen Knöpfen, Optionen mit Reitern oben). Logo, Stab mit Mond und Kolben, Mond Ass und Strudel sind eigene Entwürfe im Code (`src/ui/logo.ts`, Buchstaben aus der eigenen Titelschrift). Der ausgerüstete Himmel färbt den Strudel weiter um |
 | O152 | Bildrate des Strudels | Der Shader rechnet im Menü zwei Muster, im Run läuft der zweite Teil nicht. Auf dem iPad noch nicht gemessen |
 | O153 | Banner für Erfolge am Ende eines Runs | Wartende Banner entfallen auf dem Schlussbild, weil die neuen Erfolge dort schon in der Liste stehen |
+| O154 | Leere Hand durch Consumables (0.17.1) | Eigene Entscheidung: Nachgezogen wird nur, wenn die Hand ganz leer ist und der Stapel noch Karten hat, dann bis zur Hand Size. Sonst bleibt die Hand wie bisher kleiner. Regel in `settleRound` (`src/core/game.ts`), gilt auch beim Fortsetzen eines Spielstands |
+| O155 | Punktesäule bei Blind Wahl und Abrechnung (0.17.1) | Eigene Entscheidung: Menü und Run Info sind dort bedienbar, Joker und Consumable Fach bleiben unter dem Fenster gesperrt |
