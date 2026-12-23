@@ -246,7 +246,7 @@ export function drawMeterFill(g: Graphics, x: number, y: number, w: number, h: n
  * `minFill` ist die kleinste sichtbare Füllbreite bei frac > 0 (Standard: Höhe der Füllung, damit das runde Ende bleibt).
  */
 export function drawMeter(g: Graphics, x: number, y: number, w: number, h: number, frac: number, color: number, o: { minFill?: number; line?: number } = {}): Graphics {
-  drawInset(g, x, y, w, h, 0x1b2a3f, { radius: h / 2, outline: 2, line: o.line });
+  drawInset(g, x, y, w, h, 0x202c32, { radius: h / 2, outline: 2, line: o.line });
   const pad = METER.pad;
   const fh = h - 2 * pad;
   if (frac > 0) {

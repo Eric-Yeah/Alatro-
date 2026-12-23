@@ -25,7 +25,7 @@ export const WARDROBE_LAYOUT = {
   /** Fußzeile: Zähler, Blättern, Schließen */
   foot: { y: 808, pagerX: [430, 530, 630] },
   /** Rahmen der Kacheln */
-  frame: { radius: 14, locked: 0x0f1520, owned: 0x1d2a3a, selected: 0x5fe3ff, equipped: 0x3fbf7f },
+  frame: { radius: 14, locked: 0x0f1520, owned: 0x202c32, selected: 0x5fe3ff, equipped: 0x3fbf7f },
   /** Schloss (aus Grafikprimitiven, die Schrift hat kein Zeichen dafür) und Haken */
   badge: { size: 30 },
   /** Große Vorschau: Bereich oben im Fenster, darunter Name, Rarität, Beschreibung, Aktion */
@@ -43,7 +43,7 @@ export const WARDROBE_LAYOUT = {
     barH: 16,
   },
   /** Kartenrücken: Neigung (Bogenmaß) und Pendel der großen Vorschau */
-  back: { scale: 1.4, tilt: -0.07, swing: 0.05, swingMs: 2800 },
+  back: { scale: 1.12, tilt: -0.07, swing: 0.05, swingMs: 2800 },
   /** Kartenfarben: große Vorschau (Maßstab der Textur, Überlappung als Anteil der Kartenbreite, Fächerwinkel) und Kachel (Überlappung mindestens) */
   palette: { bigScale: 1.3, bigStep: 0.82, fan: 0.045, tileStep: 0.5 },
   /** Himmel: Kacheln der fünf Stimmungen, Bänder (Anteile von oben: Tief, Mitte, Akzent), Sterne (relative Lage) */
@@ -68,7 +68,7 @@ export const WARDROBE_LAYOUT = {
     /** Bahn des Zeigers: Ausschlag (Anteil von Breite und Höhe) und Frequenzen (Umläufe je Sekunde) */
     path: { ax: 0.36, ay: 0.3, fx: 0.31, fy: 0.47, phase: 1.3 },
     seed: 7,
-    areaFill: 0x0c1220,
+    areaFill: 0x0c1215,
   },
   /** Mini Vorschau in der Leiste der aktuellen Wahl und in den Kacheln */
   mini: { starR: [5, 9], starDx: [13, 26], starDy: [6, 14], starTaper: 0.22, stars: [3, 5], skyPad: 16, skyLabelH: 30 },

@@ -255,7 +255,7 @@ const DECK_TITLES: readonly TitleCosmetic[] = DECKS.flatMap((d) => [
  * damit sie auch unter jedem Himmel erkennbar bleibt.
  */
 export const SKY_MIX: Readonly<Record<'menu' | 'small' | 'big' | 'boss' | 'shop', { deep: number; mid: number; accent: number }>> = {
-  menu: { deep: 0.85, mid: 0.85, accent: 0.85 },
+  menu: { deep: 0.82, mid: 0.82, accent: 0.82 },
   small: { deep: 0.82, mid: 0.8, accent: 0.8 },
   big: { deep: 0.82, mid: 0.8, accent: 0.8 },
   boss: { deep: 0.55, mid: 0.4, accent: 0.3 },

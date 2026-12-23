@@ -1,4 +1,4 @@
-import { Container, Graphics, Rectangle } from 'pixi.js';
+import { Container, Graphics, Rectangle, Sprite } from 'pixi.js';
 import { condProgress, earnedStars, rankOf, unlockedCount } from '../achievements';
 import { collectionProgress } from '../collection';
 import { ACHIEVEMENTS, CATEGORY_NAMES, CATEGORY_ORDER, TOTAL_STARS, type AchievementCategory, type AchievementDef } from '../data/achievements';
@@ -7,6 +7,7 @@ import { getProfile } from '../profile';
 import { t } from '../i18n';
 import { SHADOW } from '../data/depth';
 import { drawInset, drawMeter, drawPlate, dropShadow } from './depth';
+import { homeIcon } from './homeIcons';
 import { C, fmt, numLocale } from './theme';
 import { Button, label, tabBar, wrapText } from './widgets';
 
@@ -16,7 +17,7 @@ export const ACH_H = 860;
 const COLS = 2;
 const ROWS = 4;
 const PER_PAGE = COLS * ROWS;
-const CELL_W = 596;
+const CELL_W = 584;
 const CELL_H = 124;
 const GAP_X = 16;
 const GAP_Y = 10;
@@ -26,7 +27,7 @@ type Tab = AchievementCategory | 'statistik';
 
 /** Kleiner fünfzackiger Stern aus Grafikprimitiven (die Schrift hat keinen) */
 function starShape(x: number, y: number, r: number, on: boolean): Graphics {
-  return new Graphics().star(x, y, 5, r, r * 0.45).fill(on ? C.money : 0x2a3548).stroke({ width: 1.5, color: on ? 0x8a5a00 : 0x151c28 });
+  return new Graphics().star(x, y, 5, r, r * 0.45).fill(on ? C.money : 0x2a3941).stroke({ width: 1.5, color: on ? 0x8a5a00 : 0x10171b });
 }
 
 /** Fortschrittsbalken: vertiefte Rinne mit gefüllter Farbe */
@@ -49,7 +50,7 @@ export function buildAchievements(box: Container, close: () => void) {
   box.addChild(dyn);
 
   const renderRank = () => {
-    dyn.addChild(drawInset(new Graphics(), 40, 78, W - 80, 74, 0x24344a, { radius: 12 }));
+    dyn.addChild(drawInset(new Graphics(), 40, 78, W - 80, 74, 0x26343b, { radius: 12 }));
     const rank = rankOf(p);
     const stars = earnedStars(p);
     const name = label(rank.name, 30, rank.color);
@@ -76,31 +77,38 @@ export function buildAchievements(box: Container, close: () => void) {
     card.position.set(x, y);
     if (got) {
       card.addChild(dropShadow(CELL_W, CELL_H + 4, SHADOW.panel, { radius: 12 }));
-      card.addChild(drawPlate(new Graphics(), 0, 0, CELL_W, CELL_H, 0x3a5070, { radius: 12, edge: 4, line: 0x6b4a08, sheen: 0 }));
+      card.addChild(drawPlate(new Graphics(), 0, 0, CELL_W, CELL_H, 0x33454f, { radius: 12, edge: 4, line: 0x6b4a08, sheen: 0 }));
       card.addChild(new Graphics().roundRect(12, 10, CELL_W - 24, 6, 3).fill(C.money));
     } else {
-      card.addChild(drawInset(new Graphics(), 0, 0, CELL_W, CELL_H, 0x1b2636, { radius: 12 }));
+      card.addChild(drawInset(new Graphics(), 0, 0, CELL_W, CELL_H, 0x202c32, { radius: 12 }));
     }
     card.boundsArea = new Rectangle(0, 0, CELL_W, CELL_H + 4);
     dyn.addChild(card);
+    const tx = x + 88;
     const name = label(hidden ? t('Geheimer Erfolg') : a.name, 24, got ? C.text : C.textDim);
     name.anchor.set(0, 0.5);
-    name.position.set(x + 20, y + 38);
-    if (name.width > CELL_W - 190) name.scale.set((CELL_W - 190) / name.width);
+    name.position.set(tx, y + 32);
+    if (name.width > CELL_W - 250) name.scale.set((CELL_W - 250) / name.width);
+    const medal = new Sprite(homeIcon('erfolge'));
+    medal.anchor.set(0.5);
+    medal.setSize(60, 60);
+    medal.position.set(x + 44, y + CELL_H / 2);
+    if (!got) medal.tint = 0x2a343a;
+    dyn.addChild(medal);
     for (let i = 0; i < 3; i++) dyn.addChild(starShape(x + CELL_W - 30 - i * 30, y + 38, 12, i < a.stars && got));
-    const desc = wrapText(hidden ? t('Wird nicht verraten. Spiel einfach weiter.') : a.description, CELL_W - 40, 17, got ? C.text : C.textDim, 'left');
-    desc.position.set(x + 20, y + 60);
+    const desc = wrapText(hidden ? t('Wird nicht verraten. Spiel einfach weiter.') : a.description, CELL_W - 108, 17, got ? C.text : C.textDim, 'left');
+    desc.position.set(tx, y + 50);
     dyn.addChild(name, desc);
     if (got) {
       const d = new Date(p.unlocked[a.id]);
       const ut = label(t('Freigeschaltet am {date}', { date: d.toLocaleDateString(numLocale()) }), 14, C.green, { fontWeight: '600' });
       ut.anchor.set(0, 0.5);
-      ut.position.set(x + 20, y + CELL_H - 18);
+      ut.position.set(tx, y + CELL_H - 18);
       dyn.addChild(ut);
     } else if (!hidden) {
       const pr = condProgress(a.cond, p, null, ctx);
       if (pr) {
-        dyn.addChild(bar(x + 20, y + CELL_H - 26, CELL_W - 190, pr.cur / pr.max, C.chips));
+        dyn.addChild(bar(tx, y + CELL_H - 26, CELL_W - 258, pr.cur / pr.max, C.chips));
         const pt = label(`${fmt(pr.cur)} / ${fmt(pr.max)}`, 16, C.textDim);
         pt.anchor.set(1, 0.5);
         pt.position.set(x + CELL_W - 20, y + CELL_H - 19);
@@ -108,7 +116,7 @@ export function buildAchievements(box: Container, close: () => void) {
       } else {
         const lk = label(t('Gesperrt'), 15, C.textDim, { fontWeight: '600' });
         lk.anchor.set(0, 0.5);
-        lk.position.set(x + 20, y + CELL_H - 18);
+        lk.position.set(tx, y + CELL_H - 18);
         dyn.addChild(lk);
       }
     }
@@ -140,7 +148,7 @@ export function buildAchievements(box: Container, close: () => void) {
       const row = Math.floor(i / 2);
       const x = 48 + col * (CELL_W + GAP_X);
       const y = GRID_Y + 6 + row * 50;
-      dyn.addChild(drawInset(new Graphics(), x, y, CELL_W, 42, row % 2 === 0 ? 0x2a3b52 : 0x243449, { radius: 10, outline: 2 }));
+      dyn.addChild(drawInset(new Graphics(), x, y, CELL_W, 42, row % 2 === 0 ? 0x2e3e47 : 0x26343b, { radius: 10, outline: 2 }));
       const kl = label(k, 20, C.textDim);
       kl.anchor.set(0, 0.5);
       kl.position.set(x + 16, y + 21);
@@ -193,7 +201,7 @@ export function buildAchievements(box: Container, close: () => void) {
   };
   render();
 
-  const closeBtn = new Button(t('Schließen'), 220, 60, 0xf2711c, close, 24);
+  const closeBtn = new Button(t('Schließen'), 220, 60, C.accent, close, 24);
   closeBtn.position.set(W - 150, ACH_H - 50);
   box.addChild(closeBtn);
 }

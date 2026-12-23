@@ -1,4 +1,4 @@
-import { Container, Graphics, Rectangle, Text, type TextStyleOptions } from 'pixi.js';
+import { Container, Graphics, Rectangle, Sprite, Text, type TextStyleOptions, type Texture } from 'pixi.js';
 import { BEVEL, SHADOW } from '../data/depth';
 import { sfx } from './audio';
 import { haptics } from './haptics';
@@ -33,6 +33,9 @@ export class Button extends Container {
   private faceG = new Graphics();
   /** Fläche samt Beschriftung, wird beim Drücken nach unten in den Unterrand gedrückt */
   private face = new Container();
+  /** Alles Sichtbare mit der Mitte als Drehpunkt, gibt beim Drücken leicht nach (die Größe des Knopfs selbst bleibt frei) */
+  private squash = new Container();
+  private iconW = 0;
   private shadow;
   private txt: Text;
   private _enabled = true;
@@ -45,7 +48,10 @@ export class Button extends Container {
     this.fit();
     this.shadow = dropShadow(w, h + BEVEL.buttonEdge, SHADOW.button, { radius: STYLE.radius });
     this.face.addChild(this.faceG, this.txt);
-    this.addChild(this.shadow, this.bg, this.face);
+    this.squash.addChild(this.shadow, this.bg, this.face);
+    this.squash.pivot.set(w / 2, h / 2);
+    this.squash.position.set(w / 2, h / 2);
+    this.addChild(this.squash);
     this.pivot.set(w / 2, h / 2);
     this.boundsArea = new Rectangle(-STYLE.outline, -STYLE.outline, w + 2 * STYLE.outline, h + BEVEL.buttonEdge + 2 * STYLE.outline);
     this.draw();
@@ -54,6 +60,8 @@ export class Button extends Container {
     const down = (on: boolean) => {
       const dy = on && this._enabled ? BEVEL.press : 0;
       tween(this.face, { y: dy }, on ? 50 : 160, on ? undefined : easeOutBack);
+      const s = on && this._enabled ? BEVEL.pressScale : 1;
+      tween(this.squash, { 'scale.x': s, 'scale.y': s }, on ? 50 : 200, on ? undefined : easeOutBack);
       tween(this.shadow, { alpha: on && this._enabled ? SHADOW.button.alpha * 0.55 : SHADOW.button.alpha }, 80);
     };
     this.on('pointerdown', () => down(true));
@@ -71,8 +79,20 @@ export class Button extends Container {
   /** Schrumpft die Beschriftung, wenn sie breiter als der Knopf ist (englische Texte sind oft länger) */
   private fit() {
     this.txt.scale.set(1);
-    const maxW = this.w - 2 * STYLE.outline - 14;
+    const maxW = this.w - 2 * STYLE.outline - 14 - this.iconW;
     if (this.txt.width > maxW) this.txt.scale.set(Math.max(0.55, maxW / this.txt.width));
+  }
+
+  /** Kleines Zeichen links neben der Beschriftung */
+  setIcon(tex: Texture, size: number) {
+    this.iconW = size + 10;
+    this.fit();
+    const s = new Sprite(tex);
+    s.anchor.set(0.5);
+    s.setSize(size, size);
+    s.position.set(this.w / 2 - this.txt.width / 2 - 5, this.h / 2);
+    this.txt.x = this.w / 2 + size / 2 + 5;
+    this.face.addChild(s);
   }
 
   /** Aktuelle Beschriftung (für die Einführung, die Knöpfe in fremden Ansichten findet) */
@@ -102,12 +122,13 @@ export class Button extends Container {
 }
 
 /** Floating "+12" style text that rises and fades. */
-export function popup(parent: Container, x: number, y: number, text: string, color: number, size = 34) {
-  const box = new Container();
+export function popup(parent: Container, x: number, y: number, text: string, color: number, size = 34): { x: number; boundsW: number } {
+  const box = Object.assign(new Container(), { boundsW: 0 });
   const t = label(text, size, C.text);
   const pad = 10;
   const w = t.width + pad * 2;
   const h = t.height + 8;
+  box.boundsW = w;
   // kleine erhabene Plakette mit weichem Schatten
   const shadow = dropShadow(w, h + 3, SHADOW.button, { radius: 10 });
   shadow.position.x -= w / 2;
@@ -119,6 +140,7 @@ export function popup(parent: Container, x: number, y: number, text: string, col
   parent.addChild(box);
   tween(box, { 'scale.x': 1, 'scale.y': 1 }, 180, easeOutBack);
   tween(box, { y: y - 50 }, 700).then(() => tween(box, { alpha: 0 }, 200)).then(() => box.destroy({ children: true }));
+  return box;
 }
 
 /** Reiter Leiste mit gleich breiten Buttons, der aktive Reiter ist farbig. */

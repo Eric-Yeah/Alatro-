@@ -22,3 +22,21 @@ export const BLIND_FANFARE: Record<'small' | 'big' | 'boss', number[]> = {
   big: [0, 4, 7, 12, 16],
   boss: [0, 3, 7, 12, 15, 19],
 };
+
+/** Rückschau als Bild: Maße in Spielfeld Einheiten, Zeiten in ms */
+export const REPORT_VIEW = {
+  w: 860,
+  gap: 12,
+  statH: 102,
+  numSize: 36,
+  jokerH: 142,
+  jokerScale: 0.74,
+  jokerStep: 104,
+  well: 0x10171b,
+  delayMs: 350,
+  staggerMs: 90,
+  countMs: 700,
+  /** Höhe und Dauer des Balkens "wie nah dran" */
+  meterH: 26,
+  meterMs: 900,
+} as const;

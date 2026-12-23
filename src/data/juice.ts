@@ -69,10 +69,12 @@ export interface MoodDef {
   vignette: number;
   /** Atmen der Helligkeit (0 = ruhig) */
   pulse: number;
+  /** Marmorierter Strudel um die Mitte (0 aus, 1 voll): mid in der Mitte, accent außen, deep dazwischen */
+  swirl?: number;
 }
 
 export const MOODS: Record<BgMood, MoodDef> = {
-  menu: { deep: [0.03, 0.05, 0.12], mid: [0.05, 0.13, 0.28], accent: [0.12, 0.42, 0.72], speed: 1, contrast: 1, vignette: 0.7, pulse: 0 },
+  menu: { deep: [0.05, 0.08, 0.13], mid: [0.02, 0.42, 0.76], accent: [0.86, 0.18, 0.3], speed: 1, contrast: 1, vignette: 0.6, pulse: 0, swirl: 1 },
   small: { deep: [0.09, 0.3, 0.23], mid: [0.18, 0.45, 0.34], accent: [0.4, 0.66, 0.5], speed: 0.8, contrast: 1, vignette: 0.5, pulse: 0 },
   big: { deep: [0.24, 0.09, 0.05], mid: [0.6, 0.27, 0.08], accent: [0.94, 0.58, 0.2], speed: 1.2, contrast: 1.02, vignette: 0.6, pulse: 0 },
   boss: { deep: [0.13, 0.02, 0.1], mid: [0.45, 0.05, 0.17], accent: [0.86, 0.2, 0.27], speed: 1.6, contrast: 1.05, vignette: 0.7, pulse: 0.03 },

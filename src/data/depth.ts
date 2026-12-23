@@ -50,6 +50,8 @@ export const BEVEL = {
   },
   /** Knopf: Eindrücken beim Drücken (Pixel) und Aufhellen bei Mausberührung */
   press: 4,
+  /** Knopf gibt beim Drücken auf diese Größe nach */
+  pressScale: 0.965,
   hoverLift: 0.12,
 };
 

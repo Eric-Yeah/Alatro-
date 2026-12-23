@@ -114,7 +114,7 @@ function segmented<T extends string>(items: { id: T; text: string; w: number }[]
   trough.y += y - DECK_VIEW.toggleH / 2;
   c.addChild(trough);
   for (const i of items) {
-    const b = new Button(i.text, i.w, DECK_VIEW.toggleH, i.id === current ? 0xf2711c : C.neutral, () => pick(i.id), 22);
+    const b = new Button(i.text, i.w, DECK_VIEW.toggleH, i.id === current ? C.accent : C.neutral, () => pick(i.id), 22);
     b.position.set(at + i.w / 2, y);
     c.addChild(b);
     at += i.w + gap;
@@ -160,7 +160,7 @@ export function buildDeckView(box: Container, run: RunState, close: () => void) 
   const bar = new Graphics();
   bar.position.set(DECK_VIEW.gridX + gw + 4, DECK_VIEW.gridY);
   // das Raster liegt in einer vertieften Mulde, die Karten werfen ihren Schatten darauf
-  const well = drawInset(new Graphics(), DECK_VIEW.gridX - 10, DECK_VIEW.gridY - 8, gw + 26, DECK_VIEW.gridH + 16, 0x1d2a3a, { radius: 14 });
+  const well = drawInset(new Graphics(), DECK_VIEW.gridX - 10, DECK_VIEW.gridY - 8, gw + 26, DECK_VIEW.gridH + 16, 0x202c32, { radius: 14 });
   box.addChild(well, viewport, bar);
 
   const header = new Container();
@@ -378,7 +378,7 @@ export function buildDeckView(box: Container, run: RunState, close: () => void) 
   renderHeader();
   buildGrid();
 
-  const closeBtn = new Button(t('Schließen'), 240, 60, 0xf2711c, close, 24);
+  const closeBtn = new Button(t('Schließen'), 240, 60, C.accent, close, 24);
   closeBtn.position.set(W - DECK_VIEW.gridX - 120, DECK_VIEW.detailY + DECK_VIEW.detailH / 2);
   box.addChild(closeBtn);
 }

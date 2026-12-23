@@ -17,6 +17,7 @@ uniform vec3 uAccent;
 uniform float uContrast;
 uniform float uVignette;
 uniform float uPulse;
+uniform float uSwirl;
 // Grafikstufe Supernova (uFx 0 = aus, dann bleibt das Bild wie in Voll)
 uniform float uFx;
 uniform vec2 uPointer;
@@ -75,6 +76,26 @@ void main(void) {
   col = mix(col, uAccent, smoothstep(0.72, 1.0, f) * (0.38 + 0.3 * uHeat) * w);
   col *= 1.0 - 0.13 * smoothstep(0.62, 0.68, brush);
   col += uAccent * (0.07 * smoothstep(0.2, 0.14, brush) + 0.12 * uHeat);
+  if (uSwirl > 0.001) {
+    // Hauptmenü: marmorierter Strudel, innen die eine Farbe, außen die andere, dazwischen dunkle Adern und Glanz
+    vec2 m = (uv - 0.5 * vec2(uRes.x / uRes.y, 1.0)) * 2.0;
+    float r = length(m);
+    float a = 4.2 / (r + 0.55) - t * 0.09;
+    vec2 p = mat2(cos(a), sin(a), -sin(a), cos(a)) * m * 2.3;
+    for (int i = 1; i < 6; i++) {
+      float k = float(i);
+      p += vec2(sin(p.y * 1.3 + t * 0.22 + k * 1.9), cos(p.x * 1.2 - t * 0.18 + k * 2.7)) * 0.8;
+    }
+    float s = 0.5 + 0.5 * sin(p.x * 1.6 + p.y * 1.1);
+    float zone = smoothstep(0.45, 0.6, 0.5 + 0.5 * sin(p.y * 0.95 - p.x * 0.35 + 0.8 * r));
+    vec3 hue = mix(uMid, uAccent, zone);
+    s = floor(s * 14.0) / 14.0;
+    vec3 liq = mix(uDeep, hue, smoothstep(0.04, 0.3, s));
+    liq = mix(liq, mix(hue, vec3(1.0), 0.5), smoothstep(0.9, 1.0, s) * 0.6);
+    float vein = 0.5 + 0.5 * sin(p.x * 2.7 + 2.0 * sin(p.y * 1.7 + t * 0.1));
+    liq = mix(liq, uDeep, 0.45 * smoothstep(0.9, 0.97, vein));
+    col = mix(col, liq, uSwirl);
+  }
   col = (col - 0.15) * uContrast + 0.15;
   col *= 1.0 + uPulse * sin(uTime * 1.6);
   vec2 vc = vTextureCoord - 0.5;
@@ -178,6 +199,7 @@ export class Background extends Graphics {
           uContrast: { value: this.cur.contrast, type: 'f32' },
           uVignette: { value: this.cur.vignette, type: 'f32' },
           uPulse: { value: this.cur.pulse, type: 'f32' },
+          uSwirl: { value: this.cur.swirl ?? 0, type: 'f32' },
           uFx: { value: 0, type: 'f32' },
           uPointer: { value: new Float32Array([0.5, 0.5]), type: 'vec2<f32>' },
           uPtrAmt: { value: 0, type: 'f32' },
@@ -259,6 +281,7 @@ export class Background extends Graphics {
     c.contrast = lerp(c.contrast, t.contrast, k);
     c.vignette = lerp(c.vignette, t.vignette, k);
     c.pulse = lerp(c.pulse, t.pulse, k);
+    c.swirl = lerp(c.swirl ?? 0, t.swirl ?? 0, k);
     this.phase += dt * c.speed;
     // Supernova: Zusatz weich ein und aus, Zeiger geglättet, Schockwelle läuft ab
     this.fxLevel = lerp(this.fxLevel, this.fxOn ? 1 : 0, Math.min(1, dt * 3));
@@ -284,5 +307,6 @@ export class Background extends Graphics {
     u.uContrast = c.contrast;
     u.uVignette = c.vignette;
     u.uPulse = c.pulse;
+    u.uSwirl = c.swirl ?? 0;
   }
 }

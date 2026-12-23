@@ -8,6 +8,7 @@
  * Phase, Ante und Blind). Eine verlorene Runde im Zustand `gameOver`.
  */
 import { BLIND_KINDS } from './core/blinds';
+import { getCosmetic } from './data/cosmetics';
 import { DECKS } from './data/decks';
 import { TROPHY } from './data/trophies';
 import { DECK_STAGES, LEAGUES, ROAD, ROAD_TITLES, categoryOfCosmetic } from './data/trophyRoad';
@@ -166,6 +167,16 @@ export function deckStatus(p: Profile, deckId: string): { stage: DeckStage; stat
   const ts = p.trophies;
   const have = ts.byDeck[deckId] ?? 0;
   return DECK_STAGES.filter((s) => s.deckId === deckId).map((stage) => ({ stage, state: stateOf(ts, stage.id, have, stage.threshold) }));
+}
+
+/** Nächstes Stück auf dem Hauptpfad: erst abholbereite, dann das nächste gesperrte. null, wenn alles geholt ist. */
+export function nextRoadGoal(p: Profile): { reward: string; name: string; from: number; at: number; ready: boolean } | null {
+  const road = roadStatus(p);
+  let i = road.findIndex((e) => e.state === 'ready');
+  if (i < 0) i = road.findIndex((e) => e.state === 'locked');
+  if (i < 0) return null;
+  const e = road[i].entry;
+  return { reward: e.reward, name: getCosmetic(e.reward)?.name ?? '', from: road[i - 1]?.entry.threshold ?? 0, at: e.threshold, ready: road[i].state === 'ready' };
 }
 
 /** Ids aller abholbereiten, noch nicht abgeholten Einträge (Hauptpfad zuerst, dann die Deck Pfade) */

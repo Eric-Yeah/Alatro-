@@ -11,14 +11,15 @@ import { getProfile, saveProfile } from '../profile';
 import { updateSettings } from '../settings';
 import {
   activeTitle, claimAll, claimEntry, claimableCount, deckStatus, equip, equippedId, leagueIndexOf, leagueProgress,
-  roadStatus, unlockHint, type RoadState,
+  nextRoadGoal, roadStatus, unlockHint, type RoadState,
 } from '../trophies';
 import { sfx } from './audio';
 import { CARD_H, CARD_W, cardBack } from './CardView';
 import { backPreviewTexture, paletteOfCosmetic, palettePreviewTextures, skySwatches, sparkPreviewColors } from './cosmeticFx';
 import { haptics } from './haptics';
+import { drawMeter } from './depth';
 import { C, fmt, numLocale, shade } from './theme';
-import { easeOutBack, easeOutCubic, loop, tween } from './tween';
+import { easeOutBack, easeOutCubic, loop, tween, wait } from './tween';
 import {
   clampScroll, focusIndex, focusScroll, inertiaStep, markerX, pageCount, pageSlice, recentFirst, roadContentWidth, roadNodes,
   sectionWidth, sectionX, stageFill, sumAmounts, summarizeLines,
@@ -155,7 +156,7 @@ export function buildPreview(id: string, w: number, h: number, big: boolean, tex
       const bw = w * 0.92;
       const bh = big ? 120 : Math.min(h * 0.62, 78);
       c.addChild(new Graphics()
-        .roundRect(-bw / 2, -bh / 2, bw, bh, 10).fill(0x101826).stroke({ width: 3, color: rarity })
+        .roundRect(-bw / 2, -bh / 2, bw, bh, 10).fill(0x10171b).stroke({ width: 3, color: rarity })
         .roundRect(-bw / 2 + 6, -bh / 2 + 6, bw - 12, bh - 12, 6).stroke({ width: 1.5, color: rarity, alpha: 0.5 }));
       if (textless) {
         // kleine Kacheln und gesperrte Titel: nur der Rahmen, bei freien Titeln mit Stern
@@ -206,7 +207,7 @@ function buildTile(e: EntryRef, w: number, h: number, equipped: boolean, onTap: 
   }
   const bg = new Graphics()
     .roundRect(-w / 2, -h / 2 + 4, w, h, r).fill(C.panelLine)
-    .roundRect(-w / 2, -h / 2, w, h, r).fill(locked ? TROPHY_STATE_COLOR.lockedFill : 0x1f2c3f)
+    .roundRect(-w / 2, -h / 2, w, h, r).fill(locked ? TROPHY_STATE_COLOR.lockedFill : 0x26343b)
     .roundRect(-w / 2, -h / 2, w, h, r).stroke({ width: L.tile.border, color: ready ? TROPHY_STATE_COLOR.readyGlow : rarity, alpha: locked ? 0.55 : 1 });
   c.addChild(bg);
   const pad = L.tile.previewPad;
@@ -590,7 +591,7 @@ export function buildTrophyRoad(box: Container, close: () => void, opts: { tab?:
     }
     pageSlice(list, histPage, Hh.perPage).forEach((h, i) => {
       const y = L.contentY + Hh.rowsY + i * Hh.rowH;
-      dyn.addChild(new Graphics().roundRect(x0, y, Hh.listW, Hh.rowH - 4, 8).fill(i % 2 === 0 ? 0x1b2636 : 0x172130));
+      dyn.addChild(new Graphics().roundRect(x0, y, Hh.listW, Hh.rowH - 4, 8).fill(i % 2 === 0 ? 0x202c32 : 0x161f24));
       const cy = y + (Hh.rowH - 4) / 2;
       const put = (txt: string, x: number, color: number, align: 'l' | 'r', maxW: number, size = Hh.ruleSize + 2) => {
         const l = label(txt, size, color, { fontWeight: '700' });
@@ -619,7 +620,7 @@ export function buildTrophyRoad(box: Container, close: () => void, opts: { tab?:
     // Abrechnung des laufenden oder letzten Runs
     const rx = x0 + Hh.rightX - 48;
     const rw = Hh.rightW;
-    dyn.addChild(new Graphics().roundRect(rx, L.contentY, rw, L.contentH, 12).fill(0x172130).stroke({ width: 2, color: C.panelLine }));
+    dyn.addChild(new Graphics().roundRect(rx, L.contentY, rw, L.contentH, 12).fill(0x161f24).stroke({ width: 2, color: C.panelLine }));
     const run = p.trophies.run;
     const hd = label(t('Abrechnung'), 24, C.text);
     hd.anchor.set(0, 0.5);
@@ -721,7 +722,7 @@ export function buildTrophyRoad(box: Container, close: () => void, opts: { tab?:
 
     // Vorschau links in einem Rahmen
     const frame = new Graphics()
-      .roundRect(D.previewX, D.previewY, D.previewW, D.previewH, 16).fill(0x101826).stroke({ width: 3, color: rarity, alpha: 0.8 });
+      .roundRect(D.previewX, D.previewY, D.previewW, D.previewH, 16).fill(0x10171b).stroke({ width: 3, color: rarity, alpha: 0.8 });
     card.addChild(frame);
     const cx = D.previewX + D.previewW / 2;
     const cy = D.previewY + D.previewH / 2;
@@ -830,7 +831,7 @@ export function buildTrophyRoad(box: Container, close: () => void, opts: { tab?:
   }
   render();
 
-  const closeBtn = new Button(t('Schließen'), L.close.w, L.close.h, 0xf2711c, close, L.close.size);
+  const closeBtn = new Button(t('Schließen'), L.close.w, L.close.h, C.accent, close, L.close.size);
   closeBtn.position.set(W - 150, L.footerY);
   box.addChild(closeBtn);
 }
@@ -854,9 +855,11 @@ export function buildRunTrophyBlock(w: number, runId: string, openRoad: () => vo
   const from = leagueIndexOf(Math.max(0, ts.total - run.gained));
   const ready = claimableCount(p);
   const extra = (from < lp.index ? 1 : 0) + (ready > 0 ? 1 : 0);
-  const h = B.headH + rows.length * B.rowH + extra * B.lineH + 18;
+  // Ohne wartende Belohnung zeigt ein Balken den Weg zur nächsten
+  const goal = ready > 0 ? null : nextRoadGoal(p);
+  const h = B.headH + rows.length * B.rowH + extra * B.lineH + (goal ? B.goalH : 0) + 18;
 
-  view.addChild(new Graphics().roundRect(0, 0, w, h, 12).fill(0x172130).stroke({ width: 2, color: lp.def.color, alpha: 0.8 }));
+  view.addChild(new Graphics().roundRect(0, 0, w, h, 10).fill(0x10171b));
   const a = label(t('Pokale: +{n}  (gesamt {total})', { n: fmt(run.gained), total: fmt(ts.total) }), B.headSize, C.money);
   a.anchor.set(0, 0.5);
   a.position.set(B.padX + 8, 24);
@@ -867,7 +870,7 @@ export function buildRunTrophyBlock(w: number, runId: string, openRoad: () => vo
   b.position.set(B.padX + 8, 48);
   fitWidth(b, w - B.btn.w - 60);
   view.addChild(a, b);
-  const btn = new Button(t('Pokalpfad'), B.btn.w, B.btn.h, 0x4a3f6b, openRoad, B.btn.size);
+  const btn = new Button(t('Pokalpfad'), B.btn.w, B.btn.h, C.neutral, openRoad, B.btn.size);
   btn.position.set(w - B.padX - B.btn.w / 2 - 6, 32);
   view.addChild(btn);
 
@@ -896,6 +899,17 @@ export function buildRunTrophyBlock(w: number, runId: string, openRoad: () => vo
     rl.position.set(w / 2, y);
     fitWidth(rl, w - 30);
     view.addChild(rl);
+  }
+  if (goal) {
+    const gl = label(t('Noch {n} Pokale: {name}', { n: fmt(Math.max(0, goal.at - ts.total)), name: goal.name }), B.rowSize - 1, C.textDim);
+    gl.position.set(w / 2, h - B.goalH + 2);
+    fitWidth(gl, w - 30);
+    const g = new Graphics();
+    const span = Math.max(1, goal.at - goal.from), at = (n: number) => Math.min(1, Math.max(0, (n - goal.from) / span));
+    const m = { v: 0, get f() { return this.v; }, set f(v: number) { this.v = v; if (!g.destroyed) { g.clear(); drawMeter(g, B.padX + 8, h - B.goalH + 18, w - 2 * B.padX - 16, 20, v, lp.def.color); } } };
+    m.f = at(ts.total - run.gained);
+    void wait(B.goalDelayMs).then(() => tween(m, { f: at(ts.total) }, B.goalMs));
+    view.addChild(gl, g);
   }
   return { view, h };
 }

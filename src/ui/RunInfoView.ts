@@ -53,7 +53,7 @@ export function buildRunInfo(box: Container, run: RunState, close: () => void, s
   };
   show(startTab);
 
-  const closeBtn = new Button(t('Schließen'), 260, 60, 0xf2711c, close, 24);
+  const closeBtn = new Button(t('Schließen'), 260, 60, C.accent, close, 24);
   closeBtn.position.set(W / 2, RUN_INFO_H - 50);
   box.addChild(closeBtn);
 }
@@ -70,7 +70,7 @@ function hands(c: Container, run: RunState) {
   handRows(run).forEach((r, i) => {
     const y = 26 + i * 43;
     // Listenzeile vertieft; Hände mit Level über 1 bekommen einen goldenen Schimmer am Rand
-    const bg = drawRow(new Graphics(), 0, y, 1020, 38, r.hidden ? 0x141d29 : C.panel, { radius: 10, alpha: 0.95, line: !r.hidden && r.level > 1 ? shade(C.money, 0.45) : C.panelLine });
+    const bg = drawRow(new Graphics(), 0, y, 1020, 38, r.hidden ? 0x10171b : C.panel, { radius: 10, alpha: 0.95, line: !r.hidden && r.level > 1 ? shade(C.money, 0.45) : C.panelLine });
     const lv = label(r.hidden ? '?' : t('Lv {n}', { n: r.level }), 22, r.level > 1 ? C.money : C.text);
     lv.anchor.set(0, 0.5);
     lv.position.set(colX.level, y + 19);
@@ -124,7 +124,7 @@ function blinds(c: Container, run: RunState) {
   });
   // Ziele aller Antes bis zum Final Ante
   // vertiefte Tafel hinter der Tabelle
-  c.addChild(drawInset(new Graphics(), -12, 242, 1044, 312, 0x1d2a3a, { radius: 14 }));
+  c.addChild(drawInset(new Graphics(), -12, 242, 1044, 312, 0x202c32, { radius: 14 }));
   const th = label(t('Ziele je Ante'), 20, C.textDim);
   th.anchor.set(0, 0.5);
   th.position.set(8, 260);
@@ -214,7 +214,7 @@ function deck(c: Container, run: RunState, openDeck?: () => void) {
     const h = (n / max) * barH;
     // Rinne und glänzender Balken
     const bar = new Graphics();
-    drawInset(bar, x - 3, 60 - 4, 62, barH + 10, 0x1d2a3a, { radius: 8, outline: 2 });
+    drawInset(bar, x - 3, 60 - 4, 62, barH + 10, 0x202c32, { radius: 8, outline: 2 });
     if (h > 0) {
       const bh = Math.max(8, h);
       // flache Farbe, harter dunkler Unterrand, kleiner Lichtstreifen oben
@@ -237,7 +237,7 @@ function deck(c: Container, run: RunState, openDeck?: () => void) {
     const n = label(String(s.bySuit[suit]), 34, C.text);
     n.position.set(x + 70, 402);
     // vertieftes Wertfeld hinter Zeichen und Zahl
-    c.addChild(drawInset(new Graphics(), x - 46, 368, 174, 66, 0x1d2a3a, { radius: 12 }), sym, n);
+    c.addChild(drawInset(new Graphics(), x - 46, 368, 174, 66, 0x202c32, { radius: 12 }), sym, n);
   });
   if (openDeck) {
     const btn = new Button(t('Deck ansehen'), 320, 60, C.chips, openDeck, 24);

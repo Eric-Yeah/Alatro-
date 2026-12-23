@@ -40,7 +40,7 @@ export function buildTutorial(box: Container, close: () => void, startId?: strin
   head.position.set(W / 2, 40);
   box.addChild(head);
   // Textfeld: vertieftes dunkles Feld hinter Titel und Text, damit die Schrift gut lesbar bleibt
-  box.addChild(drawInset(new Graphics(), 40, 144, W - 80, TUTORIAL_H - 144 - 92, 0x24344a, { radius: 12 }));
+  box.addChild(drawInset(new Graphics(), 40, 144, W - 80, TUTORIAL_H - 144 - 92, 0x26343b, { radius: 12 }));
   const dyn = new Container();
   box.addChild(dyn);
 
@@ -65,7 +65,7 @@ export function buildTutorial(box: Container, close: () => void, startId?: strin
   };
   render();
 
-  const closeBtn = new Button(t('Schließen'), 220, 60, 0xf2711c, close, 24);
+  const closeBtn = new Button(t('Schließen'), 220, 60, C.accent, close, 24);
   closeBtn.position.set(W - 150, TUTORIAL_H - 50);
   box.addChild(closeBtn);
 }
@@ -77,7 +77,7 @@ export function buildPatchNotes(box: Container, close: () => void) {
   const head = label(t('Patch Notes'), 38);
   head.position.set(W / 2, 40);
   box.addChild(head);
-  box.addChild(drawInset(new Graphics(), 40, 84, W - 80, PATCH_H - 84 - 92, 0x24344a, { radius: 12 }));
+  box.addChild(drawInset(new Graphics(), 40, 84, W - 80, PATCH_H - 84 - 92, 0x26343b, { radius: 12 }));
   const dyn = new Container();
   box.addChild(dyn);
 
@@ -102,7 +102,7 @@ export function buildPatchNotes(box: Container, close: () => void) {
   };
   render();
 
-  const closeBtn = new Button(t('Schließen'), 220, 60, 0xf2711c, close, 24);
+  const closeBtn = new Button(t('Schließen'), 220, 60, C.accent, close, 24);
   closeBtn.position.set(W - 150, PATCH_H - 50);
   box.addChild(closeBtn);
 }

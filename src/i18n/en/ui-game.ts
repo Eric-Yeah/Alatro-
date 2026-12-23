@@ -139,6 +139,8 @@ const dict: Record<string, string> = {
   'Beste Hand: {n}{type}': 'Best Hand: {n}{type}',
   'Hands gespielt {a}, Discards genutzt {b}, Jokers gekauft {c}': 'Hands played {a}, Discards used {b}, Jokers bought {c}',
   'Meistgespielt: {name} ({n}x, Level {lvl})': 'Most played: {name} ({n}x, Level {lvl})',
+  '{n} Hand gespielt|{n} Hands gespielt': '{n} Hand played|{n} Hands played',
+  'Meistgespielt': 'Most played',
   'Jokers: keine': 'Jokers: none',
   'Neu im Atlas ({n}): {shown}': 'New in the Atlas ({n}): {shown}',
   ' und {n} weitere': ' and {n} more',

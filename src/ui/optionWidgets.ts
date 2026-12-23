@@ -78,12 +78,12 @@ export function slider(value: number, step: number, onChange: (v: number) => voi
   const vx = trackW + 30 + CTRL.sliderValueW;
   valueText.position.set(vx, 0);
   const valueBox = new Graphics();
-  drawInset(valueBox, vx - CTRL.sliderValueW - KNOB.valuePadL, -KNOB.valueH / 2, CTRL.sliderValueW + KNOB.valuePadL + KNOB.valuePadR, KNOB.valueH, 0x1b2a3f, { radius: STYLE.radius });
+  drawInset(valueBox, vx - CTRL.sliderValueW - KNOB.valuePadL, -KNOB.valueH / 2, CTRL.sliderValueW + KNOB.valuePadL + KNOB.valuePadR, KNOB.valueH, 0x202c32, { radius: STYLE.radius });
   // Griff: Schatten, Platte in Akzentfarbe, drei Rillen zum Greifen
   const ks = gripShadow(knobS, knobS);
   ks.position.set(ks.x - knobS / 2, ks.y - knobS / 2);
   knob.addChild(ks);
-  const kg = drawPlate(new Graphics(), -knobS / 2, -knobS / 2, knobS, knobS, C.accent, { edge: KNOB.edge, outline: 1, radius: KNOB.radius + 1, sheen: 0.5, line: C.panelLine });
+  const kg = drawPlate(new Graphics(), -knobS / 2, -knobS / 2, knobS, knobS, C.text, { edge: KNOB.edge, outline: 1, radius: KNOB.radius + 1, sheen: 0.5, line: C.panelLine });
   for (const dx of [-5, 0, 5]) kg.rect(dx - 1, -knobS / 2 + 10, 2, knobS - 20).fill({ color: 0x000000, alpha: 0.22 });
   knob.addChild(kg);
   for (let i = 0; i <= steps; i++) ticks.rect(i * (trackW / steps) - 1, KNOB.tickY, 2, i % 5 === 0 ? 10 : 6).fill({ color: C.textDim, alpha: 0.5 });
@@ -91,7 +91,7 @@ export function slider(value: number, step: number, onChange: (v: number) => voi
   const draw = () => {
     track.clear();
     // Rinne mit gefülltem Verlauf; die Füllung endet unter der Mitte des Griffs
-    drawMeter(track, 0, -KNOB.railH / 2, trackW, KNOB.railH, v, C.chips, { minFill: 0 });
+    drawMeter(track, 0, -KNOB.railH / 2, trackW, KNOB.railH, v, C.mult, { minFill: 0 });
     knob.x = v * trackW;
     valueText.text = `${Math.round(v * 100)} %`;
   };
@@ -128,7 +128,7 @@ export interface SegmentItem {
 }
 
 /**
- * Auswahlleiste: eine zusammenhängende vertiefte Leiste. Das gewählte Segment ist erhaben und orange,
+ * Auswahlleiste: eine zusammenhängende vertiefte Leiste. Das gewählte Segment ist erhaben und rot,
  * die anderen liegen vertieft in der Leiste (nur Schrift).
  */
 export function segmented(items: readonly SegmentItem[], current: string, totalW: number, onSelect: (id: string) => void, size = 22): Container {
@@ -148,7 +148,7 @@ export function segmented(items: readonly SegmentItem[], current: string, totalW
     const maxW = sw - 14;
     if (txt.width > maxW) txt.scale.set(Math.max(0.5, maxW / txt.width));
     if (active) {
-      seg.addChild(gripPlate(sw, sh, C.accent), txt);
+      seg.addChild(gripPlate(sw, sh, C.mult), txt);
     } else {
       // vertieftes Segment: nur ein heller Hauch beim Berühren, damit es antippbar wirkt
       const hover = new Graphics().roundRect(0, 0, sw, sh + KNOB.edge, KNOB.radius).fill({ color: 0xffffff, alpha: 0.1 });

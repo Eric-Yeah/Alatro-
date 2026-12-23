@@ -28,7 +28,7 @@ function entryColor(e: CollectionEntry): number {
   if (e.color !== undefined) return e.color;
   if (e.group in RARITY_COLORS) return RARITY_COLORS[e.group as keyof typeof RARITY_COLORS];
   if (e.group in CONSUMABLE_COLORS) return CONSUMABLE_COLORS[e.group as keyof typeof CONSUMABLE_COLORS];
-  return 0xf2711c;
+  return C.accent;
 }
 
 /** Pixel Art Kachel eines entdeckten Eintrags (Joker, Consumable, Voucher), sonst null. Ohne Bedienung, nur Anzeige. */
@@ -98,7 +98,7 @@ export function buildCollection(box: Container, close: () => void) {
       const known = found.has(e.key);
       const color = entryColor(e);
       // Vitrine: vertieftes Fach, bei entdeckten Einträgen mit Rand und Lichtband in der Farbe des Eintrags
-      dyn.addChild(drawInset(new Graphics(), x, y, CELL_W, CELL_H, known ? C.panel : 0x141d29, { radius: 14, outline: 3, line: known ? shade(color, 0.8) : C.panelLine }));
+      dyn.addChild(drawInset(new Graphics(), x, y, CELL_W, CELL_H, known ? C.panel : 0x10171b, { radius: 14, outline: 3, line: known ? shade(color, 0.8) : C.panelLine }));
       if (known) dyn.addChild(new Graphics().roundRect(x + 10, y + 10, CELL_W - 20, 8, 4).fill(color));
       const tile = known ? tileFor(e) : null;
       // Textbereich: mit Kachel rechts von ihr, sonst über die ganze Zelle
@@ -148,7 +148,7 @@ export function buildCollection(box: Container, close: () => void) {
   };
   render();
 
-  const closeBtn = new Button(t('Schließen'), 260, 60, 0xf2711c, () => { markAllSeen(); close(); }, 24);
+  const closeBtn = new Button(t('Schließen'), 260, 60, C.accent, () => { markAllSeen(); close(); }, 24);
   closeBtn.position.set(W - 190, COLLECTION_H - 50);
   box.addChild(closeBtn);
 }

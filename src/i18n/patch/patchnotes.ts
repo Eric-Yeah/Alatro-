@@ -8,6 +8,16 @@ const ed = nameOf.edition;
 const track = nameOf.track;
 
 const EN: Record<string, { title: string; items: Item[] }> = {
+  '0.17.0': {
+    title: 'New Main Menu',
+    items: [
+      'New: The main menu has a big logo, a flowing swirl as its background and only four big buttons. Tap the ace and the letters.',
+      'New: Play shows your current run with Ante, money and Jokers. The Collection combines Trophy Road, Cabinet of Wonders, Star Atlas and Achievements with their progress.',
+      'New: After every run you see your best hand, your Jokers, new finds and the way to the next reward. One tap starts the next run.',
+      'Change: The options are a window with four tabs, and the menu stays visible behind it.',
+      'Change: Consumables, Packs and Vouchers now share the white card style of the Jokers, and buttons give way when pressed.',
+    ],
+  },
   '0.16.0': {
     title: 'New Jokers',
     items: [

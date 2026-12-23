@@ -122,7 +122,7 @@ export function buildSync(box: Container, onBack: () => void) {
       dyn.addChild(hint);
       // Immer alle Gruppen zeigen (leere Stellen als Punkte), sonst springt das Feld beim Tippen.
       // formatCode würde die Platzhalter verwerfen, darum wird von Hand in Gruppen geteilt.
-      const g = drawInset(new Graphics(), 40, 160, W - 80, 80, 0x24344a, { radius: 12 });
+      const g = drawInset(new Graphics(), 40, 160, W - 80, 80, 0x26343b, { radius: 12 });
       dyn.addChild(g);
       const nGroups = Math.ceil(SYNC.codeLength / SYNC.codeGroup);
       for (let i = 0; i < nGroups; i++) {
@@ -133,7 +133,7 @@ export function buildSync(box: Container, onBack: () => void) {
         dyn.addChild(tx);
       }
       // Tastenfeld liegt in einer vertieften Schale
-      dyn.addChild(drawInset(new Graphics(), 64, 296, W - 128, 346, 0x1e2d42, { radius: 14 }));
+      dyn.addChild(drawInset(new Graphics(), 64, 296, W - 128, 346, 0x26343b, { radius: 14 }));
       const KEY = 66;
       const KEY_STEP = 80;
       const KEY_COLS = 8;
@@ -188,7 +188,7 @@ export function buildSync(box: Container, onBack: () => void) {
       const tx = wrapText(t('Dein Kopplungscode. Gib ihn auf dem anderen Gerät unter "Geräte koppeln" und "Code eingeben" ein. Schreib ihn Dir auf, ohne ihn gibt es keinen Zugriff auf den Cloud Stand.'), W - 100, 22, C.text, 'center');
       tx.position.set(W / 2, 130);
       dyn.addChild(tx);
-      const g = drawInset(new Graphics(), 40, 290, W - 80, 110, 0x24344a, { radius: 12, line: C.accent });
+      const g = drawInset(new Graphics(), 40, 290, W - 80, 110, 0x26343b, { radius: 12, line: C.accent });
       dyn.addChild(g);
       codeRow(code, 345, 40);
       const copy = new Button(t('Kopieren'), 260, 62, C.chips, async () => {
@@ -249,7 +249,7 @@ export function buildSync(box: Container, onBack: () => void) {
     sub.position.set(W / 2, 180);
     dyn.addChild(status, sub);
     const code = syncManager.code() ?? '';
-    const g = drawInset(new Graphics(), 40, 250, W - 80, 100, 0x24344a, { radius: 12 });
+    const g = drawInset(new Graphics(), 40, 250, W - 80, 100, 0x26343b, { radius: 12 });
     dyn.addChild(g);
     if (reveal) codeRow(code, 300, 34);
     else {

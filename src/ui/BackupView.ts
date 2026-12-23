@@ -103,7 +103,7 @@ export function buildBackup(box: Container, onBack: () => void) {
     intro.position.set(50, 110);
     // Zwei Gruppen (Sichern, Laden) als vertiefte Felder mit Überschrift und zwei Knöpfen
     const group = (y: number, text: string) => {
-      dyn.addChild(drawInset(new Graphics(), 40, y, W - 80, 150, 0x24344a, { radius: 14 }));
+      dyn.addChild(drawInset(new Graphics(), 40, y, W - 80, 150, 0x26343b, { radius: 14 }));
       const l = label(text, 28, C.text);
       l.anchor.set(0, 0.5);
       l.position.set(66, y + 32);

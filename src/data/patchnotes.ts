@@ -8,6 +8,18 @@ export interface PatchNote {
 
 export const PATCH_NOTES: readonly PatchNote[] = [
   {
+    version: '0.17.0',
+    date: '23.12.2026',
+    title: 'Neues Hauptmenü',
+    items: [
+      'Neu: Das Hauptmenü hat ein großes Logo, einen fließenden Strudel als Hintergrund und nur noch vier große Knöpfe. Tippe das Ass und die Buchstaben an.',
+      'Neu: Spielen zeigt deinen laufenden Run mit Ante, Geld und Jokers. Die Sammlung bündelt Pokalpfad, Wunderkammer, Sternenatlas und Erfolge mit ihrem Fortschritt.',
+      'Neu: Nach jedem Run siehst du deine beste Hand, deine Jokers, neue Funde und den Weg zur nächsten Belohnung. Ein Tipp startet den nächsten Run.',
+      'Änderung: Die Optionen sind ein Fenster mit vier Reitern, das Menü bleibt dahinter sichtbar.',
+      'Änderung: Consumables, Packs und Vouchers haben jetzt denselben weißen Kartenstil wie die Jokers, und Knöpfe geben beim Drücken nach.',
+    ],
+  },
+  {
     version: '0.16.0',
     date: '22.12.2026',
     title: 'Neue Jokers',

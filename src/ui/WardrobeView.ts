@@ -335,7 +335,7 @@ export function buildWardrobe(box: Container, close: () => void, opts?: { tab?: 
       const active = cat === tab;
       chip.addChild(new Graphics()
         .roundRect(0, 3, S.chipW, S.h, 12).fill({ color: 0, alpha: 0.35 })
-        .roundRect(0, 0, S.chipW, S.h, 12).fill(0x172130).stroke({ width: active ? 3 : 2, color: active ? C.accent : C.panelLine }));
+        .roundRect(0, 0, S.chipW, S.h, 12).fill(0x161f24).stroke({ width: active ? 3 : 2, color: active ? C.accent : C.panelLine }));
       let tx = 16;
       if (cat !== 'title') {
         const art = miniArt(item, S.thumbW, S.thumbH, true);
@@ -451,7 +451,7 @@ export function buildWardrobe(box: Container, close: () => void, opts?: { tab?: 
     const fr = RARITY_FRAME[it.rarity ?? 'common'];
     const root = new Container();
     root.position.set(P.x, P.y);
-    root.addChild(panel(P.w, P.h, 0x172130, 16));
+    root.addChild(panel(P.w, P.h, 0x161f24, 16));
     root.addChild(new Graphics().roundRect(2, 2, P.w - 4, P.h - 4, 15).stroke({ width: fr.width, color: fr.color, alpha: 0.9 }));
     dyn.addChild(root);
 
@@ -460,7 +460,7 @@ export function buildWardrobe(box: Container, close: () => void, opts?: { tab?: 
     area.position.set(D.padX, D.areaY);
     root.addChild(area);
     const mid = { x: aw / 2, y: D.areaH / 2 };
-    const backdrop = () => new Graphics().roundRect(0, 0, aw, D.areaH, 12).fill(0x0c1220).stroke({ width: 2, color: C.panelLine });
+    const backdrop = () => new Graphics().roundRect(0, 0, aw, D.areaH, 12).fill(0x0c1215).stroke({ width: 2, color: C.panelLine });
     setAnim(null);
 
     if (it.cat === 'back') {
@@ -624,7 +624,7 @@ export function buildWardrobe(box: Container, close: () => void, opts?: { tab?: 
   };
   render();
 
-  const closeBtn = new Button(t('Schließen'), 220, 60, 0xf2711c, close, 24);
+  const closeBtn = new Button(t('Schließen'), 220, 60, C.accent, close, 24);
   closeBtn.position.set(W - 150, L.foot.y + 2);
   box.addChild(closeBtn);
 }

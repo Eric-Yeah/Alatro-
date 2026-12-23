@@ -37,6 +37,4 @@ export const TRANSITION = {
   barH: 18,
   barGap: 50,
   /** Kartenvorderseite: Buchstabe und Suit */
-  faceChar: 'A',
-  faceSuit: 'H' as const,
 };

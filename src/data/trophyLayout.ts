@@ -103,8 +103,8 @@ export const TROPHY_LAYOUT = {
     barH: 16,
     chip: 56,
     chipGap: 16,
-    bgOdd: 0x1b2636,
-    bgEven: 0x172130,
+    bgOdd: 0x202c32,
+    bgEven: 0x161f24,
   },
 
   /** Verlauf */
@@ -170,12 +170,14 @@ export const TROPHY_LAYOUT = {
     subSize: 17,
     rowSize: 19,
     padX: 10,
+    /** Balken zur nächsten Belohnung: Höhe des Abschnitts, Verzögerung und Dauer der Füllung */
+    goalH: 50,
+    goalDelayMs: 900,
+    goalMs: 900,
     btn: { w: 200, h: 48, size: 22 },
     gap: 18,
   },
 
-  /** Marker mit Zahl auf dem Home Knopf */
-  homeBadge: { r: 18, size: 20 },
 } as const;
 
 /** Farben der Raritäten der Kosmetik */
@@ -196,13 +198,13 @@ export const COSMETIC_RARITY_NAME: Record<CosmeticRarity, string> = {
 
 /** Farben der Zustände eines Eintrags */
 export const TROPHY_STATE_COLOR = {
-  lockedFill: 0x141d29,
-  lockedLine: 0x2a3548,
+  lockedFill: 0x10171b,
+  lockedLine: 0x2a3941,
   readyGlow: 0xffd45e,
   claimed: 0x3fbf7f,
   equipped: 0x5fe3ff,
   win: 0x3fbf7f,
   loss: 0xe0475b,
   abandoned: 0x9fb4cc,
-  lineOff: 0x2a3548,
+  lineOff: 0x2a3941,
 } as const;

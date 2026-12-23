@@ -449,7 +449,7 @@ export function buildShop(run: RunState, cb: ShopCallbacks, animate = true): Con
       addSlot(view, x, cardsCy, w, h, item, 'below', {
         name: isRankless(item.card) ? t('Spielkarte') : `${rankLabel(item.card.rank)} ${SUIT_NAMES[item.card.suit]}`,
         badge: t('Spielkarte'),
-        badgeColor: 0xf2711c,
+        badgeColor: C.accent,
         desc: parts.join('\n') || t('Kommt ins Deck'),
         hint: can ? undefined : why,
         actions: [buy],

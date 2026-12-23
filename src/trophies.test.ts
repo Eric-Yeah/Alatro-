@@ -16,7 +16,7 @@ import { applyDataLanguage } from './i18n/applyData';
 import { setLang } from './i18n';
 import {
   activeTitle, anteFactor, claimAll, claimEntry, claimableCount, deckStatus, equip, equippedId, isOwned, leagueIndexOf, leagueProgress,
-  mergeTrophyState, observeTrophies, roadStatus, roundTrophies, stakeFactorOf, streakFactorFor, unlockHint, winTrophies,
+  mergeTrophyState, nextRoadGoal, observeTrophies, roadStatus, roundTrophies, stakeFactorOf, streakFactorFor, unlockHint, winTrophies,
   type RoundTrophyInput, type TrophyGain,
 } from './trophies';
 
@@ -942,6 +942,17 @@ describe('Abholen', () => {
     expect(isOwned(p, 'title_liga_1')).toBe(true);
     expect(isOwned(p, 'spark_gold')).toBe(false);
     expect(claimableCount(p)).toBe(0);
+  });
+
+  it('nextRoadGoal: zuerst die abholbereite, dann die nächste gesperrte Belohnung, am Ende nichts', () => {
+    const p = newProfile();
+    p.trophies.total = ROAD[1].threshold - 1;
+    expect(nextRoadGoal(p)).toMatchObject({ reward: ROAD[0].reward, ready: true });
+    p.trophies.claimed[ROAD[0].id] = 1;
+    expect(nextRoadGoal(p)).toMatchObject({ reward: ROAD[1].reward, from: ROAD[0].threshold, at: ROAD[1].threshold, ready: false });
+    for (const e of ROAD) p.trophies.claimed[e.id] = 1;
+    p.trophies.total = ROAD[ROAD.length - 1].threshold;
+    expect(nextRoadGoal(p)).toBeNull();
   });
 
   it('roadStatus: gesperrt, bereit, abgeholt', () => {

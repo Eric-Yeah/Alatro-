@@ -136,14 +136,14 @@ export class Guide {
     // lange Titel (englisch) schrumpfen, statt unter die Plakette zu laufen
     const titleMax = w - left - pad - pillW - 12;
     if (title.width > titleMax) title.scale.set(titleMax / title.width);
-    const pill = drawInset(new Graphics(), w - pad - pillW, pad + headH / 2 - 15, pillW, 30, 0x1b2a3f, { radius: 15, outline: 2 });
+    const pill = drawInset(new Graphics(), w - pad - pillW, pad + headH / 2 - 15, pillW, 30, 0x202c32, { radius: 15, outline: 2 });
     box.addChild(badge, name, title, pill, prog, body);
     if (opts.onNext) {
       const next = new Button(t('Weiter'), 220, rowH, C.chips, opts.onNext, 28);
       next.position.set(w - pad - 110, h - 16 - rowH / 2);
       box.addChild(next);
     }
-    const skip = new Button(t('Einführung beenden'), 230, 44, 0x4a3f6b, this.onSkip, 17);
+    const skip = new Button(t('Einführung beenden'), 230, 44, C.neutral, this.onSkip, 17);
     skip.position.set(pad + 115, h - 16 - rowH / 2);
     box.addChild(skip);
     box.pivot.set(w / 2, 0);

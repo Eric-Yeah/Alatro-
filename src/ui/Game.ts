@@ -8,8 +8,6 @@ import {
 } from '../core/game';
 import { consumableCapacity, consumableSellValue, isRoundOnlyConsumable, type UseResult } from '../core/consumables';
 import { handDisplayName } from '../core/hands';
-import { HAND_DATA } from '../data/hands';
-import type { HandType } from '../core/types';
 import { getJoker, jokerDescription } from '../core/jokers';
 import { effectTags, triggerLabel } from './jokerInfo';
 import { richText } from './richText';
@@ -29,8 +27,12 @@ import { tapBoost, hintSeen, loadPatchSeen, markHintSeen, savePatchSeen } from '
 import { FLAMES, JOKER_BURN_MS, SCORE_FLOW, SCORE_TIERS, type BgMood } from '../data/juice';
 import { loadRun, saveRun } from '../save';
 import { collectionProgress, entryName, loadDiscovered, unseenKeys } from '../collection';
+import { HOME, HOME_BEHIND, HOME_COLOR } from '../data/home';
+import { OPTIONS_LAYOUT } from '../data/optionsLayout';
+import { buildCollectionMenu, buildHelp, buildPlay, collectionHeight, helpHeight, type CollectionTile } from './MenuWindows';
+import { buildRunReport } from './RunReport';
 import { nearMiss, newKeys, overkill } from '../report';
-import { OVERKILL_BIG, REPORT_NEW_MAX } from '../data/report';
+import { OVERKILL_BIG, REPORT_VIEW } from '../data/report';
 import { evaluateAchievements, rankOf, unlockedCount } from '../achievements';
 import { ACHIEVEMENTS, type AchievementDef } from '../data/achievements';
 import { dailySetup, dateKey, TWIST_BY_ID } from '../data/daily';
@@ -39,7 +41,7 @@ import type { GuideTarget } from '../data/guide';
 import { TutorialFlow } from '../core/tutorialFlow';
 import { cardKey, createTutorialRun, rigTutorialShop, startTutorialRound } from '../core/tutorialRun';
 import { deckSeal, getProfile, nextSealGoal, observeRun, saveProfile } from '../profile';
-import { activeTitle, claimableCount, leagueIndexOf, observeTrophies } from '../trophies';
+import { activeTitle, claimableCount, leagueIndexOf, nextRoadGoal, observeTrophies } from '../trophies';
 import { COSMETICS } from '../data/cosmetics';
 import { LEAGUES } from '../data/trophyRoad';
 import { TROPHY_LAYOUT } from '../data/trophyLayout';
@@ -81,7 +83,7 @@ import { easeInOutCubic, easeOutBack, juice, tween, wait } from './tween';
 import { Button, label, overlay, panel, popup, wrapText } from './widgets';
 import { BEVEL, SHADOW } from '../data/depth';
 import { BLIND_PLATE, BLIND_TILE, CARD_LIFT, FIELD, HAND_TILE, PAYOUT, PLAY_ZONE, SCORE_BAR, SIDEBAR, SLOT, TIP, TRAY, WINDOW } from '../data/tableSurface';
-import { drawInset, drawPlate, dropShadow, raised, sunken } from './depth';
+import { drawMeter, drawInset, drawPlate, dropShadow, raised, sunken } from './depth';
 import { buildDeckStack, buildTableSurface, slotOutline, type DeckStack } from './tableSurface';
 
 /** Punktesäule links: obere Kante der Felder. Unten links die zwei großen Tasten, rechts daneben die Zähler. */
@@ -1307,7 +1309,7 @@ export class Game {
       if (ev.mult) scorePop(this.fxLayer, p.x, y, `+${fmtMult(ev.mult)} Mult`, C.mult);
       if (ev.xMult) scorePop(this.fxLayer, p.x, y, `×${fmtMult(ev.xMult)} Mult`, C.mult);
       if (ev.money) scorePop(this.fxLayer, p.x, y, `+$${ev.money}`, C.money);
-      if (ev.message) popup(this.fxLayer, p.x, y, ev.message, ev.phase === 'debuff' ? 0xf2711c : C.accent, 26);
+      if (ev.message) popup(this.fxLayer, p.x, y, ev.message, ev.phase === 'debuff' ? C.accent : C.accent, 26);
     } else if (ev.message) {
       // Regel Events (Balance, Boss) erscheinen über der Chips mal Mult Anzeige
       const p = this.fxLayer.toLocal(this.multBox.getGlobalPosition());
@@ -1419,6 +1421,7 @@ export class Game {
 
   private clearOverlay() {
     for (const c of [...this.overlayLayer.children]) c.destroy({ children: true });
+    tween(this.homeLayer, { alpha: 1 }, 160);
   }
 
   private clearScreen() {
@@ -1443,6 +1446,8 @@ export class Game {
   private modal(w: number, h: number, color = C.panel, onTable = false): { o: Container; box: Container } {
     this.clearOverlay();
     this.closeTooltip();
+    // Der Home Bildschirm tritt hinter dem Fenster zurück und bleibt nur matt zu sehen
+    if (this.homeVisible()) tween(this.homeLayer, { alpha: HOME_BEHIND }, 160);
     const o = overlay(VIEW_W, VIEW_H);
     const box = new Container();
     box.addChild(raised(w, h, color, { radius: WINDOW.radius, alpha: WINDOW.alpha, rim: true, shadow: SHADOW.plate }));
@@ -1459,7 +1464,10 @@ export class Game {
   }
 
   private toast(text: string, color = C.accent) {
-    popup(this.fxLayer, VIEW_W / 2, 330, text, color, 30);
+    // Über einem Fenster erscheint die Meldung am linken Rand, damit sie keine Überschrift verdeckt
+    const open = this.overlayLayer.children.length > 0;
+    const p = popup(this.fxLayer, VIEW_W / 2, open ? 150 : 330, text, color, open ? 22 : 30);
+    if (open) p.x = p.boundsW / 2 + 16;
   }
 
   /** Vertiefte Mulde hinter einem Textblock (Rückschau, Beschreibungen), wird unter den Text gelegt */
@@ -1680,7 +1688,7 @@ export class Game {
     if (desc.width > w - 140) desc.scale.set((w - 140) / desc.width);
     box.addChild(badge, head, name, desc);
     for (let i = 0; i < 3; i++) {
-      box.addChild(new Graphics().star(w - 40 - i * 30, 28, 5, 11, 5).fill(i < a.stars ? C.money : 0x2a3548).stroke({ width: 1.5, color: 0x151c28 }));
+      box.addChild(new Graphics().star(w - 40 - i * 30, 28, 5, 11, 5).fill(i < a.stars ? C.money : 0x2a3941).stroke({ width: 1.5, color: 0x10171b }));
     }
     box.pivot.set(w / 2, 0);
     box.position.set(VIEW_W / 2, -h - 12);
@@ -1693,7 +1701,7 @@ export class Game {
 
   private showAchievements() {
     const { box } = this.modal(ACH_W, ACH_H, C.panelDark);
-    buildAchievements(box, () => this.showMainMenu());
+    buildAchievements(box, () => this.showCollectionMenu());
   }
 
   /** Pokalpfad (Pfad, Decks, Verlauf) als Fenster, Zurück führt ins Hauptmenü */
@@ -1702,10 +1710,10 @@ export class Game {
     buildTrophyRoad(box, () => this.showMainMenu(), { tab });
   }
 
-  /** Wunderkammer (Kosmetik ausrüsten) als Fenster, Zurück führt ins Hauptmenü */
+  /** Wunderkammer (Kosmetik ausrüsten) als Fenster, Zurück führt zur Sammlung */
   private showWardrobe() {
     const { box } = this.modal(WARDROBE_W, WARDROBE_H, C.panelDark);
-    buildWardrobe(box, () => this.showMainMenu());
+    buildWardrobe(box, () => this.showCollectionMenu());
   }
 
   // ────────────────────────────────────────────────────────────── Einführungsrunde
@@ -1715,7 +1723,7 @@ export class Game {
     if (!this.tut) return false;
     sfx.deny();
     haptics.deny();
-    this.toast(t('Das probierst du im echten Run aus.'), 0x4a3f6b);
+    this.toast(t('Das probierst du im echten Run aus.'), C.neutral);
     return true;
   }
 
@@ -1894,7 +1902,7 @@ export class Game {
     const { box } = this.modal(W, 950, C.panelDark);
     const head = label(t('Neuer Run'), 44, C.text);
     head.position.set(W / 2, 48);
-    const backBtn = new Button(t('Zurück'), 150, 56, 0x4a3f6b, () => this.showMainMenu(), 24);
+    const backBtn = new Button(t('Zurück'), 150, 56, C.accent, () => this.showMainMenu(), 24);
     backBtn.position.set(100, 48);
     box.addChild(head, backBtn);
     const content = new Container();
@@ -1918,7 +1926,7 @@ export class Game {
       const tgt = (ante: number) => fmt(blindTarget(ante, 'small', { scaling: pr.rules.scaling, deckFactor: pr.rules.blindTargetFactor }));
       const wl = drawInset(new Graphics(), 70, y - 10, W - 140, 62, FIELD.color, { radius: FIELD.radius, outline: FIELD.outline });
       content.addChild(wl);
-      body(t('Start: {hands} Hands, {discards} Discards, {size} Karten, ${money}\nSmall Blind Ziel: Ante 1 {t1}, Ante 4 {t4}, Ante 8 {t8}', { hands: pr.hands, discards: pr.discards, size: pr.handSize, money: pr.money, t1: tgt(1), t4: tgt(4), t8: tgt(8) }), y, 17, C.chips, 640);
+      body(t('Start: {hands} Hands, {discards} Discards, {size} Karten, ${money}\nSmall Blind Ziel: Ante 1 {t1}, Ante 4 {t4}, Ante 8 {t8}', { hands: pr.hands, discards: pr.discards, size: pr.handSize, money: pr.money, t1: tgt(1), t4: tgt(4), t8: tgt(8) }), y, 17, C.text, 640);
     };
 
     const render = () => {
@@ -1937,8 +1945,8 @@ export class Game {
       const dl = label(t('Deck'), 20, C.textDim);
       dl.position.set(W / 2, 170);
       const back = cardBack(deck.color, { ignoreEquipped: true });
-      back.position.set(W / 2, 252);
-      back.scale.set(0.7);
+      back.position.set(W / 2, 246);
+      back.scale.set(0.6);
       const dn = label(deck.name, 30, C.text);
       dn.position.set(W / 2, 330);
       content.addChild(dl, back, dn);
@@ -1982,7 +1990,7 @@ export class Game {
           // gefüllte Stufen sind erhabene farbige Plättchen, die übrigen vertiefte Mulden
           const g = new Graphics();
           if (l <= level) drawPlate(g, 0, 0, segW, 44, color, { radius: 6, edge: 3, outline: 2 });
-          else drawInset(g, 0, 0, segW, 44, 0x1d2a3a, { radius: 6, outline: 2 });
+          else drawInset(g, 0, 0, segW, 44, 0x202c32, { radius: 6, outline: 2 });
           if (l === level) g.roundRect(-3, -3, segW + 6, 44 + 3 + 6, 8).stroke({ width: 3, color: C.text });
           seg.addChild(g);
           seg.position.set(x0 + (l - SCALE.min) * (segW + gap), 506);
@@ -2017,13 +2025,13 @@ export class Game {
         body(parts.join('   ·   '), 690, 17, wonHere || seal ? C.money : C.textDim, 700);
       }
       const seedLbl = label('Seed', 20, C.textDim);
-      seedLbl.position.set(W / 2, 756);
+      seedLbl.position.set(W / 2, 752);
       const seedBtn = new Button(this.setupSeed || t('Zufällig'), 300, 52, C.neutral, () => {
         saveSetupPref({ deckId: deck.id, stakeId: STAKES[stakeIdx].id, mode, level });
         this.showSeedEntry();
       }, 24);
-      seedBtn.position.set(W / 2, 800);
-      const start = new Button(t('Start'), 300, 66, C.chips, () => {
+      seedBtn.position.set(W / 2, 794);
+      const start = new Button(t('Start'), 560, 72, HOME_COLOR.play, () => {
         saveSetupPref({ deckId: deck.id, stakeId: STAKES[stakeIdx].id, mode, level });
         this.beginNewRun(deck.id, stakeId !== undefined ? { stakeId } : { level: levelOut });
       }, 30);
@@ -2046,8 +2054,8 @@ export class Game {
     const date = label(new Date(`${d.date}T12:00:00`).toLocaleDateString(numLocale(), { weekday: 'long', day: 'numeric', month: 'long' }), 22, C.textDim);
     date.position.set(W / 2, 100);
     const back = cardBack(deck.color, { ignoreEquipped: true });
-    back.position.set(W / 2, 210);
-    back.scale.set(0.7);
+    back.position.set(W / 2, 194);
+    back.scale.set(0.6);
     const dn = label(deck.name, 30, C.text);
     dn.position.set(W / 2, 290);
     const dd = wrapText(deck.description, 520, 17, C.textDim);
@@ -2066,11 +2074,11 @@ export class Game {
     seed.position.set(W / 2, 592);
     const best = label(entry ? t('Bisher heute: Ante {n}', { n: entry.ante }) + (entry.won ? t(', gewonnen') : '') : t('Heute noch nicht gespielt'), 20, entry?.won ? C.green : C.textDim);
     best.position.set(W / 2, 632);
-    const go = new Button(entry ? t('Nochmal spielen') : t('Starten'), 360, 72, C.chips, () => {
+    const go = new Button(entry ? t('Nochmal spielen') : t('Starten'), 560, 72, HOME_COLOR.play, () => {
       this.beginNewRun(d.deckId, { level: d.level, seed: d.seed, daily: { date: d.date, twistId: d.twistId } });
     }, 30);
     go.position.set(W / 2, 690);
-    const bk = new Button(t('Zurück'), 200, 50, 0x4a3f6b, () => this.showMainMenu(), 22);
+    const bk = new Button(t('Zurück'), 560, 50, C.accent, () => this.showMainMenu(), 24);
     bk.position.set(W / 2, 764);
     box.addChild(head, date, back, dn, dd, ln, ls, tw, td, seed, best, go, bk);
   }
@@ -2083,8 +2091,6 @@ export class Game {
   }
 
   private openHome() {
-    const saved = this.run ?? loadRun();
-    const canResume = !!saved && saved.phase !== 'gameOver';
     this.hooks.setMood('menu');
     this.clearOverlay();
     this.closeTooltip();
@@ -2092,36 +2098,61 @@ export class Game {
     if (this.homeLayer.children.length > 0) return;
     this.setTableVisible(false);
     const profile = getProfile();
-    const rank = rankOf(profile);
     this.homeLayer.addChild(buildHome({
-      saved: canResume ? saved : null,
       version: APP_VERSION,
-      rank: { name: rank.name, color: rank.color, unlocked: unlockedCount(profile), total: ACHIEVEMENTS.length },
       title: activeTitle(profile),
-      trophies: {
-        total: profile.trophies.total,
-        leagueName: LEAGUES[leagueIndexOf(profile.trophies.total)].name,
-        leagueColor: LEAGUES[leagueIndexOf(profile.trophies.total)].color,
-        claimable: claimableCount(profile),
-      },
-      wardrobe: { owned: Object.keys(profile.trophies.owned).length, total: COSMETICS.length },
+      league: { name: LEAGUES[leagueIndexOf(profile.trophies.total)].name, claimable: claimableCount(profile) },
       dailyDone: !!profile.daily[dateKey()],
       guidePending: !profile.tutorialDone && !profile.tutorialOffered,
-      atlas: { ...collectionProgress(), fresh: unseenKeys().length },
+      fresh: unseenKeys().length,
+      onSlam: () => this.fx.shake(5),
       actions: {
-        guide: () => this.startGuide(),
-        daily: () => this.showDaily(),
-        achievements: () => this.showAchievements(),
-        trophies: () => this.showTrophies(),
-        wardrobe: () => this.showWardrobe(),
-        resume: () => this.resume(saved!),
-        newRun: () => this.startNewRun(),
-        collection: () => this.showCollection(),
-        tutorial: () => this.showTutorial(),
+        play: () => this.showPlay(),
         options: () => this.showOptions(),
-        patchNotes: () => this.showPatchNotes(),
+        daily: () => this.showDaily(),
+        collection: () => this.showCollectionMenu(),
+        trophies: () => this.showTrophies(),
+        help: () => this.showHelp(),
       },
     }));
+  }
+
+  /** Spielen: mit gespeichertem Run zuerst dessen Stand, sonst gleich der neue Run */
+  private showPlay() {
+    const saved = this.run ?? loadRun();
+    if (!saved || saved.phase === 'gameOver') { this.startNewRun(); return; }
+    const { box } = this.modal(HOME.play.w, HOME.play.h, C.panelDark);
+    buildPlay(box, saved, { resume: () => this.resume(saved), newRun: () => this.startNewRun(), back: () => this.showMainMenu() });
+  }
+
+  /** Sammlung: Pokalpfad, Wunderkammer, Atlas und Erfolge mit ihrem Fortschritt */
+  private showCollectionMenu() {
+    const p = getProfile(), goal = nextRoadGoal(p), atlas = collectionProgress(), fresh = unseenKeys().length, ready = claimableCount(p), rank = rankOf(p);
+    const league = LEAGUES[leagueIndexOf(p.trophies.total)];
+    const tiles: CollectionTile[] = [
+      {
+        icon: 'pokal', name: t('Pokalpfad'), color: league.color, have: p.trophies.total, total: Math.max(goal?.at ?? 0, 1), mark: ready ? String(ready) : undefined, open: () => this.showTrophies(),
+        note: ready ? t('{n} Belohnung wartet auf dich|{n} Belohnungen warten auf dich', { n: ready }) : goal ? t('Noch {n} Pokale: {name}', { n: fmt(goal.at - p.trophies.total), name: goal.name }) : t('Alle Belohnungen geholt'),
+        noteColor: ready ? HOME_COLOR.ready : C.textDim,
+      },
+      { icon: 'kammer', name: t('Wunderkammer'), color: HOME_COLOR.wardrobe, have: Object.keys(p.trophies.owned).length, total: COSMETICS.length, note: t('Rücken, Himmel, Funken'), noteColor: C.textDim, open: () => this.showWardrobe() },
+      {
+        icon: 'atlas', name: t('Sternenatlas'), color: HOME_COLOR.atlas, have: atlas.found, total: atlas.total, mark: fresh ? String(fresh) : undefined, open: () => this.showCollection(),
+        note: fresh ? t('{n} neuer Fund|{n} neue Funde', { n: fresh }) : t('Alles, was du entdeckt hast'), noteColor: fresh ? HOME_COLOR.ready : C.textDim,
+      },
+      { icon: 'erfolge', name: t('Erfolge'), color: HOME_COLOR.achievements, have: unlockedCount(p), total: ACHIEVEMENTS.length, note: t('Rang: {name}', { name: rank.name }), noteColor: rank.color, open: () => this.showAchievements() },
+    ];
+    const { box } = this.modal(HOME.collection.w, collectionHeight(tiles.length), C.panelDark);
+    buildCollectionMenu(box, tiles, () => this.showMainMenu());
+  }
+
+  private showHelp() {
+    const { box } = this.modal(HOME.help.w, helpHeight(3), C.panelDark);
+    buildHelp(box, [
+      { icon: 'hut', text: t('Einführung spielen'), color: HOME_COLOR.play, open: () => this.startGuide() },
+      { icon: 'buch', text: t('Anleitung'), color: HOME_COLOR.collection, open: () => this.showTutorial() },
+      { icon: 'brief', text: t('Neuigkeiten'), color: HOME_COLOR.daily, open: () => this.showPatchNotes() },
+    ], () => this.showMainMenu());
   }
 
   /** Spieltisch samt Karten, Jokers und Shop ausblenden, solange der Home Bildschirm offen ist */
@@ -2136,31 +2167,26 @@ export class Game {
 
   private showTutorial() {
     const { box } = this.modal(TUTORIAL_W, TUTORIAL_H, C.panelDark);
-    buildTutorial(box, () => this.showMainMenu());
+    buildTutorial(box, () => this.showHelp());
   }
 
   /** Patch Notes, beim ersten Anzeigen einer neuen Version wird sie als gesehen gemerkt */
   private showPatchNotes() {
     savePatchSeen(APP_VERSION);
     const { box } = this.modal(PATCH_W, PATCH_H, C.panelDark);
-    buildPatchNotes(box, () => this.showMainMenu());
+    buildPatchNotes(box, () => this.showHelp());
   }
 
-  /** Optionen: eigener Vollbild Bildschirm anstelle des Home Bildschirms, alles wird sofort gespeichert und angewendet */
+  /** Optionen als Fenster über dem Hauptmenü, alles wird sofort gespeichert und angewendet */
   private showOptions() {
-    this.clearOverlay();
-    this.closeTooltip();
-    for (const c of [...this.homeLayer.children]) c.destroy({ children: true });
-    this.homeLayer.addChild(buildOptions({
+    const { box } = this.modal(OPTIONS_LAYOUT.w, OPTIONS_LAYOUT.h, C.panelDark);
+    buildOptions(box, {
       version: APP_VERSION,
-      onBack: () => {
-        for (const c of [...this.homeLayer.children]) c.destroy({ children: true });
-        this.openHome();
-      },
+      onBack: () => this.showMainMenu(),
       onBackup: () => this.showBackup(),
       onSync: () => this.showSync(),
       shakePreview: () => this.fx.shake(6),
-    }));
+    });
   }
 
   /** Spielstand sichern und laden, Zurück führt in die Optionen */
@@ -2178,7 +2204,7 @@ export class Game {
   /** Sammlung aller gesehenen Inhalte, Zurück führt ins Hauptmenü */
   private showCollection() {
     const { box } = this.modal(COLLECTION_W, COLLECTION_H, C.panelDark);
-    buildCollection(box, () => this.showMainMenu());
+    buildCollection(box, () => this.showCollectionMenu());
   }
 
   /** Run Info (Hände, Blinds, Vouchers, Deck) über dem laufenden Run */
@@ -2214,7 +2240,7 @@ export class Game {
       for (const c of [...dyn.children]) c.destroy({ children: true });
       for (let i = 0; i < SEED_LENGTH; i++) {
         const x = W / 2 + (i - (SEED_LENGTH - 1) / 2) * 76;
-        dyn.addChild(drawInset(new Graphics(), x - 32, 130, 64, 76, 0x141d29, { radius: 10, outline: 3, line: i === seed.length ? C.accent : C.panelLine }));
+        dyn.addChild(drawInset(new Graphics(), x - 32, 130, 64, 76, 0x10171b, { radius: 10, outline: 3, line: i === seed.length ? C.accent : C.panelLine }));
         if (seed[i]) {
           const ch = label(seed[i], 40, C.text);
           ch.position.set(x, 168);
@@ -2232,7 +2258,7 @@ export class Game {
       const del = new Button(t('Löschen'), 200, 62, C.mult, () => { seed = seed.slice(0, -1); render(); }, 24);
       del.position.set(W / 2 - 230, 620);
       del.enabled = seed.length > 0;
-      const rnd = new Button(t('Zufällig'), 200, 62, 0xf2711c, () => { seed = ''; render(); }, 24);
+      const rnd = new Button(t('Zufällig'), 200, 62, C.accent, () => { seed = ''; render(); }, 24);
       rnd.position.set(W / 2, 620);
       const ok = new Button(t('Fertig'), 200, 62, C.green, () => {
         this.setupSeed = seed;
@@ -2317,7 +2343,7 @@ export class Game {
         col.addChild(play);
         this.refs.blindPlay = play;
         if (kind !== 'boss') {
-          const skip = new Button('Skip', 110, 58, 0xf2711c, () => this.doSkip(), 24);
+          const skip = new Button('Skip', 110, 58, C.accent, () => this.doSkip(), 24);
           skip.position.set(222, 448);
           col.addChild(skip);
           this.refs.blindSkip = skip;
@@ -2626,7 +2652,7 @@ export class Game {
         dyn.addChild(v);
         if (on) dyn.addChild(new Graphics().roundRect(x - 62, 460 - 14 - 84, 124, 168, 10).stroke({ width: 4, color: C.money }));
       });
-      const back = new Button(t('Zurück'), 200, 56, 0xf2711c, () => { swapFor = null; swapUid = null; render(); }, 22);
+      const back = new Button(t('Zurück'), 200, 56, C.accent, () => { swapFor = null; swapUid = null; render(); }, 22);
       back.position.set(W / 2 - 150, H - 52);
       const chosen = own.find((j) => j.uid === swapUid);
       const ok = !!chosen && canSwapJoker(run, index, chosen.uid);
@@ -2720,7 +2746,7 @@ export class Game {
         });
       }
 
-      const skip = new Button(t('Überspringen'), 240, 56, 0xf2711c, () => {
+      const skip = new Button(t('Überspringen'), 240, 56, C.accent, () => {
         closePack(run);
         this.persist();
         this.clearOverlay();
@@ -2763,31 +2789,17 @@ export class Game {
     }
   }
 
-  /** Rückschau eines Runs: Textzeilen und Rekorde (verglichen mit dem Stand vor Beginn des Runs) */
-  private runSummary(run: RunState): { lines: string[]; records: string[] } {
+  /** Rückschau eines Runs, Rekorde verglichen mit dem Stand vor Beginn des Runs */
+  private runReport(run: RunState): { view: Container; h: number } {
     const sync = getProfile().sync;
     const same = !!sync && sync.runId === run.runId && sync.startBestHand > 0;
-    const records: string[] = [];
-    if (same && run.stats.bestHand > sync!.startBestHand) records.push(t('Neuer Rekord: Beste Hand {n}', { n: fmt(run.stats.bestHand) }));
-    if (same && run.ante > sync!.startBestAnte) records.push(t('Neuer Rekord: Ante {n}', { n: run.ante }));
-    const bestType = run.stats.bestHandType ? ` (${HAND_DATA[run.stats.bestHandType].name})` : '';
-    const lines = [t('Beste Hand: {n}{type}', { n: fmt(run.stats.bestHand), type: bestType })];
-    const played = Object.values(run.handsPlayed).reduce((a, b) => a + b, 0);
-    lines.push(t('Hands gespielt {a}, Discards genutzt {b}, Jokers gekauft {c}', { a: played, b: run.stats.discardsUsed, c: run.stats.jokersBought }));
-    const top = (Object.entries(run.handsPlayed) as [HandType, number][]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1])[0];
-    if (top) lines.push(t('Meistgespielt: {name} ({n}x, Level {lvl})', { name: HAND_DATA[top[0]].name, n: top[1], lvl: run.handLevels[top[0]] }));
-    const names = run.jokers.map((j) => getJoker(j.defId)?.name).filter(Boolean);
-    lines.push(names.length ? t('Jokers: {parts}', { parts: names.join(', ') }) : t('Jokers: keine'));
-    const fresh = newKeys(this.runStartKeys, loadDiscovered()).map((k) => entryName(k)).filter((n): n is string => !!n);
-    if (fresh.length) {
-      const shown = fresh.slice(0, REPORT_NEW_MAX).join(', ');
-      lines.push(t('Neu im Atlas ({n}): {shown}', { n: fresh.length, shown }) + (fresh.length > REPORT_NEW_MAX ? t(' und {n} weitere', { n: fresh.length - REPORT_NEW_MAX }) : ''));
-    }
-    if (this.runUnlocked.length) {
-      const list = this.runUnlocked.map((id) => ACHIEVEMENTS.find((a) => a.id === id)?.name).filter(Boolean);
-      lines.push(t('Neue Erfolge ({n}): {list}', { n: list.length, list: list.join(', ') }));
-    }
-    return { lines, records };
+    const names = (list: (string | null | undefined)[]) => list.filter((n): n is string => !!n);
+    return buildRunReport({
+      run,
+      records: { hand: same && run.stats.bestHand > sync!.startBestHand, ante: same && run.ante > sync!.startBestAnte },
+      fresh: names(newKeys(this.runStartKeys, loadDiscovered()).map((k) => entryName(k))),
+      unlocked: names(this.runUnlocked.map((id) => ACHIEVEMENTS.find((a) => a.id === id)?.name)),
+    }, REPORT_VIEW.w - 80);
   }
 
   private difficultyLabel(run: RunState): string {
@@ -2823,53 +2835,21 @@ export class Game {
     sfx.lose();
     haptics.lose();
     this.fx.shake(12);
-    const W = 760;
-    const sum = this.runSummary(run);
-    const info = wrapText(sum.lines.join('\n'), W - 120, 18, C.text);
-    const recs = sum.records.length ? wrapText(sum.records.join('\n'), W - 120, 22, C.money) : null;
-    const recH = recs ? recs.height + 14 : 0;
-    const tip = wrapText(t('Tipp: {tip}', { tip: TIPS[hashString(`${run.seed}${run.ante}`) % TIPS.length] }), W - 140, 17, C.accent);
-    const infoH = info.height;
-    const near = nearMiss(run.round?.score ?? 0, run.round?.target ?? 0);
-    const nearH = near ? 34 : 0;
     this.trackTrophies();
-    const trophyBlock = this.tut ? null : buildRunTrophyBlock(W - 80, run.runId, () => this.showTrophies('road'));
-    const trophyH = trophyBlock ? trophyBlock.h + TROPHY_LAYOUT.block.gap : 0;
-    const H = 400 + recH + infoH + tip.height + 190 + nearH + 76 + trophyH;
-    const { box } = this.modal(W, H, C.panelDark);
-    const head = label(t('Verloren'), 64, C.mult);
-    head.position.set(W / 2, 80);
-    const l1 = label(t('Erreicht: Ante {a}, Round {b}', { a: run.ante, b: (run.ante - 1) * 3 + run.blindIndex + 1 }), 26);
-    l1.position.set(W / 2, 160);
-    const l1b = label(this.difficultyLabel(run) + (run.daily ? t(', Tageslauf') : ''), 20, C.textDim);
-    l1b.position.set(W / 2, 196);
-    const l2 = label(t('Punkte: {a} / {b}', { a: fmt(run.round?.score ?? 0), b: fmt(run.round?.target ?? 0) }), 22, C.textDim);
-    l2.position.set(W / 2, 228);
-    const nl = near ? label(t('Dir fehlten {n} Punkte ({pct} Prozent des Ziels)', { n: fmt(near.missing), pct: Math.round(near.fraction * 100) }), 20, C.chips) : null;
-    if (nl) nl.position.set(W / 2, 262);
-    if (recs) recs.position.set(W / 2, 262 + nearH);
-    info.position.set(W / 2, 262 + nearH + recH);
-    if (trophyBlock) trophyBlock.view.position.set(40, info.y + infoH + TROPHY_LAYOUT.block.gap);
-    tip.position.set(W / 2, info.y + infoH + 22 + trophyH);
-    const seed = label(`Seed ${run.seed}`, 18, C.textDim);
-    seed.position.set(W / 2, tip.y + tip.height + 26);
-    // Erste Reihe: sofort weiter. Im Tageslauf gibt es nur den gleichen Seed (der Seed ist der Tag).
-    const quick = run.daily ? null : new Button(t('Sofort nochmal'), 660, 70, C.mult, () => this.rerun(run, false, false), 32);
-    if (quick) quick.position.set(W / 2, H - 202);
-    const again = new Button(t('Gleicher Seed'), 320, 70, C.accent, () => this.rerun(run, false, true), 28);
-    again.position.set(W / 2 + 170, H - 126);
-    const b = new Button(t('Neuer Run'), 320, 70, C.chips, () => this.startNewRun(), 30);
-    b.position.set(W / 2 - 170, H - 126);
-    const m = new Button(t('Hauptmenü'), 220, 54, C.neutral, () => this.showMainMenu(), 22);
-    m.position.set(W / 2, H - 52);
-    // Rückschau in einer Mulde (Rekorde und Zeilen)
-    const wellTop = (recs ?? info).y - 12;
-    this.well(box, 50, wellTop, W - 100, info.y + infoH + 12 - wellTop);
-    box.addChild(head, l1, l1b, l2, info, tip, seed, b, again, m);
-    if (quick) box.addChild(quick);
-    if (trophyBlock) box.addChild(trophyBlock.view);
-    if (nl) box.addChild(nl);
-    if (recs) box.addChild(recs);
+    const score = run.round?.score ?? 0, target = run.round?.target ?? 0;
+    const near = nearMiss(score, target);
+    this.showRunEnd(run, t('Verloren'), C.mult, t('Erreicht: Ante {a}, Round {b}', { a: run.ante, b: (run.ante - 1) * 3 + run.blindIndex + 1 }), {
+      frac: target > 0 ? Math.min(1, score / target) : 0,
+      text: near
+        ? t('Dir fehlten {n} Punkte ({pct} Prozent des Ziels)', { n: fmt(near.missing), pct: Math.round(near.fraction * 100) })
+        : t('Punkte: {a} / {b}', { a: fmt(score), b: fmt(target) }),
+    }, t('Tipp: {tip}', { tip: TIPS[hashString(`${run.seed}${run.ante}`) % TIPS.length] }), [
+      // Im Tageslauf gibt es nur den gleichen Seed (der Seed ist der Tag)
+      run.daily ? [t('Gleicher Seed'), C.mult, () => this.rerun(run, false, true)] : [t('Sofort nochmal'), C.mult, () => this.rerun(run, false, false)],
+      ...(run.daily ? [] : [[t('Gleicher Seed'), C.neutral, () => this.rerun(run, false, true)] as EndButton]),
+      [t('Neuer Run'), C.neutral, () => this.startNewRun()],
+      [t('Hauptmenü'), C.neutral, () => this.showMainMenu()],
+    ]);
   }
 
   private showRunWon() {
@@ -2878,49 +2858,77 @@ export class Game {
     haptics.victory();
     this.fx.flash(0.3, 0xffd23f);
     this.fx.shake(10);
-    const W = 760;
-    const sum = this.runSummary(run);
-    const info = wrapText(sum.lines.join('\n'), W - 120, 18, C.text);
-    const recs = sum.records.length ? wrapText(sum.records.join('\n'), W - 120, 22, C.money) : null;
-    const recH = recs ? recs.height + 14 : 0;
-    const harder = this.canGoHarder(run);
     this.trackTrophies();
-    const trophyBlock = this.tut ? null : buildRunTrophyBlock(W - 80, run.runId, () => this.showTrophies('road'));
-    const trophyH = trophyBlock ? trophyBlock.h + TROPHY_LAYOUT.block.gap : 0;
-    const H = 470 + recH + info.height + (harder ? 86 : 0) + 20 + trophyH;
-    const { box } = this.modal(W, H, C.panelDark);
-    const head = label(t('Gewonnen!'), 72, C.money, { stroke: { color: C.mult, width: 8 } });
-    head.position.set(W / 2, 90);
-    const l = label(t('Ante {n} besiegt auf {diff}{daily}.', { n: FINAL_ANTE, diff: this.difficultyLabel(run), daily: run.daily ? t(' im Tageslauf') : '' }), 24);
-    l.position.set(W / 2, 175);
-    const sd = label(`Seed ${run.seed}`, 18, C.textDim);
-    sd.position.set(W / 2, 212);
-    if (recs) recs.position.set(W / 2, 250);
-    info.position.set(W / 2, 250 + recH);
-    const wellTop = 250 - 12;
-    this.well(box, 50, wellTop, W - 100, 250 + recH + info.height + 12 - wellTop);
-    box.addChild(head, l, sd, info);
-    if (recs) box.addChild(recs);
-    if (trophyBlock) {
-      trophyBlock.view.position.set(40, 250 + recH + info.height + TROPHY_LAYOUT.block.gap);
-      box.addChild(trophyBlock.view);
+    const harder = this.canGoHarder(run);
+    this.showRunEnd(run, t('Gewonnen!'), C.money, t('Ante {n} besiegt auf {diff}{daily}.', { n: FINAL_ANTE, diff: this.difficultyLabel(run), daily: run.daily ? t(' im Tageslauf') : '' }), null, null, [
+      [t('Endless weiterspielen'), C.mult, () => this.showShop()],
+      ...(harder ? [[t('Härter: {name}', { name: harder }), C.accent, () => this.rerun(run, true, false)] as EndButton] : []),
+      [t('Neuer Run'), C.neutral, () => this.startNewRun()],
+    ]);
+  }
+
+  /**
+   * Fenster am Ende eines Runs: Titel, bei einer Niederlage der Balken bis zum Ziel, Rückschau, Pokale mit dem nächsten
+   * Ziel und die Knöpfe (der erste groß, die übrigen in einer Reihe darunter).
+   */
+  private showRunEnd(run: RunState, title: string, color: number, line: string, meter: { frac: number; text: string } | null, tipText: string | null, buttons: EndButton[]) {
+    // Neue Erfolge stehen schon im Bericht, wartende Banner würden nur den Titel verdecken
+    this.achQueue.length = 0;
+    const V = REPORT_VIEW, W = V.w, in0 = 40, iw = W - 2 * in0;
+    const parts = new Container();
+    const head = label(title, 60, color);
+    head.position.set(W / 2, 52);
+    const l1 = label(line, 24);
+    l1.position.set(W / 2, 104);
+    const l2 = label(`${run.daily ? `${t('Tageslauf')}  ·  ` : ''}${this.difficultyLabel(run)}  ·  Seed ${run.seed}`, 17, C.textDim);
+    l2.position.set(W / 2, 132);
+    parts.addChild(head, l1, l2);
+    let y = 154;
+    if (meter) {
+      const g = new Graphics();
+      const m = { v: 0, get f() { return this.v; }, set f(v: number) { this.v = v; if (!g.destroyed) { g.clear(); drawMeter(g, in0, y0, iw, V.meterH, v, C.mult); } } };
+      const y0 = y;
+      m.f = 0;
+      void wait(V.delayMs).then(() => tween(m, { f: meter.frac }, V.meterMs));
+      const mt = label(meter.text, 18, C.text);
+      mt.position.set(W / 2, y + V.meterH + 18);
+      parts.addChild(g, mt);
+      y += V.meterH + 38;
     }
-    let y = 250 + recH + info.height + 60 + trophyH;
-    const a = new Button(t('Endless weiterspielen'), 400, 70, C.chips, () => this.showShop(), 26);
-    a.position.set(W / 2, y);
-    box.addChild(a);
-    y += 86;
-    if (harder) {
-      const hb = new Button(t('Härter: {name}', { name: harder }), 400, 70, C.accent, () => this.rerun(run, true, false), 26);
-      hb.position.set(W / 2, y);
-      box.addChild(hb);
-      y += 86;
+    const rep = this.runReport(run);
+    rep.view.position.set(in0, y);
+    parts.addChild(rep.view);
+    y += rep.h + V.gap;
+    const trophies = this.tut ? null : buildRunTrophyBlock(iw, run.runId, () => this.showTrophies('road'));
+    if (trophies) {
+      trophies.view.position.set(in0, y);
+      parts.addChild(trophies.view);
+      y += trophies.h + V.gap;
     }
-    const b = new Button(t('Neuer Run'), 400, 70, C.mult, () => this.startNewRun(), 26);
-    b.position.set(W / 2, y);
-    box.addChild(b);
+    if (tipText) {
+      const tip = wrapText(tipText, iw - 40, 17, C.accent);
+      tip.position.set(W / 2, y);
+      parts.addChild(tip);
+      y += tip.height + V.gap;
+    }
+    const [main, ...rest] = buttons;
+    const big = new Button(main[0], iw, 74, main[1], main[2], 34);
+    big.position.set(W / 2, y + 41);
+    parts.addChild(big);
+    y += 98;
+    const bw = (iw - V.gap * (rest.length - 1)) / Math.max(1, rest.length);
+    rest.forEach(([text, c, fn], i) => {
+      const b = new Button(text, bw, 54, c, fn, 22);
+      b.position.set(in0 + bw / 2 + i * (bw + V.gap), y + 27);
+      parts.addChild(b);
+    });
+    const { box } = this.modal(W, y + 54 + 28, C.panelDark);
+    box.addChild(parts);
   }
 }
+
+/** Knopf am Ende eines Runs: Text, Farbe, Aktion */
+type EndButton = [string, number, () => void];
 
 const SETUP_KEY = 'alatro.setup';
 

@@ -17,6 +17,7 @@ const dict: Record<string, string> = {
   'Run gewonnen': 'Run won',
   'Premiere: erster Sieg mit dem Deck': 'Premiere: first win with this deck',
   'Neuer Rekord: Ante {ante}': 'New record: Ante {ante}',
+  'Noch {n} Pokale: {name}': '{n} trophies to go: {name}',
   'Neuer Rekord': 'New record',
   'Prämie des Tageslaufs': 'Daily run bonus',
   'Runden gewonnen': 'Rounds won',

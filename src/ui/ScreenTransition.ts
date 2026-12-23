@@ -2,7 +2,7 @@ import { Container, Graphics } from 'pixi.js';
 import { METER } from '../data/depth';
 import { TRANSITION as T } from '../data/transition';
 import { CARD_H, cardBack } from './CardView';
-import { cardFront } from './TitleCards';
+import { aceCard } from './logo';
 import { C, VIEW_H, VIEW_W } from './theme';
 import { drawMeter, drawMeterFill } from './depth';
 import { easeInOutCubic, easeOutBack, easeOutCubic, tween, wait } from './tween';
@@ -38,7 +38,7 @@ export class ScreenTransition {
   private dim = buildDim();
   private hold = new Container();
   private back = cardBack();
-  private front = cardFront(T.faceChar, T.faceSuit);
+  private front = aceCard(CARD_H);
   private bar = new Container();
   private fill = new Graphics();
   private blocker = new Graphics();
