@@ -1,11 +1,12 @@
 # Übergabe: Stand nach der Sicherheitsprüfung (Version 0.17.2)
 
-Stand: 23.12.2026. Arbeitsbranch `claude/elegant-hamilton-0z1rmj`, noch nicht auf dem Deploy Branch.
+Stand: 24.12.2026. Vom Eigentümer freigegeben, auf `main` und auf dem Deploy Branch.
 
 ## Version 0.17.2: Sicherheit
 
 * Content Security Policy der gebauten Seite in `src/csp.ts` (`AUDIT.md` O157), Vitest 5 und `glob` ohne bekannte Lücken (O159).
-* **Offen:** `docs/sync.sql` neu ausführen, sobald das Supabase Projekt `Alatro` wieder läuft (O158). Bis dahin geht der Cloud Sync nicht.
+* Das Supabase Projekt `Alatro` läuft wieder, die Grenze für neue Einträge ist eingespielt (O158). Bei längerer Nichtnutzung pausiert Supabase kostenlose Projekte, dann im Dashboard auf Restore klicken.
+* **Offen:** auf dem iPad prüfen.
 
 ## Nach 0.17.1: Punktesäule auf dem MacBook
 
